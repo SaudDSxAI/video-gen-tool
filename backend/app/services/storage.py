@@ -22,9 +22,14 @@ LOCAL_STORAGE_ROOT = Path(__file__).resolve().parent.parent.parent / "storage"
 
 
 def _s3_client():
+    # A blank string in .env (S3_ENDPOINT_URL=) reaches here as "", not None --
+    # boto3 treats "" as an invalid endpoint instead of "use the AWS default",
+    # so we normalize it. Blank/unset means real AWS S3; only set this to an
+    # actual URL for an S3-compatible service like Cloudflare R2.
+    endpoint_url = settings.S3_ENDPOINT_URL or None
     return boto3.client(
         "s3",
-        endpoint_url=settings.S3_ENDPOINT_URL,
+        endpoint_url=endpoint_url,
         region_name=settings.S3_REGION,
         aws_access_key_id=settings.S3_ACCESS_KEY_ID,
         aws_secret_access_key=settings.S3_SECRET_ACCESS_KEY,
