@@ -1,0 +1,36 @@
+# Node
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env*.local
+
+# Python
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.venv/
+backend/venv/
+backend/*.egg-info/
+backend/.pytest_cache/
+
+# Env
+.env
+.env.local
+*.env
+
+# OS
+.DS_Store
+
+# Storage (local dev only)
+backend/storage/
+backend/local_storage/
+
+# Logs
+*.log
+
+# start.sh runtime files
+.run/
+logs/
+
+# local sqlite db from dev/testing
+*.db
+*.db-journal

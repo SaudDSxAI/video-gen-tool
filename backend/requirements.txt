@@ -1,0 +1,22 @@
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+sqlalchemy==2.0.36
+# Version floors (not exact pins) on packages with compiled/native code --
+# lets pip pick whatever latest release has a ready-made wheel for
+# whichever Python version is running this (3.10 through 3.14+), instead
+# of pip trying to compile an old version from source and failing.
+asyncpg>=0.31.0
+alembic==1.14.0
+pydantic>=2.12.0
+email-validator==2.2.0
+pydantic-settings>=2.7.0
+python-jose[cryptography]==3.3.0
+passlib[argon2]==1.7.4
+argon2-cffi>=23.1.0
+python-multipart==0.0.20
+cryptography>=44.0.0
+openai==1.58.1
+boto3==1.35.90
+httpx==0.28.1
+python-dotenv==1.0.1
+aiosqlite==0.20.0
