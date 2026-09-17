@@ -14,6 +14,7 @@ export type ClientItem = {
 export type ImageGeneration = {
   id: string;
   prompt: string;
+  enhanced_prompt: string | null;
   size: string;
   quality: string;
   background: string;

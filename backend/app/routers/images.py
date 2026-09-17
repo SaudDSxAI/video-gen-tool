@@ -15,7 +15,7 @@ from app.models.image import ImageGeneration
 from app.models.user import User
 from app.schemas import ImageGenerateRequest, ImageGenerationOut
 from app.services import storage
-from app.services.openai_client import generate_images
+from app.services.openai_client import enhance_prompt, generate_images
 from app.services.pricing import estimate_image_cost
 
 router = APIRouter(prefix="/images", tags=["images"])
@@ -23,7 +23,8 @@ router = APIRouter(prefix="/images", tags=["images"])
 
 def _out(row: ImageGeneration) -> ImageGenerationOut:
     return ImageGenerationOut(
-        id=row.id, prompt=row.prompt, size=row.size, quality=row.quality,
+        id=row.id, prompt=row.prompt, enhanced_prompt=row.enhanced_prompt,
+        size=row.size, quality=row.quality,
         background=row.background, output_format=row.output_format, count=row.count,
         file_urls=[storage.url_for_key(k) for k in row.file_urls],
         cost_estimate=row.cost_estimate, status=row.status, client_id=row.client_id,
@@ -43,9 +44,18 @@ async def generate(
         quality=payload.quality, background=payload.background, output_format=payload.output_format,
         count=payload.count, status="completed",
     )
+
+    image_prompt = payload.prompt
+    if payload.enhance:
+        try:
+            image_prompt = await enhance_prompt(api_key, payload.prompt)
+            row.enhanced_prompt = image_prompt
+        except Exception:  # noqa: BLE001 -- enhancement is a nice-to-have, never block generation on it
+            image_prompt = payload.prompt
+
     try:
         images = await generate_images(
-            api_key=api_key, prompt=payload.prompt, size=payload.size, quality=payload.quality,
+            api_key=api_key, prompt=image_prompt, size=payload.size, quality=payload.quality,
             background=payload.background, output_format=payload.output_format, count=payload.count,
         )
     except Exception as exc:  # noqa: BLE001 -- surfaced to the user as a plain message

@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Wand2, Download, Trash2, RefreshCw, ImageOff } from "lucide-react";
-import { ApiError, fileUrl } from "@/lib/api";
-import { useImages, useGenerateImage, useDeleteImage, zipDownloadUrl, imageDownloadUrl, type GenerateImagePayload } from "@/hooks/use-images";
+import { Wand2, Download, Trash2, RefreshCw, ImageOff, Sparkles } from "lucide-react";
+import { ApiError, fileUrl, triggerDownload } from "@/lib/api";
+import { useImages, useGenerateImage, useDeleteImage, zipDownloadPath, imageDownloadPath, type GenerateImagePayload } from "@/hooks/use-images";
 import { useClients } from "@/hooks/use-clients";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { formatCurrency, formatDate, cn } from "@/lib/utils";
 
 const SIZES = [
@@ -43,6 +44,7 @@ export default function ImagesPage() {
   const [outputFormat, setOutputFormat] = useState("png");
   const [count, setCount] = useState(1);
   const [clientId, setClientId] = useState<string>("none");
+  const [enhance, setEnhance] = useState(true);
 
   const { data: clients } = useClients();
   const { data: images, isLoading } = useImages();
@@ -54,6 +56,7 @@ export default function ImagesPage() {
       prompt: overridePrompt ?? prompt,
       size, quality, background, output_format: outputFormat, count,
       client_id: clientId === "none" ? null : clientId,
+      enhance,
     };
   }
 
@@ -76,6 +79,14 @@ export default function ImagesPage() {
     }
   }
 
+  async function handleDownload(path: string, fallbackName: string) {
+    try {
+      await triggerDownload(path, fallbackName);
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Download failed.");
+    }
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -94,6 +105,19 @@ export default function ImagesPage() {
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
             />
+          </div>
+
+          <div className="flex items-start gap-2.5 rounded-[10px] border border-border bg-bg-subtle/60 px-3 py-2.5">
+            <Sparkles className="h-4 w-4 text-accent mt-0.5 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-3">
+                <Label htmlFor="enhance" className="cursor-pointer">Auto-enhance prompt</Label>
+                <Switch id="enhance" checked={enhance} onCheckedChange={setEnhance} />
+              </div>
+              <p className="text-[12px] text-text-faint mt-0.5">
+                Even a short, basic prompt gets expanded into a detailed, professional-quality one before generating -- the same way ChatGPT does it.
+              </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -166,10 +190,16 @@ export default function ImagesPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {images.map((img) => {
               const multi = img.file_urls.length > 1;
-              const downloadHref = multi ? zipDownloadUrl(img.id) : imageDownloadUrl(img.id, 0);
+              const downloadPath = multi ? zipDownloadPath(img.id) : imageDownloadPath(img.id, 0);
+              const downloadName = multi ? `${img.prompt || "images"}.zip` : `${img.prompt || "image"}.${img.output_format}`;
               return (
                 <Card key={img.id} className="overflow-hidden">
-                  <div className={cn("gap-0.5 bg-bg-subtle", multi ? "grid grid-cols-2" : "flex")}>
+                  <div
+                    className={cn(
+                      "bg-bg-subtle",
+                      multi ? "grid grid-cols-2 gap-0.5" : "flex items-center justify-center p-3"
+                    )}
+                  >
                     {img.file_urls.map((url, i) => (
                       <a
                         key={i}
@@ -177,15 +207,16 @@ export default function ImagesPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         title="Open full size"
-                        className="block"
+                        className={multi ? "block" : "block max-w-full"}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={fileUrl(url)}
                           alt={img.prompt}
                           className={cn(
-                            "w-full bg-bg-subtle",
-                            multi ? "aspect-square object-cover" : "max-h-[420px] object-contain"
+                            multi
+                              ? "aspect-square w-full object-cover"
+                              : "max-h-[440px] max-w-full w-auto h-auto rounded-md"
                           )}
                         />
                       </a>
@@ -193,6 +224,16 @@ export default function ImagesPage() {
                   </div>
                   <CardContent className="pt-3 flex flex-col gap-2">
                     <p className="text-[13px] text-text line-clamp-2">{img.prompt}</p>
+                    {img.enhanced_prompt && (
+                      <details className="group">
+                        <summary className="text-[11px] text-accent cursor-pointer select-none list-none flex items-center gap-1 [&::-webkit-details-marker]:hidden">
+                          <Sparkles className="h-3 w-3" />
+                          <span className="group-open:hidden">View expanded prompt</span>
+                          <span className="hidden group-open:inline">Hide expanded prompt</span>
+                        </summary>
+                        <p className="text-[12px] text-text-muted mt-1.5 leading-relaxed">{img.enhanced_prompt}</p>
+                      </details>
+                    )}
                     <div className="flex flex-wrap gap-1.5">
                       <Badge variant="neutral">{img.size}</Badge>
                       <Badge variant="neutral">{img.quality}</Badge>
@@ -205,10 +246,14 @@ export default function ImagesPage() {
                         <Button variant="ghost" size="icon" className="h-7 w-7" title="Regenerate" onClick={() => handleRegenerate(img.prompt)}>
                           <RefreshCw className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7" title={multi ? "Download all (zip)" : "Download"} asChild>
-                          <a href={downloadHref} download>
-                            <Download className="h-3.5 w-3.5" />
-                          </a>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7"
+                          title={multi ? "Download all (zip)" : "Download"}
+                          onClick={() => handleDownload(downloadPath, downloadName)}
+                        >
+                          <Download className="h-3.5 w-3.5" />
                         </Button>
                         <Button variant="ghost" size="icon" className="h-7 w-7 text-danger" title="Delete" onClick={() => del.mutate(img.id)}>
                           <Trash2 className="h-3.5 w-3.5" />

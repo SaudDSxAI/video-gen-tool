@@ -65,11 +65,13 @@ class ImageGenerateRequest(BaseModel):
     output_format: str = "png"
     count: int = Field(default=1, ge=1, le=4)
     client_id: str | None = None
+    enhance: bool = True  # Auto-expand the prompt into a detailed one before generating.
 
 
 class ImageGenerationOut(BaseModel):
     id: str
     prompt: str
+    enhanced_prompt: str | None = None
     size: str
     quality: str
     background: str

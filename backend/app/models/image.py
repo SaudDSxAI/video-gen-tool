@@ -14,6 +14,7 @@ class ImageGeneration(Base, TimestampMixin):
     client_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
 
     prompt: Mapped[str] = mapped_column(Text)
+    enhanced_prompt: Mapped[str | None] = mapped_column(Text, nullable=True)
     size: Mapped[str] = mapped_column(String(20), default="1024x1024")
     quality: Mapped[str] = mapped_column(String(20), default="standard")
     background: Mapped[str] = mapped_column(String(20), default="opaque")

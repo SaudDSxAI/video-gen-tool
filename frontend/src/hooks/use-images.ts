@@ -1,6 +1,6 @@
 "use client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, downloadUrl } from "@/lib/api";
+import { api } from "@/lib/api";
 import type { ImageGeneration } from "@/types";
 
 export type GenerateImagePayload = {
@@ -11,6 +11,7 @@ export type GenerateImagePayload = {
   output_format: string;
   count: number;
   client_id?: string | null;
+  enhance: boolean;
 };
 
 export function useImages(clientId?: string | null) {
@@ -37,10 +38,13 @@ export function useDeleteImage() {
   });
 }
 
-export function zipDownloadUrl(id: string) {
-  return downloadUrl(`/images/${id}/download-zip`);
+// Paths (not full URLs) -- pass these to triggerDownload() from lib/api,
+// which fetches and saves the file itself rather than relying on a plain
+// <a download> link, which is unreliable across origins (see api.ts).
+export function zipDownloadPath(id: string) {
+  return `/images/${id}/download-zip`;
 }
 
-export function imageDownloadUrl(id: string, index: number) {
-  return downloadUrl(`/images/${id}/files/${index}/download`);
+export function imageDownloadPath(id: string, index: number) {
+  return `/images/${id}/files/${index}/download`;
 }

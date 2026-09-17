@@ -62,3 +62,47 @@ export function fileUrl(path: string | null | undefined) {
 export function downloadUrl(path: string) {
   return `${API_URL}${path}`;
 }
+
+/**
+ * Downloads a backend file route (a zip, a single image, ...) via fetch
+ * instead of a plain <a href download> link. A plain link to a different
+ * origin (our API is on :8000, the site on :3000) is unreliable for
+ * downloads -- some browsers ignore the `download` attribute cross-origin
+ * and just navigate/open the file instead of saving it. Fetching it
+ * ourselves and saving the bytes as a blob works the same way everywhere,
+ * and lets us show a real error if it fails instead of nothing happening.
+ */
+export async function triggerDownload(path: string, fallbackFilename = "download") {
+  const res = await fetch(`${API_URL}${path}`, { credentials: "include" });
+  if (!res.ok) {
+    let message = `Download failed (${res.status}).`;
+    try {
+      const data = await res.json();
+      message = data.detail || message;
+    } catch {
+      // ignore, use the default message
+    }
+    throw new ApiError(message, res.status);
+  }
+
+  let filename = fallbackFilename;
+  const disposition = res.headers.get("content-disposition");
+  const match = disposition?.match(/filename\*?=(?:UTF-8''|")?([^";]+)"?/i);
+  if (match?.[1]) {
+    try {
+      filename = decodeURIComponent(match[1]);
+    } catch {
+      filename = match[1];
+    }
+  }
+
+  const blob = await res.blob();
+  const blobUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = blobUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(blobUrl);
+}
