@@ -9,6 +9,7 @@ frontend can fetch: a public bucket URL, or a local static path.
 """
 import mimetypes
 import os
+import re
 import uuid
 from pathlib import Path
 
@@ -37,11 +38,37 @@ def _s3_client():
     )
 
 
-def new_key(folder: str, extension: str) -> str:
+def slugify(text: str, max_len: int = 50) -> str:
+    """Turn free text (like a prompt) into a short, filename-safe slug:
+    lowercase, letters/numbers/hyphens only, no repeated or trailing
+    hyphens. Falls back to "file" if there's nothing usable left."""
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    slug = slug[:max_len].strip("-")
+    return slug or "file"
+
+
+def new_key(folder: str, extension: str, name_hint: str | None = None) -> str:
+    """Build a storage key. With a name_hint (e.g. the prompt that produced
+    this file), the filename is a readable slug plus a short unique suffix
+    (so two files from the same prompt never collide) instead of a bare
+    UUID -- makes both the bucket and any downloaded file easy to recognize."""
     from datetime import datetime
 
     stamp = datetime.utcnow().strftime("%Y/%m")
-    return f"{folder}/{stamp}/{uuid.uuid4().hex}.{extension.lstrip('.')}"
+    unique = uuid.uuid4().hex[:8]
+    if name_hint:
+        base = f"{slugify(name_hint)}-{unique}"
+    else:
+        base = uuid.uuid4().hex
+    return f"{folder}/{stamp}/{base}.{extension.lstrip('.')}"
+
+
+def display_filename(name_hint: str, index: int, count: int, extension: str) -> str:
+    """A meaningful filename for a downloaded file -- distinct per item when
+    a generation produced more than one (e.g. "a-cat-in-a-hat-2.png")."""
+    slug = slugify(name_hint)
+    suffix = f"-{index + 1}" if count > 1 else ""
+    return f"{slug}{suffix}.{extension.lstrip('.')}"
 
 
 def save_bytes(key: str, data: bytes) -> str:

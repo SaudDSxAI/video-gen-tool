@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Wand2, Download, Trash2, RefreshCw, ImageOff } from "lucide-react";
 import { ApiError, fileUrl } from "@/lib/api";
-import { useImages, useGenerateImage, useDeleteImage, zipDownloadUrl, type GenerateImagePayload } from "@/hooks/use-images";
+import { useImages, useGenerateImage, useDeleteImage, zipDownloadUrl, imageDownloadUrl, type GenerateImagePayload } from "@/hooks/use-images";
 import { useClients } from "@/hooks/use-clients";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, cn } from "@/lib/utils";
 
 const SIZES = [
   { value: "1024x1024", label: "Square (1024x1024)" },
@@ -163,42 +163,62 @@ export default function ImagesPage() {
             <p className="text-sm">Nothing generated yet.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {images.map((img) => (
-              <Card key={img.id} className="overflow-hidden">
-                <div className="grid grid-cols-2 gap-0.5 bg-bg-subtle">
-                  {img.file_urls.slice(0, 4).map((url, i) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img key={i} src={fileUrl(url)} alt={img.prompt} className="aspect-square w-full object-cover" />
-                  ))}
-                </div>
-                <CardContent className="pt-3 flex flex-col gap-2">
-                  <p className="text-[13px] text-text line-clamp-2">{img.prompt}</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    <Badge variant="neutral">{img.size}</Badge>
-                    <Badge variant="neutral">{img.quality}</Badge>
-                    <Badge variant="neutral">{formatCurrency(img.cost_estimate)}</Badge>
-                    {img.status === "failed" && <Badge variant="danger">Failed</Badge>}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {images.map((img) => {
+              const multi = img.file_urls.length > 1;
+              const downloadHref = multi ? zipDownloadUrl(img.id) : imageDownloadUrl(img.id, 0);
+              return (
+                <Card key={img.id} className="overflow-hidden">
+                  <div className={cn("gap-0.5 bg-bg-subtle", multi ? "grid grid-cols-2" : "flex")}>
+                    {img.file_urls.map((url, i) => (
+                      <a
+                        key={i}
+                        href={fileUrl(url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Open full size"
+                        className="block"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={fileUrl(url)}
+                          alt={img.prompt}
+                          className={cn(
+                            "w-full bg-bg-subtle",
+                            multi ? "aspect-square object-cover" : "max-h-[420px] object-contain"
+                          )}
+                        />
+                      </a>
+                    ))}
                   </div>
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="text-[11px] text-text-faint">{formatDate(img.created_at)}</span>
-                    <div className="flex gap-1">
-                      <Button variant="ghost" size="icon" className="h-7 w-7" title="Regenerate" onClick={() => handleRegenerate(img.prompt)}>
-                        <RefreshCw className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" title="Download all" asChild>
-                        <a href={zipDownloadUrl(img.id)} download>
-                          <Download className="h-3.5 w-3.5" />
-                        </a>
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-7 w-7 text-danger" title="Delete" onClick={() => del.mutate(img.id)}>
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
+                  <CardContent className="pt-3 flex flex-col gap-2">
+                    <p className="text-[13px] text-text line-clamp-2">{img.prompt}</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      <Badge variant="neutral">{img.size}</Badge>
+                      <Badge variant="neutral">{img.quality}</Badge>
+                      <Badge variant="neutral">{formatCurrency(img.cost_estimate)}</Badge>
+                      {img.status === "failed" && <Badge variant="danger">Failed</Badge>}
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="text-[11px] text-text-faint">{formatDate(img.created_at)}</span>
+                      <div className="flex gap-1">
+                        <Button variant="ghost" size="icon" className="h-7 w-7" title="Regenerate" onClick={() => handleRegenerate(img.prompt)}>
+                          <RefreshCw className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" title={multi ? "Download all (zip)" : "Download"} asChild>
+                          <a href={downloadHref} download>
+                            <Download className="h-3.5 w-3.5" />
+                          </a>
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-danger" title="Delete" onClick={() => del.mutate(img.id)}>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         )}
       </div>

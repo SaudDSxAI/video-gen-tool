@@ -1,6 +1,8 @@
 import asyncio
 import io
+import mimetypes
 import zipfile
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
@@ -56,7 +58,7 @@ async def generate(
 
     keys = []
     for image_bytes in images:
-        key = storage.new_key("images", payload.output_format)
+        key = storage.new_key("images", payload.output_format, name_hint=payload.prompt)
         storage.save_bytes(key, image_bytes)
         keys.append(key)
 
@@ -113,9 +115,27 @@ async def download_zip(
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
         for i, key in enumerate(row.file_urls):
             data = await asyncio.to_thread(storage.read_bytes, key)
-            zf.writestr(f"image_{i + 1}.{row.output_format}", data)
+            name = storage.display_filename(row.prompt, i, len(row.file_urls), row.output_format)
+            zf.writestr(name, data)
     buffer.seek(0)
+    zip_name = storage.slugify(row.prompt) + ".zip"
     return StreamingResponse(
         buffer, media_type="application/zip",
-        headers={"Content-Disposition": f'attachment; filename="{image_id}.zip"'},
+        headers={"Content-Disposition": f'attachment; filename="{zip_name}"'},
+    )
+
+
+@router.get("/{image_id}/files/{index}/download")
+async def download_one(
+    image_id: str, index: int, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
+    row = await _get_owned(db, user.id, image_id)
+    if index < 0 or index >= len(row.file_urls):
+        raise HTTPException(404, "That image isn't part of this generation.")
+    data = await asyncio.to_thread(storage.read_bytes, row.file_urls[index])
+    name = storage.display_filename(row.prompt, index, len(row.file_urls), row.output_format)
+    content_type = mimetypes.guess_type(name)[0] or "application/octet-stream"
+    return StreamingResponse(
+        io.BytesIO(data), media_type=content_type,
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"},
     )

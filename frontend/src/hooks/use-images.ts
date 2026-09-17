@@ -40,3 +40,7 @@ export function useDeleteImage() {
 export function zipDownloadUrl(id: string) {
   return downloadUrl(`/images/${id}/download-zip`);
 }
+
+export function imageDownloadUrl(id: string, index: number) {
+  return downloadUrl(`/images/${id}/files/${index}/download`);
+}
