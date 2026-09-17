@@ -101,7 +101,7 @@ Verify model names, sizes, voices and prices against OpenAI docs at build time â
 - Long tasks: single image/TTS calls run inside the request with generous timeouts; merging is fast enough to run in-request at first. If needed later, add a background worker.
 
 ### Models (verify at build time)
-- **Image model:** `gpt-image-2` (latest as of Sep 2026) via the Images API; support its size/quality/background/format options.
+- **Image model:** `gpt-image-2.5-sunburst` (OpenAI's most capable image model as of Sep 2026; `gpt-image-2.5-flare` is the faster/cheaper option) via the Images API; support its size/quality/background/format options.
 - **TTS model:** `gpt-4o-mini-tts` (supports `instructions` for tuning). Voices to confirm: alloy, ash, ballad, coral, echo, fable, nova, onyx, sage, shimmer, verse, marin, cedar.
 
 ### Data model (first draft)

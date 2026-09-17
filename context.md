@@ -17,12 +17,12 @@ The user makes videos for businesses and already has a setup for that. We are bu
 - Not approved yet: linking to the user's existing video setup (future idea only).
 - Hosting: **Railway**. Frontend: **Next.js**. Backend: **FastAPI** (user's choices).
 - Rest of stack (Claude's choice): Tailwind + shadcn/ui, PostgreSQL on Railway, S3-compatible file storage (Railway wipes files on redeploy), ffmpeg in the backend Docker image for merging audio. Two Railway services: "web" and "api". Details in `plan.md` section 4.
-- Models (verify at build time): image `gpt-image-2`, TTS `gpt-4o-mini-tts`.
+- Models: image `gpt-image-2.5-sunburst`, TTS `gpt-4o-mini-tts` (confirmed against OpenAI's docs 2026-09-17).
 
 ## Current status -- first full build complete (2026-09-16)
 Both services are built, tested, and pushed into the project folder (not yet deployed to Railway -- that's the next step, whenever the user is ready).
 
-**Backend** (`backend/`, FastAPI): auth (signup/login/cookie sessions), one shared OpenAI key read from the server's `OPENAI_API_KEY` environment variable, clients CRUD, image generation (gpt-image-2: size/quality/background/format/count, history, regenerate via prompt reuse, zip download, delete), voice (all OpenAI TTS voices, per-part tuning -> `instructions`, generate/preview per part, drag-reorder, ffmpeg merge with adjustable gap into one mp3, presets), library (prompts/scripts), usage/cost summary (rough price table, by client). Verified end to end with a live local server (signup -> client -> library -> usage all returned correct data). Alembic migration for the full schema is written and tested against a throwaway DB.
+**Backend** (`backend/`, FastAPI): auth (signup/login/cookie sessions), one shared OpenAI key read from the server's `OPENAI_API_KEY` environment variable, clients CRUD, image generation (gpt-image-2.5-sunburst: size/quality/background/format/count, history, regenerate via prompt reuse, zip download, delete), voice (all OpenAI TTS voices, per-part tuning -> `instructions`, generate/preview per part, drag-reorder, ffmpeg merge with adjustable gap into one mp3, presets), library (prompts/scripts), usage/cost summary (rough price table, by client). Verified end to end with a live local server (signup -> client -> library -> usage all returned correct data). Alembic migration for the full schema is written and tested against a throwaway DB.
 
 **Frontend** (`frontend/`, Next.js 16 + Tailwind v4 + shadcn-style components): minimal dark/light design system (warm neutrals + one accent color), sidebar + mobile nav, login/signup, Dashboard, Images studio, Voice studio (drag-and-drop multi-part editor, per-part voice/tuning/preview, merge & download, presets), Clients (list + per-client detail showing their images/voiceovers/library), Library, Usage, Settings (read-only status: shows whether the server has an OpenAI key configured). `npm run build` and `npm run lint` both pass clean.
 
@@ -58,6 +58,18 @@ Changed:
 Verified: fresh install + migration + a live signup/settings check on a throwaway copy of the backend all worked; `npm run build` and `npm run lint` both pass clean on the updated Settings page.
 
 **Side fix, found while testing:** `frontend/node_modules` (and a `.next` build folder) had been installed directly inside the real project folder using Claude's own Linux test environment, not the user's Mac. Left in place, the user's next `start.sh` run would have silently reused those Linux files and failed on their Mac (wrong-platform native binaries). Deleted both from the project folder and hardened `start.sh` to detect an install done on a different machine and reinstall automatically -- same fix pattern as the earlier broken-`.venv` bug.
+
+## First real image generation test failed, fixed (2026-09-17)
+User set up the S3 bucket (AWS, private, with a scoped access key -- not made public, the app uses signed links) and tried generating an image. It failed: `AsyncImages.generate() got an unexpected keyword argument 'background'`, followed by 502s (backend had crashed on that error).
+
+Cause: the pinned `openai` Python package (1.58.1) was too old for the `background` parameter, which is part of the newer image API shape. Also, while checking this, found the image model name itself was stale -- OpenAI has since replaced `gpt-image-2` with `gpt-image-2.5` (two versions: `sunburst`, the most capable, and `flare`, faster/cheaper). Confirmed both against OpenAI's own docs.
+
+Fixed:
+- `backend/requirements.txt`: `openai` bumped to `1.109.1` (tested that exact version has `background` and every other param this app uses, and kept it on the 1.x line rather than jumping to the newer 2.x/3.x major to avoid unrelated breaking changes).
+- `backend/app/services/openai_client.py`: `IMAGE_MODEL` updated to `gpt-image-2.5-sunburst`.
+- `plan.md` / `context.md` updated to match.
+
+Not yet verified live (this environment can't reach OpenAI's API to test directly -- same sandbox limit as the AWS test earlier). Next thing the user should do: run `start.sh` again (it'll pick up the new `openai` version automatically since `requirements.txt` changed) and try generating one image for real.
 
 ## Next step
 The user needs to set a real `OPENAI_API_KEY` in `backend/.env` (local) and, later, in Railway's Variables tab (deploy) -- there's no other way to configure it now. After that, waiting on the user to try `start.sh` again on their Mac (first run will reinstall frontend deps fresh, which is expected and can take a few minutes). Likely next asks: push the new commit to GitHub, walk through `deploy_guide.md` together, or refine specific pages/features.

@@ -7,7 +7,8 @@ import base64
 
 from openai import AsyncOpenAI
 
-IMAGE_MODEL = "gpt-image-2"
+IMAGE_MODEL = "gpt-image-2.5-sunburst"  # OpenAI's most capable image model as of Sep 2026.
+# Swap to "gpt-image-2.5-flare" for faster/cheaper generation if quality this good isn't needed.
 TTS_MODEL = "gpt-4o-mini-tts"
 
 # Every voice OpenAI currently ships for TTS. If OpenAI adds more later,
