@@ -18,6 +18,7 @@ A private platform for AI image generation (OpenAI GPT Image) and multi-part AI 
 cd backend
 pip install -r requirements.txt
 cp .env.example .env   # then edit .env -- for local dev, DATABASE_URL can stay as the sqlite default
+                        # but you must set OPENAI_API_KEY to a real key, or generation calls will fail
 alembic upgrade head
 uvicorn app.main:app --reload
 ```
@@ -31,7 +32,7 @@ npm run dev
 ```
 Runs at http://localhost:3000. Make sure `frontend/.env.local` has `NEXT_PUBLIC_API_URL=http://localhost:8000`.
 
-Sign up for an account in the app, then go to Settings and paste your OpenAI API key before generating anything.
+Sign up for an account in the app, then you're ready to generate -- the OpenAI key comes from `OPENAI_API_KEY` in `backend/.env`, not from anything you paste in the app.
 
 ## Deploying
 

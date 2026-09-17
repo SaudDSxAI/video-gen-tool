@@ -26,14 +26,8 @@ class UserOut(BaseModel):
 
 
 # ---------- Settings ----------
-class SettingsUpdate(BaseModel):
-    openai_api_key: str | None = None
-    theme: str | None = None
-
-
 class SettingsOut(BaseModel):
     has_api_key: bool
-    theme: str
 
 
 # ---------- Clients ----------

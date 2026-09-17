@@ -23,11 +23,9 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 60 * 24 * 14  # 14 days
 
-    # Used to encrypt the user's OpenAI API key at rest (Fernet key,
-    # generate with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())")
-    ENCRYPTION_KEY: str = "5F1F9v8s7t0m1yQmB2b3wq5g6h7j8k9l0m1n2o3p4q8="
-
-    # Optional: fall back to this key if the user hasn't entered one in Settings yet.
+    # The one OpenAI key the whole app uses for every image and voice
+    # generation. Set this in the backend's environment variables (Railway
+    # Variables tab, or backend/.env locally). Required for real use.
     OPENAI_API_KEY: str | None = None
 
     # File storage (S3-compatible). If not set, files are kept on local disk

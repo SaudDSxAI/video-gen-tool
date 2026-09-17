@@ -14,7 +14,6 @@ python-jose[cryptography]==3.3.0
 passlib[argon2]==1.7.4
 argon2-cffi>=23.1.0
 python-multipart==0.0.20
-cryptography>=44.0.0
 openai==1.58.1
 boto3==1.35.90
 httpx==0.28.1

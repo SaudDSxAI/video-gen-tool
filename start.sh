@@ -179,9 +179,16 @@ echo ""
 echo "-- Frontend --"
 cd "$FRONTEND_DIR" || exit 1
 
+NODE_PLATFORM_MARKER="node_modules/.vgp_platform"
+CURRENT_PLATFORM="$(uname -s)-$(uname -m)"
+if [[ -d "node_modules" ]] && { [[ ! -f "$NODE_PLATFORM_MARKER" ]] || [[ "$(cat "$NODE_PLATFORM_MARKER" 2>/dev/null)" != "$CURRENT_PLATFORM" ]]; }; then
+  echo "Frontend dependencies here were installed for a different machine -- reinstalling for this one..."
+  rm -rf node_modules
+fi
 if [[ ! -d "node_modules" ]]; then
   echo "Installing frontend dependencies (first run only, can take a few minutes)..."
   npm install
+  echo "$CURRENT_PLATFORM" > "$NODE_PLATFORM_MARKER"
 fi
 
 if [[ ! -f ".env.local" ]]; then

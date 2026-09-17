@@ -1,6 +1,5 @@
 from datetime import datetime, timedelta, timezone
 
-from cryptography.fernet import Fernet
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 
@@ -30,15 +29,3 @@ def decode_access_token(token: str) -> str | None:
         return payload.get("sub")
     except JWTError:
         return None
-
-
-def _fernet() -> Fernet:
-    return Fernet(settings.ENCRYPTION_KEY.encode())
-
-
-def encrypt_secret(plain_text: str) -> str:
-    return _fernet().encrypt(plain_text.encode()).decode()
-
-
-def decrypt_secret(cipher_text: str) -> str:
-    return _fernet().decrypt(cipher_text.encode()).decode()

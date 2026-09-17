@@ -4,8 +4,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.database import get_db
-from app.models.user import Setting, User
-from app.security import decode_access_token, decrypt_secret
+from app.models.user import User
+from app.security import decode_access_token
 
 settings = get_settings()
 
@@ -28,16 +28,14 @@ async def get_current_user(
     return user
 
 
-async def get_openai_api_key(
-    user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-) -> str:
-    """The key the user pasted in Settings wins; otherwise fall back to the
-    server's own OPENAI_API_KEY env var, if one was set."""
-    result = await db.execute(select(Setting).where(Setting.user_id == user.id))
-    setting = result.scalar_one_or_none()
-    if setting and setting.openai_api_key_encrypted:
-        return decrypt_secret(setting.openai_api_key_encrypted)
-    if settings.OPENAI_API_KEY:
-        return settings.OPENAI_API_KEY
-    raise HTTPException(400, "No OpenAI API key set yet. Add one in Settings.")
+async def get_openai_api_key(user: User = Depends(get_current_user)) -> str:
+    """The one OpenAI key for the whole app, set as an environment variable
+    (OPENAI_API_KEY) on the backend. `user` is required here only to make
+    sure the caller is signed in -- the key itself doesn't vary per user."""
+    if not settings.OPENAI_API_KEY:
+        raise HTTPException(
+            500,
+            "No OpenAI API key is configured on the server. Set OPENAI_API_KEY in the "
+            "backend's environment variables and restart the backend.",
+        )
+    return settings.OPENAI_API_KEY

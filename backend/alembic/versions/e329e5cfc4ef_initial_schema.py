@@ -1,15 +1,15 @@
 """initial schema
 
-Revision ID: 7b3d5d60f6e7
+Revision ID: e329e5cfc4ef
 Revises: 
-Create Date: 2026-09-16 10:45:45.273082
+Create Date: 2026-09-17 07:18:04.169082
 
 """
 from alembic import op
 import sqlalchemy as sa
 
 
-revision = '7b3d5d60f6e7'
+revision = 'e329e5cfc4ef'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -62,16 +62,6 @@ def upgrade():
     )
     op.create_index(op.f('ix_library_items_client_id'), 'library_items', ['client_id'], unique=False)
     op.create_index(op.f('ix_library_items_user_id'), 'library_items', ['user_id'], unique=False)
-    op.create_table('settings',
-    sa.Column('id', sa.String(length=36), nullable=False),
-    sa.Column('user_id', sa.String(length=36), nullable=False),
-    sa.Column('openai_api_key_encrypted', sa.String(length=1024), nullable=True),
-    sa.Column('theme', sa.String(length=20), nullable=False),
-    sa.Column('created_at', sa.DateTime(), nullable=False),
-    sa.Column('updated_at', sa.DateTime(), nullable=False),
-    sa.PrimaryKeyConstraint('id')
-    )
-    op.create_index(op.f('ix_settings_user_id'), 'settings', ['user_id'], unique=True)
     op.create_table('users',
     sa.Column('id', sa.String(length=36), nullable=False),
     sa.Column('email', sa.String(length=255), nullable=False),
@@ -142,8 +132,6 @@ def downgrade():
     op.drop_table('voice_presets')
     op.drop_index(op.f('ix_users_email'), table_name='users')
     op.drop_table('users')
-    op.drop_index(op.f('ix_settings_user_id'), table_name='settings')
-    op.drop_table('settings')
     op.drop_index(op.f('ix_library_items_user_id'), table_name='library_items')
     op.drop_index(op.f('ix_library_items_client_id'), table_name='library_items')
     op.drop_table('library_items')

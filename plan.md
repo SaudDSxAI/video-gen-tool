@@ -39,7 +39,7 @@ The user approved sections 1–6 of the proposed list, plus the multi-part voice
 
 ### 3. Account & access
 - Simple login (the user; optionally team members later).
-- Settings page to paste and store the OpenAI API key securely on the server (never in the browser, never hardcoded).
+- One OpenAI API key for the whole app, set as an environment variable on the server (`OPENAI_API_KEY`) — not pasted or stored per user. Simpler than per-user keys since it's just the user running their own business, not a multi-tenant product.
 
 ### 4. Organization
 - Client/project folders holding that client's images, voiceovers, and notes.
@@ -88,7 +88,7 @@ Verify model names, sizes, voices and prices against OpenAI docs at build time �
 - Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 (async) + Alembic migrations, Uvicorn.
 - Official `openai` Python SDK.
 - Auth: email + password (argon2 hashing), JWT in an httpOnly secure cookie; CORS locked to the web service domain.
-- API key: stored encrypted in the database (Fernet, with `ENCRYPTION_KEY` env var on Railway). Optional fallback to an `OPENAI_API_KEY` env var.
+- API key: read directly from the `OPENAI_API_KEY` environment variable on the backend. No database storage, no encryption -- just set it once in Railway's Variables tab.
 - Audio merging: ffmpeg installed in the backend Docker image; parts generated as wav, merged with ffmpeg, exported as mp3 or wav (with optional gap between parts).
 - Zip downloads: Python `zipfile`, streamed.
 - Cost estimates: price table in config, applied to each generation.
@@ -96,7 +96,7 @@ Verify model names, sizes, voices and prices against OpenAI docs at build time �
 ### Railway-specific choices
 - **Database:** Railway PostgreSQL add-on (not SQLite — Railway containers are rebuilt on each deploy).
 - **File storage:** Railway's filesystem is wiped on redeploy, so files go to S3-compatible storage (Railway Storage Bucket if available, otherwise Cloudflare R2/AWS S3) via `boto3`. Downloads served with short-lived signed links. For local dev, fall back to a local folder.
-- **Config via env vars:** `DATABASE_URL`, `ENCRYPTION_KEY`, `JWT_SECRET`, `S3_*`, `FRONTEND_URL`, `NEXT_PUBLIC_API_URL`.
+- **Config via env vars:** `DATABASE_URL`, `OPENAI_API_KEY`, `JWT_SECRET`, `S3_*`, `FRONTEND_URL`, `NEXT_PUBLIC_API_URL`.
 - Health check endpoint `/health`; migrations run on deploy start.
 - Long tasks: single image/TTS calls run inside the request with generous timeouts; merging is fast enough to run in-request at first. If needed later, add a background worker.
 
@@ -107,7 +107,6 @@ Verify model names, sizes, voices and prices against OpenAI docs at build time �
 ### Data model (first draft)
 (Stored in PostgreSQL; files referenced by storage keys, not local paths.)
 - `User` — login.
-- `Setting` — encrypted API key, defaults.
 - `Client` — name, brand colors, logo, notes.
 - `ImageGeneration` — prompt, options, file paths, client, cost, date.
 - `Voiceover` — title, client, gap setting, merged file path.

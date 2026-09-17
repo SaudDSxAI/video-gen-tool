@@ -1,6 +1,6 @@
 export type User = { id: string; email: string; name: string | null };
 
-export type SettingsOut = { has_api_key: boolean; theme: string };
+export type SettingsOut = { has_api_key: boolean };
 
 export type ClientItem = {
   id: string;

@@ -36,10 +36,7 @@ Railway deploys from a GitHub repo. If this project isn't on GitHub yet:
 3. Open its Variables tab and add:
    - `ENV` = `production`
    - `JWT_SECRET` = a long random string (you can generate one at randomkeygen.com or just mash the keyboard for 40+ characters)
-   - `ENCRYPTION_KEY` = a Fernet key. Easiest way: click "New Variable" → "Generate", or run this once on your computer and paste the result:
-     ```
-     python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
-     ```
+   - `OPENAI_API_KEY` = your real OpenAI API key (from platform.openai.com). This is the one key the whole app uses for every image and voice generation — there's nowhere else to set it.
    - `FRONTEND_URL` = leave blank for now, we'll fill it in after step 6
    - Click "Connect" on the Postgres plugin so this service gets `DATABASE_URL` automatically (Railway usually offers this as a one-click "Add Variable Reference").
 4. For file storage, add these (see step 5 for where to get them):
@@ -81,8 +78,7 @@ Both services should redeploy automatically whenever you push to GitHub, and onc
 ## 9. First-time setup in the app
 
 1. Open your site, click "Create account", and sign up with your email.
-2. Go to Settings inside the app and paste your OpenAI API key.
-3. Try generating one image and one short voice clip to confirm everything is wired up.
+2. Try generating one image and one short voice clip to confirm everything is wired up (this uses the `OPENAI_API_KEY` you set on the backend in step 4).
 
 ## If something doesn't work
 
