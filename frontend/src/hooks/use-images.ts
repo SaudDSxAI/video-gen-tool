@@ -26,7 +26,20 @@ export function useGenerateImage() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (payload: GenerateImagePayload) => api.post<ImageGeneration>("/images/generate", payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["images"] }),
+    // Prepend the new image straight into the cache instead of invalidating
+    // and refetching the whole history. Refetching would hand back a fresh
+    // signed link for every past image too (not just the new one) -- since
+    // those links change every time, the browser can't tell they're the
+    // same file and re-downloads all of them from storage. That's what was
+    // making things feel slower and slower as the history grew.
+    onSuccess: (newImage) => {
+      qc.setQueryData<ImageGeneration[]>(["images", "all"], (old) => (old ? [newImage, ...old] : [newImage]));
+      if (newImage.client_id) {
+        qc.setQueryData<ImageGeneration[]>(["images", newImage.client_id], (old) =>
+          old ? [newImage, ...old] : [newImage]
+        );
+      }
+    },
   });
 }
 
@@ -34,7 +47,12 @@ export function useDeleteImage() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.delete(`/images/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["images"] }),
+    // Same idea as above: drop the deleted image from whatever image lists
+    // are already cached instead of refetching (and re-signing/re-downloading)
+    // everything else.
+    onSuccess: (_data, id) => {
+      qc.setQueriesData<ImageGeneration[]>({ queryKey: ["images"] }, (old) => old?.filter((img) => img.id !== id));
+    },
   });
 }
 
