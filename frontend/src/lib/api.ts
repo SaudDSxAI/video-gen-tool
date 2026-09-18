@@ -72,19 +72,7 @@ export function downloadUrl(path: string) {
  * ourselves and saving the bytes as a blob works the same way everywhere,
  * and lets us show a real error if it fails instead of nothing happening.
  */
-export async function triggerDownload(path: string, fallbackFilename = "download") {
-  const res = await fetch(`${API_URL}${path}`, { credentials: "include" });
-  if (!res.ok) {
-    let message = `Download failed (${res.status}).`;
-    try {
-      const data = await res.json();
-      message = data.detail || message;
-    } catch {
-      // ignore, use the default message
-    }
-    throw new ApiError(message, res.status);
-  }
-
+async function saveResponseAsFile(res: Response, fallbackFilename: string) {
   let filename = fallbackFilename;
   const disposition = res.headers.get("content-disposition");
   const match = disposition?.match(/filename\*?=(?:UTF-8''|")?([^";]+)"?/i);
@@ -105,4 +93,35 @@ export async function triggerDownload(path: string, fallbackFilename = "download
   link.click();
   link.remove();
   URL.revokeObjectURL(blobUrl);
+}
+
+export async function triggerDownload(path: string, fallbackFilename = "download") {
+  const res = await fetch(`${API_URL}${path}`, { credentials: "include" });
+  if (!res.ok) {
+    let message = `Download failed (${res.status}).`;
+    try {
+      const data = await res.json();
+      message = data.detail || message;
+    } catch {
+      // ignore, use the default message
+    }
+    throw new ApiError(message, res.status);
+  }
+  await saveResponseAsFile(res, fallbackFilename);
+}
+
+/**
+ * Same idea as triggerDownload, but for a link that's already a full URL
+ * (e.g. a presigned S3 link) rather than a backend route -- used for the
+ * merged voiceover file. A plain `<a href download>` to a different origin
+ * isn't reliably honored by browsers (same problem triggerDownload solves
+ * for backend routes), so this fetches the bytes and saves them as a blob
+ * instead.
+ */
+export async function triggerDownloadFromUrl(url: string, fallbackFilename = "download") {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new ApiError(`Download failed (${res.status}).`, res.status);
+  }
+  await saveResponseAsFile(res, fallbackFilename);
 }

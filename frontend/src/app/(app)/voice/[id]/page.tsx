@@ -7,7 +7,7 @@ import {
   DndContext, closestCenter, PointerSensor, useSensor, useSensors, type DragEndEvent,
 } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
-import { ArrowLeft, Plus, Download, Combine, Loader2, Save } from "lucide-react";
+import { ArrowLeft, Plus, Download, Combine, Loader2, Save, Mic } from "lucide-react";
 import {
   useVoiceover, useAddPart, useUpdatePart, useDeletePart, useReorderParts,
   useGeneratePart, useMergeVoiceover, useVoicesList, usePresets, useCreatePreset, useUpdateVoiceover,
@@ -19,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { ApiError, fileUrl } from "@/lib/api";
+import { ApiError, fileUrl, triggerDownloadFromUrl } from "@/lib/api";
 import { formatDuration } from "@/lib/utils";
 
 export default function VoiceoverEditorPage() {
@@ -41,7 +41,8 @@ export default function VoiceoverEditorPage() {
 
   const [generatingId, setGeneratingId] = useState<string | null>(null);
   const [titleDraft, setTitleDraft] = useState<string | null>(null);
-  const [presetDialogPart, setPresetDialogPart] = useState<string | null>(null);
+  const [gapDraft, setGapDraft] = useState<number | null>(null);
+  const [presetDialog, setPresetDialog] = useState<{ voice: string; instructions: string | null } | null>(null);
   const [presetName, setPresetName] = useState("");
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
@@ -52,6 +53,7 @@ export default function VoiceoverEditorPage() {
 
   const voices = voicesData?.voices ?? [];
   const title = titleDraft ?? voiceover.title;
+  const gapMs = gapDraft ?? voiceover.gap_ms;
 
   async function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
@@ -62,10 +64,13 @@ export default function VoiceoverEditorPage() {
     reorder.mutate(newOrder);
   }
 
-  async function handleGenerate(partId: string) {
+  async function handleGenerate(
+    partId: string,
+    overrides: { text: string; voice: string; instructions: string | null }
+  ) {
     setGeneratingId(partId);
     try {
-      await generatePart.mutateAsync(partId);
+      await generatePart.mutateAsync({ partId, overrides });
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "Voice generation failed.");
     } finally {
@@ -82,8 +87,16 @@ export default function VoiceoverEditorPage() {
     }
   }
 
+  async function handleDownloadMerged() {
+    if (!voiceover?.merged_file_url) return;
+    try {
+      await triggerDownloadFromUrl(fileUrl(voiceover.merged_file_url), `${voiceover.title}.mp3`);
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Download failed.");
+    }
+  }
+
   const allGenerated = voiceover.parts.length > 0 && voiceover.parts.every((p) => p.status === "generated");
-  const partForPreset = voiceover.parts.find((p) => p.id === presetDialogPart);
 
   return (
     <div className="flex flex-col gap-6 pb-16">
@@ -91,40 +104,61 @@ export default function VoiceoverEditorPage() {
         <Button variant="ghost" size="icon" onClick={() => router.push("/voice")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <Input
-          value={title}
-          onChange={(e) => setTitleDraft(e.target.value)}
-          onBlur={() => titleDraft && titleDraft !== voiceover.title && updateVoiceover.mutate({ title: titleDraft })}
-          className="text-base font-semibold border-none shadow-none bg-transparent px-0 h-auto focus-visible:ring-0"
-        />
+        <div className="flex-1 min-w-0">
+          <Input
+            value={title}
+            onChange={(e) => setTitleDraft(e.target.value)}
+            onBlur={() => titleDraft && titleDraft !== voiceover.title && updateVoiceover.mutate({ title: titleDraft })}
+            className="text-lg font-semibold border-none shadow-none bg-transparent px-0 h-auto focus-visible:ring-0"
+          />
+          <p className="text-[13px] text-text-faint">
+            {voiceover.parts.length === 0
+              ? "No blocks yet -- "
+              : `${voiceover.parts.length} block${voiceover.parts.length === 1 ? "" : "s"} -- `}
+            each has its own text, voice, and instructions
+          </p>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-3">
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={voiceover.parts.map((p) => p.id)} strategy={verticalListSortingStrategy}>
-            {voiceover.parts.map((part, i) => (
-              <PartCard
-                key={part.id}
-                part={part}
-                index={i}
-                voices={voices}
-                presets={presets}
-                generating={generatingId === part.id}
-                onGenerate={() => handleGenerate(part.id)}
-                onDelete={() => deletePart.mutate(part.id)}
-                onSaveAsPreset={() => setPresetDialogPart(part.id)}
-                onUpdate={(patch) => updatePart.mutate({ id: part.id, ...patch })}
-              />
-            ))}
-          </SortableContext>
-        </DndContext>
+      <div className="flex flex-col gap-4">
+        {voiceover.parts.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border px-6 py-10 text-center">
+            <Mic className="h-6 w-6 mx-auto text-text-faint" />
+            <p className="mt-3 text-sm text-text-muted">Add your first text block to get started.</p>
+            <p className="text-[12px] text-text-faint">Every block is independent -- its own text, voice, and instructions.</p>
+          </div>
+        ) : (
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={voiceover.parts.map((p) => p.id)} strategy={verticalListSortingStrategy}>
+              <div className="flex flex-col gap-4">
+                {voiceover.parts.map((part, i) => (
+                  <PartCard
+                    key={part.id}
+                    part={part}
+                    index={i}
+                    voices={voices}
+                    presets={presets}
+                    generating={generatingId === part.id}
+                    onGenerate={(overrides) => handleGenerate(part.id, overrides)}
+                    onDelete={() => deletePart.mutate(part.id)}
+                    onSaveAsPreset={(info) => {
+                      setPresetDialog(info);
+                      setPresetName("");
+                    }}
+                    onUpdate={(patch) => updatePart.mutate({ id: part.id, ...patch })}
+                  />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
+        )}
 
         <Button
           variant="outline"
           className="self-start"
           onClick={() => addPart.mutate({ text: "", voice: voices[0] ?? "alloy" })}
         >
-          <Plus className="h-4 w-4" /> Add part
+          <Plus className="h-4 w-4" /> Add block
         </Button>
       </div>
 
@@ -135,11 +169,12 @@ export default function VoiceoverEditorPage() {
               <Label className="text-[13px] w-32 shrink-0">Gap between parts</Label>
               <Slider
                 min={0} max={2000} step={50}
-                value={[voiceover.gap_ms]}
-                onValueChange={([v]) => updateVoiceover.mutate({ gap_ms: v })}
+                value={[gapMs]}
+                onValueChange={([v]) => setGapDraft(v)}
+                onValueCommit={([v]) => updateVoiceover.mutate({ gap_ms: v })}
                 className="max-w-xs"
               />
-              <span className="text-[12px] text-text-faint w-14">{voiceover.gap_ms}ms</span>
+              <span className="text-[12px] text-text-faint w-14">{gapMs}ms</span>
             </div>
 
             <div className="flex items-center gap-3 flex-wrap">
@@ -152,10 +187,8 @@ export default function VoiceoverEditorPage() {
               )}
               {voiceover.merged_file_url && (
                 <>
-                  <Button variant="outline" asChild>
-                    <a href={fileUrl(voiceover.merged_file_url)} download={`${voiceover.title}.mp3`}>
-                      <Download className="h-4 w-4" /> Download ({formatDuration(voiceover.merged_duration_seconds)})
-                    </a>
+                  <Button variant="outline" onClick={handleDownloadMerged}>
+                    <Download className="h-4 w-4" /> Download ({formatDuration(voiceover.merged_duration_seconds)})
                   </Button>
                   <audio controls src={fileUrl(voiceover.merged_file_url)} className="h-9" />
                 </>
@@ -165,7 +198,7 @@ export default function VoiceoverEditorPage() {
         </Card>
       )}
 
-      <Dialog open={!!presetDialogPart} onOpenChange={(o) => !o && setPresetDialogPart(null)}>
+      <Dialog open={!!presetDialog} onOpenChange={(o) => !o && setPresetDialog(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Save as preset</DialogTitle></DialogHeader>
           <div className="flex flex-col gap-1.5">
@@ -173,17 +206,16 @@ export default function VoiceoverEditorPage() {
             <Input value={presetName} onChange={(e) => setPresetName(e.target.value)} placeholder="e.g. Calm Narrator" />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setPresetDialogPart(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setPresetDialog(null)}>Cancel</Button>
             <Button
-              disabled={!presetName.trim() || !partForPreset}
+              disabled={!presetName.trim() || !presetDialog}
               onClick={async () => {
-                if (!partForPreset) return;
+                if (!presetDialog) return;
                 await createPreset.mutateAsync({
-                  name: presetName, voice: partForPreset.voice,
-                  tuning: partForPreset.tuning, instructions: partForPreset.instructions,
+                  name: presetName, voice: presetDialog.voice, instructions: presetDialog.instructions,
                 });
                 toast.success("Preset saved.");
-                setPresetDialogPart(null);
+                setPresetDialog(null);
                 setPresetName("");
               }}
             >

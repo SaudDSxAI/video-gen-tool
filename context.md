@@ -2,7 +2,7 @@
 
 Keep this short and current. Update it whenever meaningful progress or decisions happen. Read it (and `instruction.md`) at the start of every new session.
 
-_Last updated: 2026-09-17_
+_Last updated: 2026-09-18_
 
 ## What this project is
 The user makes videos for businesses and already has a setup for that. We are building a private web platform around it, with OpenAI image generation and OpenAI text-to-speech, organized per client. UI must be minimal, sophisticated and attractive.
@@ -70,5 +70,26 @@ New Alembic migration (`f6e9d222cbb6`) adds the `enhanced_prompt` column -- writ
 
 Not yet seen working live -- same sandbox limits as before (no direct OpenAI/browser access from here). Next: user restarts start.sh and tries generating with a basic prompt to confirm the download, layout, and enhancement all work as expected.
 
+## Voice studio redesign and fixes (2026-09-18)
+The user didn't like the Voice editor's UI and said it wasn't working right. Redesigned the per-voiceover editor page to match exactly what they asked for, and fixed the real bugs behind "not working":
+
+**What changed, per block:**
+- Every text block now shows exactly three things: its text, a voice dropdown, and a voice instructions box -- nothing else competes for attention. The old tone/pace/emotion dropdowns are gone from the main view (the data fields still exist in the database for backward compatibility with old presets, just not shown as separate controls anymore).
+- Less-used actions (save as preset, apply a saved preset, delete) moved into a small menu button so the main card stays clean.
+- Deleting a block now asks "are you sure" first -- it didn't before.
+- Voice preview is a normal audio player now instead of a custom play button that could get out of sync.
+
+**Real bugs fixed:**
+1. **Adding a new block was silently broken.** The backend rejected an empty block with an error the moment it was created, because the app tries to create it with blank text first (you type into it after). Relaxed that rule so blocks can start empty.
+2. **Generate could use stale text.** Typing into a block only saved to the server when you clicked away from the field, so clicking "Generate" right after typing could generate the *old* text. Now clicking Generate always sends whatever is on screen at that moment directly with the request, so this can't happen anymore regardless of timing.
+3. **Downloading the merged file was unreliable**, same root cause as the earlier Images download bug (a plain link across origins that some browsers silently ignore). Fixed the same way: fetch the file and save it directly instead of relying on a link.
+4. **Every click was refetching the whole voiceover**, including fresh (different) signed links for every already-generated part -- same performance bug already fixed on Images. Fixed the same way: update only what changed in the app's local cache instead of asking the server for everything again.
+5. **Dragging to reorder parts flickered** while waiting on the server. Now it reorders instantly on screen and only rolls back if the save actually fails.
+6. **The "gap between parts" slider saved to the server on every pixel of dragging.** Now it only saves once you let go.
+
+No database changes were needed -- the existing columns just aren't all shown as separate controls anymore.
+
+Verified on a disposable copy of the real database (never the live one): confirmed a block can now be created empty, confirmed generating with no text gives a clear error instead of doing nothing, and confirmed that clicking Generate right after typing saves the new text/voice/instructions even when the actual voice generation step fails (proving the stale-text race is really fixed). Frontend `next build` and `eslint` both pass clean. Could not test an actual successful voice generation here (no OpenAI network access in this sandboxed environment, same limitation as before) -- next real test happens when the user tries it live.
+
 ## Next step
-The user needs to set a real `OPENAI_API_KEY` in `backend/.env` (local) and, later, in Railway's Variables tab (deploy) -- there's no other way to configure it now. After that, waiting on the user to try `start.sh` again on their Mac (first run will reinstall frontend deps fresh, which is expected and can take a few minutes). Likely next asks: push the new commit to GitHub, walk through `deploy_guide.md` together, or refine specific pages/features.
+The user needs to set a real `OPENAI_API_KEY` in `backend/.env` (local) and, later, in Railway's Variables tab (deploy) -- there's no other way to configure it now. After that, waiting on the user to try `start.sh` again on their Mac (first run will reinstall frontend deps fresh, which is expected and can take a few minutes). Likely next asks: try out the redesigned Voice editor for real, push the new commit to GitHub, walk through `deploy_guide.md` together, or refine specific pages/features.

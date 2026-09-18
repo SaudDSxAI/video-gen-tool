@@ -107,7 +107,9 @@ class VoiceoverUpdate(BaseModel):
 
 
 class VoicePartCreate(BaseModel):
-    text: str = Field(min_length=1)
+    # No min_length: a block can be created empty and filled in afterwards --
+    # the editor adds a block first, then the user types into it.
+    text: str = ""
     voice: str = "alloy"
     tuning: VoiceTuning = VoiceTuning()
     instructions: str | None = None
@@ -119,6 +121,16 @@ class VoicePartUpdate(BaseModel):
     tuning: VoiceTuning | None = None
     instructions: str | None = None
     order_index: int | None = None
+
+
+class VoicePartGenerateRequest(BaseModel):
+    """Optional overrides sent together with a generate request, so the
+    editor's current on-screen text/voice/instructions are always what
+    gets used -- even if they hadn't been saved yet (previously only
+    saved on blur, which could race with clicking Generate)."""
+    text: str | None = None
+    voice: str | None = None
+    instructions: str | None = None
 
 
 class VoicePartOut(BaseModel):

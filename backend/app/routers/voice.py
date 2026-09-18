@@ -9,7 +9,7 @@ from app.deps import get_current_user, get_openai_api_key
 from app.models.user import User
 from app.models.voice import Voiceover, VoicePart, VoicePreset
 from app.schemas import (
-    PartsReorderRequest, VoicePartCreate, VoicePartOut, VoicePartUpdate,
+    PartsReorderRequest, VoicePartCreate, VoicePartGenerateRequest, VoicePartOut, VoicePartUpdate,
     VoicePresetCreate, VoicePresetOut, VoiceoverCreate, VoiceoverOut, VoiceoverUpdate,
 )
 from app.services import storage
@@ -190,10 +190,28 @@ async def reorder_parts(
 
 @router.post("/parts/{part_id}/generate", response_model=VoicePartOut)
 async def generate_part_audio(
-    part_id: str, user: User = Depends(get_current_user),
+    part_id: str, payload: VoicePartGenerateRequest | None = None,
+    user: User = Depends(get_current_user),
     api_key: str = Depends(get_openai_api_key), db: AsyncSession = Depends(get_db),
 ):
     part = await _get_owned_part(db, user.id, part_id)
+
+    # Apply the editor's current values first, atomically with generation.
+    # Previously the frontend only saved text/instructions on blur, so
+    # clicking Generate right after typing could send stale (or empty)
+    # text if the field hadn't lost focus yet. Sending the live values
+    # with the generate request itself removes that race entirely.
+    if payload is not None:
+        if payload.text is not None:
+            part.text = payload.text
+        if payload.voice is not None:
+            part.voice = payload.voice
+        if payload.instructions is not None:
+            part.instructions = payload.instructions or None
+
+    if not part.text.strip():
+        raise HTTPException(400, "Add some text to this part before generating.")
+
     instructions = build_tts_instructions(part.tuning or {}, part.instructions)
     try:
         audio_bytes = await generate_speech(api_key=api_key, text=part.text, voice=part.voice, instructions=instructions)

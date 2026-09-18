@@ -1,6 +1,6 @@
 "use client";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, downloadUrl } from "@/lib/api";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import type { Voiceover, VoicePart, VoiceTuning, VoicePreset } from "@/types";
 
 export function useVoicesList() {
@@ -20,12 +20,24 @@ export function useVoiceover(id: string) {
   });
 }
 
+// Patch one voiceover's cached copy directly instead of invalidating and
+// refetching it. Refetching would hand back a fresh signed S3 link for
+// every part (and the merged file) -- not just whatever actually changed
+// -- and since those links differ every time, the browser can't tell
+// they're the same file and re-downloads all of them. Same fix already
+// applied to the image history.
+function patchVoiceover(qc: QueryClient, id: string, patch: (v: Voiceover) => Voiceover) {
+  qc.setQueryData<Voiceover>(["voiceover", id], (old) => (old ? patch(old) : old));
+}
+
 export function useCreateVoiceover() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (payload: { title: string; client_id?: string | null; gap_ms?: number }) =>
       api.post<Voiceover>("/voice", payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["voiceovers"] }),
+    onSuccess: (created) => {
+      qc.setQueriesData<Voiceover[]>({ queryKey: ["voiceovers"] }, (old) => (old ? [created, ...old] : [created]));
+    },
   });
 }
 
@@ -33,9 +45,11 @@ export function useUpdateVoiceover(id: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (payload: { title?: string; gap_ms?: number }) => api.patch<Voiceover>(`/voice/${id}`, payload),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["voiceover", id] });
-      qc.invalidateQueries({ queryKey: ["voiceovers"] });
+    onSuccess: (updated) => {
+      patchVoiceover(qc, id, (v) => ({ ...v, title: updated.title, gap_ms: updated.gap_ms }));
+      qc.setQueriesData<Voiceover[]>({ queryKey: ["voiceovers"] }, (old) =>
+        old?.map((v) => (v.id === id ? { ...v, title: updated.title, gap_ms: updated.gap_ms } : v))
+      );
     },
   });
 }
@@ -44,7 +58,9 @@ export function useDeleteVoiceover() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.delete(`/voice/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["voiceovers"] }),
+    onSuccess: (_data, id) => {
+      qc.setQueriesData<Voiceover[]>({ queryKey: ["voiceovers"] }, (old) => old?.filter((v) => v.id !== id));
+    },
   });
 }
 
@@ -53,7 +69,9 @@ export function useAddPart(voiceoverId: string) {
   return useMutation({
     mutationFn: (payload: { text: string; voice: string; tuning?: VoiceTuning; instructions?: string | null }) =>
       api.post<VoicePart>(`/voice/${voiceoverId}/parts`, payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["voiceover", voiceoverId] }),
+    onSuccess: (newPart) => {
+      patchVoiceover(qc, voiceoverId, (v) => ({ ...v, parts: [...v.parts, newPart] }));
+    },
   });
 }
 
@@ -62,7 +80,12 @@ export function useUpdatePart(voiceoverId: string) {
   return useMutation({
     mutationFn: ({ id, ...payload }: { id: string; text?: string; voice?: string; tuning?: VoiceTuning; instructions?: string | null }) =>
       api.patch<VoicePart>(`/voice/parts/${id}`, payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["voiceover", voiceoverId] }),
+    onSuccess: (updatedPart) => {
+      patchVoiceover(qc, voiceoverId, (v) => ({
+        ...v,
+        parts: v.parts.map((p) => (p.id === updatedPart.id ? updatedPart : p)),
+      }));
+    },
   });
 }
 
@@ -70,7 +93,9 @@ export function useDeletePart(voiceoverId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (partId: string) => api.delete(`/voice/parts/${partId}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["voiceover", voiceoverId] }),
+    onSuccess: (_data, partId) => {
+      patchVoiceover(qc, voiceoverId, (v) => ({ ...v, parts: v.parts.filter((p) => p.id !== partId) }));
+    },
   });
 }
 
@@ -79,15 +104,46 @@ export function useReorderParts(voiceoverId: string) {
   return useMutation({
     mutationFn: (orderedPartIds: string[]) =>
       api.post(`/voice/${voiceoverId}/parts/reorder`, { ordered_part_ids: orderedPartIds }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["voiceover", voiceoverId] }),
+    // Optimistic: reorder the cached parts immediately instead of waiting
+    // for the server round trip, so dragging feels instant rather than
+    // flickering back to the old order for a moment.
+    onMutate: async (orderedPartIds) => {
+      await qc.cancelQueries({ queryKey: ["voiceover", voiceoverId] });
+      const previous = qc.getQueryData<Voiceover>(["voiceover", voiceoverId]);
+      if (previous) {
+        const byId = new Map(previous.parts.map((p) => [p.id, p]));
+        const reordered = orderedPartIds
+          .map((id, i) => {
+            const part = byId.get(id);
+            return part ? { ...part, order_index: i } : undefined;
+          })
+          .filter((p): p is VoicePart => !!p);
+        qc.setQueryData<Voiceover>(["voiceover", voiceoverId], { ...previous, parts: reordered });
+      }
+      return { previous };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) qc.setQueryData(["voiceover", voiceoverId], context.previous);
+    },
   });
 }
 
 export function useGeneratePart(voiceoverId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (partId: string) => api.post<VoicePart>(`/voice/parts/${partId}/generate`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["voiceover", voiceoverId] }),
+    mutationFn: ({
+      partId,
+      overrides,
+    }: {
+      partId: string;
+      overrides?: { text?: string; voice?: string; instructions?: string | null };
+    }) => api.post<VoicePart>(`/voice/parts/${partId}/generate`, overrides ?? {}),
+    onSuccess: (updatedPart) => {
+      patchVoiceover(qc, voiceoverId, (v) => ({
+        ...v,
+        parts: v.parts.map((p) => (p.id === updatedPart.id ? updatedPart : p)),
+      }));
+    },
   });
 }
 
@@ -96,9 +152,8 @@ export function useMergeVoiceover(voiceoverId: string) {
   return useMutation({
     mutationFn: (outputFormat: string = "mp3") =>
       api.post<Voiceover>(`/voice/${voiceoverId}/merge?output_format=${outputFormat}`),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["voiceover", voiceoverId] });
-      qc.invalidateQueries({ queryKey: ["voiceovers"] });
+    onSuccess: (merged) => {
+      qc.setQueryData(["voiceover", voiceoverId], merged);
     },
   });
 }
@@ -112,7 +167,9 @@ export function useCreatePreset() {
   return useMutation({
     mutationFn: (payload: { name: string; voice: string; tuning?: VoiceTuning; instructions?: string | null }) =>
       api.post<VoicePreset>("/voice/presets", payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["presets"] }),
+    onSuccess: (created) => {
+      qc.setQueryData<VoicePreset[]>(["presets"], (old) => (old ? [...old, created] : [created]));
+    },
   });
 }
 
@@ -120,10 +177,8 @@ export function useDeletePreset() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.delete(`/voice/presets/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["presets"] }),
+    onSuccess: (_data, id) => {
+      qc.setQueryData<VoicePreset[]>(["presets"], (old) => old?.filter((p) => p.id !== id));
+    },
   });
-}
-
-export function mergedDownloadUrl(url: string) {
-  return downloadUrl(url);
 }
