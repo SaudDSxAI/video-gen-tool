@@ -1,0 +1,146 @@
+{
+  "id": "https_lock",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0732,
+  "request": "What does the lock icon (HTTPS) in the browser really mean?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What does the lock icon (HTTPS) in your browser really mean?",
+    "seconds": 20,
+    "parts": 4,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes a familiar browser symbol easy to understand. Twenty seconds keeps this single question focused. Coral gives the explanation a clear, lively voice. The upbeat track suits the energy without overpowering the voiceover."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "A browser’s lock icon traditionally means the page uses HTTPS: an encrypted, authenticated connection to the domain shown in the address bar. It helps protect data in transit, but it does not mean the website or its contents are trustworthy.",
+      "key_facts": [
+        "HTTPS is HTTP carried over TLS, a protocol that secures the connection between your browser and the website.",
+        "TLS encrypts data in transit and helps detect changes made to it along the way.",
+        "A digital certificate lets the browser check that the connection is to the domain shown in the address bar.",
+        "The lock describes the connection, not the honesty or safety of the website."
+      ],
+      "misconceptions": [
+        "The lock means the website is legitimate or safe to buy from.",
+        "HTTPS means nobody, including the website, can read what you send.",
+        "The lock means your device cannot get malware from the site."
+      ],
+      "must_keep": [
+        "HTTPS protects the connection with encryption and integrity checks.",
+        "The certificate check is tied to the domain in the address bar.",
+        "A secure connection does not make a website trustworthy."
+      ],
+      "uncertain": [
+        "Browser interfaces change: some browsers no longer use a lock icon to indicate HTTPS."
+      ],
+      "examples": [
+        "A phishing site can have HTTPS and display a lock icon."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Why can a browser lock still lead to a dishonest website?",
+    "HTTPS uses TLS to scramble messages and detect changes in transit.",
+    "A certificate helps your browser check the website address shown.",
+    "Like a sealed letter, the lock protects delivery, not the website's honesty."
+  ],
+  "plan_obj": {
+    "title": "What the Browser Lock Means",
+    "parts": [
+      {
+        "voice_text": "Can a locked site be dishonest? Yes: the lock marks HTTPS.",
+        "image_prompt": "A browser address bar with a small lock icon on a plain background. Flat ink illustration with dark outlines and muted colors."
+      },
+      {
+        "voice_text": "HTTPS means a secure web connection: it encrypts messages and detects changes.",
+        "image_prompt": "A sealed envelope with an intact tamper-evident seal between a browser and a website. Plain background, flat ink illustration with dark outlines and muted colors."
+      },
+      {
+        "voice_text": "A certificate helps your browser verify the domain in its address bar.",
+        "image_prompt": "A certificate card beside a browser address bar, with one matching shape on each. No readable text. Plain background, flat ink illustration."
+      },
+      {
+        "voice_text": "A fake shop can use HTTPS; the lock doesn't make it trustworthy.",
+        "image_prompt": "A small shop beneath a browser address bar showing a lock icon. No readable text. Plain background, flat ink illustration."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, and a matte paper feel. Each picture isolates one clear moment against a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified that the lock protects the connection, not the website's honesty.",
+      "Kept the certificate check tied to the address bar and simplified the explanation."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "Clarified that HTTPS protects information during transmission and detects changes.",
+      "Replaced the vague certificate claim with a check tied to the domain in the address bar."
+    ]
+  },
+  "after_review": [
+    "Can a locked site be dishonest? The lock marks an HTTPS connection.",
+    "Like a sealed letter, HTTPS hides messages and checks for changes.",
+    "A certificate is proof your browser checks against the address bar's website name.",
+    "A fake shop can have a lock. Check the shop itself."
+  ],
+  "final": [
+    "Can a locked site be dishonest? Yes: the lock marks HTTPS.",
+    "HTTPS means a secure web connection: it encrypts messages and detects changes.",
+    "A certificate helps your browser verify the domain in its address bar.",
+    "A fake shop can use HTTPS; the lock doesn't make it trustworthy."
+  ],
+  "code": {
+    "words": 47,
+    "target_words": 46,
+    "part_words": [
+      11,
+      12,
+      12,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 5,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [
+      "encrypts",
+      "certificate",
+      "domain"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "Can a locked site be dishonest? -> Calling the site 'locked' briefly blurs the key distinction: the lock describes the connection, not the site."
+    ],
+    "missing": [],
+    "better_hook": "That browser lock secures the connection—not the website.",
+    "verdict": "Accurate, focused, and tightly paced; replace a few technical terms with everyday language."
+  }
+}

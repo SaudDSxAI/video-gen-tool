@@ -1,0 +1,265 @@
+{
+  "id": "chat_rag_captions",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.1047,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "I want a video on RAG"
+    },
+    {
+      "role": "assistant",
+      "text": "*RAG* is noted.\n\n→ What should the video focus on?"
+    },
+    {
+      "role": "owner",
+      "text": "focus on why we need RAG and why a simple LLM is not enough"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: why we need RAG and why a simple LLM is not enough.\n\n→ What should the main point be?"
+    },
+    {
+      "role": "owner",
+      "text": "captions on"
+    },
+    {
+      "role": "assistant",
+      "text": "*Captions on* is noted.\n\n→ What should the main point be?"
+    },
+    {
+      "role": "owner",
+      "text": "keep it 30 seconds"
+    },
+    {
+      "role": "assistant",
+      "text": "*30 seconds* noted.\n\n→ What should the main point be?"
+    }
+  ],
+  "decisions": {
+    "topic": "Why we need RAG and why a simple LLM is not enough",
+    "captions": "on",
+    "length": "30 seconds"
+  },
+  "msg": 4,
+  "replies": [
+    {
+      "owner": "I want a video on RAG",
+      "reply": "*RAG* is noted.\n\n→ What should the video focus on?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "RAG"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → RAG"
+      ]
+    },
+    {
+      "owner": "focus on why we need RAG and why a simple LLM is not enough",
+      "reply": "Noted: why we need RAG and why a simple LLM is not enough.\n\n→ What should the main point be?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "Why we need RAG and why a simple LLM is not enough"
+        }
+      ],
+      "notes": [
+        "• *Changed:* Topic → Why we need RAG and why a simple LLM is not enough"
+      ]
+    },
+    {
+      "owner": "captions on",
+      "reply": "*Captions on* is noted.\n\n→ What should the main point be?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "captions",
+          "value": "on"
+        }
+      ],
+      "notes": [
+        "• *Added:* Captions → on"
+      ]
+    },
+    {
+      "owner": "keep it 30 seconds",
+      "reply": "*30 seconds* noted.\n\n→ What should the main point be?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "length",
+          "value": "30 seconds"
+        }
+      ],
+      "notes": [
+        "• *Added:* Length → 30 seconds"
+      ]
+    }
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: Why we need RAG and why a simple LLM is not enough\n- Length: 30 seconds\n- Captions: on\n\nThe planning conversation (follow what the owner agreed to):\nOwner: I want a video on RAG\nOwner: focus on why we need RAG and why a simple LLM is not enough\nOwner: captions on\nOwner: keep it 30 seconds",
+  "brief": "- Topic: Why we need RAG and why a simple LLM is not enough",
+  "owner_points": [],
+  "vplan": {
+    "topic": "Why we need RAG and why a simple LLM is not enough",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": true,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style keeps the explanation accessible.",
+      "Thirty seconds matches the requested length and allows six clear scenes.",
+      "Nova gives the explanation an engaging voice.",
+      "The upbeat track suits the energetic delivery."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: Why we need RAG and why a simple LLM is not enough",
+    "facts": {
+      "core_answer": "A standalone large language model (LLM) generates answers from what it learned during training and the information in its prompt. Retrieval-augmented generation (RAG) adds a step that fetches relevant documents when answering, helping the model use current or specialized information and ground its answer in sources.",
+      "key_facts": [
+        "An LLM stores learned patterns in its parameters, not a reliable, searchable copy of every fact it encountered.",
+        "Without access to relevant information at answer time, an LLM may give an outdated answer or confidently make up a detail.",
+        "RAG first retrieves relevant passages from an external source, then places them in the LLM’s context for it to use when generating an answer.",
+        "RAG can make answers more grounded, but it does not guarantee accuracy: the retrieved passages may be wrong, incomplete or misused."
+      ],
+      "misconceptions": [
+        "A standalone LLM can never answer factual questions correctly.",
+        "RAG retrains the model or permanently adds the retrieved documents to its memory.",
+        "An answer is automatically correct just because RAG retrieved a source.",
+        "RAG is needed for every question."
+      ],
+      "must_keep": [
+        "A standalone LLM may lack the current or specific information needed for an answer.",
+        "RAG retrieves relevant information at answer time and gives it to the LLM as context.",
+        "Retrieval can improve grounding, but it does not guarantee a correct answer."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "locked": [
+    "captions",
+    "length",
+    "topic"
+  ],
+  "draft": [
+    "Why can a language model miss recent facts?",
+    "It uses patterns from training and your question, not a searchable factbook.",
+    "Retrieval augmented generation adds a lookup when you ask.",
+    "It finds passages and gives them to the model, but they may be wrong.",
+    "Imagine checking a school notice before answering about tomorrow's schedule.",
+    "That extra lookup helps with fresh facts, without promising a correct answer."
+  ],
+  "plan_obj": {
+    "title": "Why a Language Model Needs a Lookup",
+    "parts": [
+      {
+        "voice_text": "Why can a chatbot miss facts it once read?",
+        "image_prompt": "A laptop with a blank answer area on its screen, against a clean, plain background. No visible text."
+      },
+      {
+        "voice_text": "A large language model, or LLM, writes from what it learned, not a searchable book.",
+        "image_prompt": "A laptop beside a closed reference book, against a clean, plain background. No visible text."
+      },
+      {
+        "voice_text": "Your question may not include today's school notice, so the answer could be outdated.",
+        "image_prompt": "A school notice beside a laptop, against a clean, plain background. No visible text."
+      },
+      {
+        "voice_text": "Retrieval-augmented generation, or RAG, fetches relevant documents when you ask.",
+        "image_prompt": "A hand taking a school notice from a folder, against a clean, plain background. No visible text."
+      },
+      {
+        "voice_text": "It gives the LLM useful sections to read before answering.",
+        "image_prompt": "A hand placing a school notice beside a laptop, against a clean, plain background. No visible text."
+      },
+      {
+        "voice_text": "RAG can supply missing information, but its answer still needs checking.",
+        "image_prompt": "A person carefully examining a school notice against a clean, plain background. No visible text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, and a matte paper feel. Each image has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified what a standalone model uses and why it may miss recent information.",
+      "Explained retrieval as a lookup at answer time without promising accuracy.",
+      "Simplified the pictures to match each line."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "- Topic: Why we need RAG and why a simple LLM is not enough",
+    "audit_notes": [
+      "The hook used awkward wording; made it a clearer question.",
+      "The school notice was vaguely described as missing; clarified that it may be absent from the question.",
+      "Introduced the LLM and RAG acronyms after their full names.",
+      "The ending was only a caveat; made it a concrete takeaway."
+    ]
+  },
+  "after_review": [
+    "Why can a writing computer miss facts it once read?",
+    "A large language model writes from what it learned, not a searchable book.",
+    "Your question helps, but tomorrow's school notice may be missing.",
+    "Retrieval augmented generation finds relevant documents when you ask, like checking that notice.",
+    "It gives the relevant parts to the model before it answers.",
+    "Looking up documents helps, but even those documents can be wrong."
+  ],
+  "final": [
+    "Why can a chatbot miss facts it once read?",
+    "A large language model, or LLM, writes from what it learned, not a searchable book.",
+    "Your question may not include today's school notice, so the answer could be outdated.",
+    "Retrieval-augmented generation, or RAG, fetches relevant documents when you ask.",
+    "It gives the LLM useful sections to read before answering.",
+    "RAG can supply missing information, but its answer still needs checking."
+  ],
+  "code": {
+    "words": 69,
+    "target_words": 69,
+    "part_words": [
+      9,
+      15,
+      14,
+      10,
+      10,
+      11
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“facts it once read” -> the hook suggests information the model previously encountered, but the example switches to a notice it may never have seen.",
+      "“Your question may not include today's school notice” -> the script has not established what the viewer is asking about, so the example takes a moment to connect."
+    ],
+    "missing": [],
+    "better_hook": "Why might a chatbot get today's school notice wrong?",
+    "verdict": "A concise, accurate explanation that fits 30 seconds, with a small disconnect between its hook and example."
+  }
+}

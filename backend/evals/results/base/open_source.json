@@ -1,0 +1,163 @@
+{
+  "id": "open_source",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0794,
+  "request": "What does open source mean and why do big companies use it?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What does open source mean, and why do big companies use it?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the term approachable without jargon.",
+      "Thirty seconds gives both questions room for a clear answer.",
+      "Nova brings an energetic, friendly voice.",
+      "The upbeat track fits the lively explainer and will stay quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Open source means software whose source code is available under a license that lets people use, study, modify and share it. Big companies use it to build on existing work, collaborate on software they depend on, and avoid relying entirely on one vendor.",
+      "key_facts": [
+        "Source code is the human-readable instructions used to make software.",
+        "An open-source license grants rights to use, study, modify and redistribute the software; merely posting code online is not enough.",
+        "Companies can build on open-source software instead of creating every component from scratch.",
+        "Companies may contribute fixes and improvements to projects they share with others.",
+        "License conditions vary, so companies must follow the terms of each project they use."
+      ],
+      "misconceptions": [
+        "Open source simply means the code can be viewed.",
+        "Open source always means free of charge or free of license conditions.",
+        "Companies cannot use open-source software in commercial products.",
+        "Open-source software is automatically secure or maintained by volunteers."
+      ],
+      "must_keep": [
+        "The license—not just access to the code—makes software open source.",
+        "Open source permits commercial use, subject to license terms.",
+        "Companies use it to build on and collaborate around shared software."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Open source software has a license that lets anyone use, study, change, and share it.",
+    "Source code is the readable instructions people write to make software. Seeing code alone grants no permission.",
+    "Companies can sell products using it, but must follow each license.",
+    "They build on shared work and contribute fixes others can use.",
+    "It is like cooks improving a shared recipe for their restaurants.",
+    "That saves repeated work and reduces reliance on one software seller."
+  ],
+  "plan_obj": {
+    "title": "Why Companies Use Open Source",
+    "parts": [
+      {
+        "voice_text": "Open source software has a license that lets anyone use, study, change, and share it.",
+        "image_prompt": "A software window beside a permission document, shown as one grouped subject on a plain background. Close view from slightly above, thick dark outlines, flat fills, soft light, deep navy and warm coral. The window contains simple blank shapes, with no readable text."
+      },
+      {
+        "voice_text": "Think of a restaurant using a shared recipe to make its own dish.",
+        "image_prompt": "A recipe card beside a finished dish on a clean, plain background. The card has only short, unreadable marks. Flat editorial style, thick outlines, warm coral and sunny yellow, soft light."
+      },
+      {
+        "voice_text": "Source code is the readable instructions used to make software. Seeing it alone does not allow reuse.",
+        "image_prompt": "A close view of a computer screen showing orderly rows of short marks that suggest written instructions without forming readable text. No other objects, plain background, eye-level angle, flat editorial ink, soft peach and deep navy, even lighting."
+      },
+      {
+        "voice_text": "Companies can sell products built with open source software. They must follow each license's rules.",
+        "image_prompt": "A simple software package beside its permission document, grouped tightly as one subject on a plain background. Three-quarter view, flat editorial ink, thick outlines, warm coral and sunny yellow accents, gentle side lighting. No readable text or symbols."
+      },
+      {
+        "voice_text": "They build on shared software and contribute fixes others can use.",
+        "image_prompt": "A single software window made of a large existing section and one neatly fitted new section. Close overhead composition on a plain background, flat editorial ink, thick outlines, deep navy and soft peach, bright even lighting. No readable text."
+      },
+      {
+        "voice_text": "This saves repeated work and helps companies avoid relying on one software seller.",
+        "image_prompt": "One computer displaying a finished software window made from a few clearly joined sections. Straight-on view against a plain background, flat editorial ink, thick outlines, deep navy with warm coral accents, calm even lighting. No readable text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, and a matte paper feel. Each picture has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Moved the recipe comparison just after the definition.",
+      "Clarified that seeing source code alone does not grant reuse rights.",
+      "Made commercial use and the need to follow each license explicit."
+    ],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": []
+  },
+  "after_review": [
+    "Open source software has a license that lets anyone use, study, change, and share it.",
+    "Think of a restaurant using a shared recipe to make its own dish.",
+    "Source code is the readable instructions used to make software. Seeing it alone does not allow reuse.",
+    "Companies can sell products built with open source software. They must follow each license's rules.",
+    "They build on shared software and contribute fixes others can use.",
+    "This saves repeated work and helps companies avoid relying on one software seller."
+  ],
+  "final": [
+    "Open source software has a license that lets anyone use, study, change, and share it.",
+    "Think of a restaurant using a shared recipe to make its own dish.",
+    "Source code is the readable instructions used to make software. Seeing it alone does not allow reuse.",
+    "Companies can sell products built with open source software. They must follow each license's rules.",
+    "They build on shared software and contribute fixes others can use.",
+    "This saves repeated work and helps companies avoid relying on one software seller."
+  ],
+  "code": {
+    "words": 84,
+    "target_words": 75,
+    "part_words": [
+      15,
+      13,
+      17,
+      15,
+      11,
+      13
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 4,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "license"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"Open source software has a license...\" -> It explains the rights but never explicitly says the source code is available.",
+      "\"Think of a restaurant using a shared recipe...\" -> The analogy interrupts the definition and does not clarify why the license matters.",
+      "\"They build on shared software and contribute fixes...\" -> This sounds as though all companies contribute fixes; some only use the software."
+    ],
+    "missing": [
+      "An explicit statement that the source code is available to study."
+    ],
+    "better_hook": "Why do big companies build on software anyone can improve?",
+    "verdict": "A solid, focused explanation that needs a stronger opening and one clearer line defining open source."
+  }
+}

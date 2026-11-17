@@ -1,0 +1,165 @@
+{
+  "id": "ml_vs_dl",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.1017,
+  "request": "ML vs DL: the difference between machine learning and deep learning, with use cases.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Machine learning vs deep learning: the difference and their use cases",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the comparison easy to follow without jargon.",
+      "Thirty seconds gives room for the difference and use cases.",
+      "Nova’s bright voice keeps the explanation engaging.",
+      "The upbeat track suits a short tech explainer."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Deep learning is a type of machine learning that uses multilayer artificial neural networks to learn patterns and useful representations from data. Other machine-learning methods are often effective for structured data, such as customer records, while deep learning is often effective for images, audio and text.",
+      "key_facts": [
+        "Machine learning trains a model to find patterns in data and make predictions, rather than specifying every rule by hand.",
+        "Deep learning is a subset of machine learning built around artificial neural networks with multiple layers.",
+        "Those layers can learn useful representations—features of the data—during training; other machine-learning methods often rely more on features selected or prepared by people.",
+        "Deep-learning models often require more training data and computing power than simpler machine-learning models, though this varies by task."
+      ],
+      "misconceptions": [
+        "Deep learning and machine learning are separate, competing fields.",
+        "All machine learning uses neural networks.",
+        "Deep learning is always more accurate than other machine-learning methods.",
+        "Deep learning never needs human decisions about data or features."
+      ],
+      "must_keep": [
+        "Deep learning is a subset of machine learning.",
+        "Its defining approach uses multilayer artificial neural networks that learn representations from data.",
+        "Neither approach is best for every task."
+      ],
+      "uncertain": [],
+      "examples": [
+        "A decision tree can help predict customer churn from account records.",
+        "A deep neural network can recognize objects in images."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Deep learning is machine learning, but what makes it different?",
+    "Machine learning finds patterns in data to predict without handwritten rules.",
+    "Deep learning uses multilayer artificial neural networks, connected layers learning useful clues.",
+    "Other methods often use human-picked clues, like sorting mail by address.",
+    "Deep learning often needs more data and computing power than simpler methods.",
+    "Images suit deep learning; customer records often suit other methods. Neither wins every time."
+  ],
+  "plan_obj": {
+    "title": "Machine Learning and Deep Learning",
+    "parts": [
+      {
+        "voice_text": "Can computers learn which clues matter in a picture?",
+        "image_prompt": "A computer beside a picture card with a few shapes highlighted, on a clean background. No text."
+      },
+      {
+        "voice_text": "Machine learning predicts from examples without writing every rule; deep learning is one kind.",
+        "image_prompt": "Two nested folders beside a computer comparing patterned cards, on a clean background. No text."
+      },
+      {
+        "voice_text": "Its multilayer artificial neural networks—linked layers of simple calculations—learn useful clues.",
+        "image_prompt": "One compact group of three connected layers of dots on a clean background. No text."
+      },
+      {
+        "voice_text": "Other methods often use clues people chose in advance.",
+        "image_prompt": "A hand choosing one colored card from two cards on a clean background. No text."
+      },
+      {
+        "voice_text": "Neither always wins; deep learning often needs more examples and computer power.",
+        "image_prompt": "One large computer beside a stack of plain cards on a clean background. No text."
+      },
+      {
+        "voice_text": "Deep learning often suits pictures; other methods often suit customer records.",
+        "image_prompt": "A simple balance scale holding a picture card on one side and a plain record card on the other, against a clean background. No text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes and a matte paper feel. Each picture isolates one clear idea on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified that deep learning belongs to machine learning and learns useful representations through connected layers.",
+      "Removed the mail example and simplified the pictures to match their lines."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "The folder comparison was a weak hook. Replaced it with a concrete question and moved the subset explanation to part 2.",
+      "“Representations” was unexplained. Replaced it with “useful clues” and explained the connected layers in plain words.",
+      "The ending finished on a broad caveat. Moved that caveat earlier so the final sentence gives a concrete takeaway."
+    ]
+  },
+  "after_review": [
+    "Deep learning sits inside machine learning like a folder within another.",
+    "Machine learning predicts from examples without writing every rule.",
+    "Its multilayer artificial neural networks use connected layers to learn representations, useful clues from examples.",
+    "Other methods often use clues chosen by people.",
+    "Those networks often need more examples and computing power.",
+    "Pictures often suit deep learning, while customer records suit other methods. Neither always wins."
+  ],
+  "final": [
+    "Can computers learn which clues matter in a picture?",
+    "Machine learning predicts from examples without writing every rule; deep learning is one kind.",
+    "Its multilayer artificial neural networks—linked layers of simple calculations—learn useful clues.",
+    "Other methods often use clues people chose in advance.",
+    "Neither always wins; deep learning often needs more examples and computer power.",
+    "Deep learning often suits pictures; other methods often suit customer records."
+  ],
+  "code": {
+    "words": 66,
+    "target_words": 69,
+    "part_words": [
+      9,
+      14,
+      11,
+      9,
+      12,
+      11
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 4,
+      "flow": 4,
+      "ending": 3,
+      "owner": 3,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "Can computers learn which clues matter in a picture? -> Opens on pictures rather than the difference viewers came to learn.",
+      "Deep learning often suits pictures; other methods often suit customer records. -> Names types of data, not what either method would do with them; the ending lacks a concrete payoff."
+    ],
+    "missing": [
+      "Concrete use cases, such as recognizing objects in pictures or predicting customer churn."
+    ],
+    "better_hook": "Deep learning is a type of machine learning—so why use anything else?",
+    "verdict": "The distinction is accurate and concise, but the script needs a stronger opening and a concrete use case."
+  }
+}

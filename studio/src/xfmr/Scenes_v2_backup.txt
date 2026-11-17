@@ -1,0 +1,422 @@
+import React from "react";
+import { BG2, COPPER, DIM, FPS, GLOW, INK, NORTH, SOUTH, TOTAL, appear, clamp, eo, lerp, prog, w, ws } from "./common";
+import { Big, FILL, Lamp, Mono, Pic, Pt, Scene, route } from "./Parts";
+import { Bar, G, TX, Wave } from "./Tx";
+import { JM, SG } from "./fonts";
+
+const TAU = Math.PI * 2;
+const END = TOTAL / FPS;
+const Svg: React.FC<{ o?: number; children: React.ReactNode }> = ({ o = 1, children }) => <svg width={1080} height={1920} style={{ ...FILL, opacity: o }}>{children}</svg>;
+
+type Seg = { a: number; b: number; to: number };
+export const track = (t: number, init: number, segs: Seg[]) => {
+  let v = init;
+  for (const s of segs) {
+    if (t >= s.b) { v = s.to; continue; }
+    if (t > s.a) return lerp(v, s.to, eo(prog(t, s.a, s.b)));
+    return v;
+  }
+  return v;
+};
+const phase = (t: number, t0: number) => TAU * 0.7 * (t - t0);
+const pulse = (t: number, a: number, d: number) => Math.sin(clamp((t - a) / d) * Math.PI);
+
+/* ---- scene windows ---- */
+export const T = {
+  s0: [0, ws("h3", "The") - 0.3],
+  s1: [ws("h3", "The") - 0.3, ws("p2a", "Here") - 0.3],
+  s2b: [ws("p2a", "Here") - 0.3, ws("p2e", "So") - 0.3],
+  s2c: [ws("p2e", "So") - 0.3, ws("p3a", "Open") - 0.3],
+  s3: [ws("p3a", "Open") - 0.3, ws("p4a", "Alternating") - 0.3],
+  s4: [ws("p4a", "Alternating") - 0.3, ws("p5a", "Now") - 0.3],
+  s5: [ws("p5a", "Now") - 0.3, ws("p6a", "But") - 0.3],
+  s6a: [ws("p6a", "But") - 0.3, ws("p6c", "Power") - 0.3],
+  s6b: [ws("p6c", "Power") - 0.3, ws("p7a", "Here") - 0.3],
+  s7: [ws("p7a", "Here") - 0.3, ws("p8a", "Transformers") - 0.3],
+  s8: [ws("p8a", "Transformers") - 0.3, ws("p9a", "Two") - 0.3],
+  s9: [ws("p9a", "Two") - 0.3, END],
+} as const;
+
+const YB = 1500, BH = 220;                   // bars: bottom y and height
+const bars2 = (vin: number, vout: number, o = 1) => (
+  <Svg>
+    <Bar x={G.cl} yb={YB} h={BH} v={vin} col={COPPER} label="in" o={o} />
+    <Bar x={G.cr} yb={YB} h={BH} v={vout} col={GLOW} label="out" o={o} />
+  </Svg>
+);
+
+/* =========================================================================================
+   S1  a transformer changes voltage: low to high, high to low, no moving parts
+   ========================================================================================= */
+const GearNo: React.FC<{ cx: number; cy: number }> = ({ cx, cy }) => (
+  <g transform={`translate(${cx} ${cy})`}>
+    {Array.from({ length: 8 }).map((_, i) => <rect key={i} x={-14} y={-96} width={28} height={36} rx={5} fill={DIM} transform={`rotate(${i * 45})`} />)}
+    <circle r={72} fill={BG2} stroke={DIM} strokeWidth={10} />
+    <circle r={26} fill="none" stroke={DIM} strokeWidth={10} />
+    <line x1={-92} y1={-92} x2={92} y2={92} stroke={NORTH} strokeWidth={16} strokeLinecap="round" />
+  </g>
+);
+export const S1: React.FC<{ t: number }> = ({ t }) => {
+  const at = w("h3", "transformer");
+  const upAt = ws("p1b", "low"), dnAt = ws("p1b", "into", 1) - 0.1;
+  const stage = t < upAt ? 0 : t < dnAt ? 1 : 2;
+  const n1 = stage === 0 ? 6 : stage === 1 ? 4 : 10, n2 = stage === 0 ? 6 : stage === 1 ? 10 : 4;
+  const vin = track(t, 0.5, [{ a: upAt, b: upAt + 0.4, to: 0.18 }, { a: dnAt, b: ws("p1b", "low", 1) + 0.25, to: 0.9 }]);
+  const vout = track(t, 0.5, [{ a: ws("p1b", "into"), b: ws("p1b", "high") + 0.3, to: 0.9 }, { a: dnAt, b: ws("p1b", "low", 1) + 0.25, to: 0.18 }]);
+  const amp1 = 0.6, amp2 = Math.min(1.5, amp1 * n1 / n2);
+  return (
+    <Scene t={t} from={T.s1[0]} to={T.s1[1]}>
+      <TX t={t} phi={phase(t, 0)} n1={n1} n2={n2} amp1={amp1} amp2={amp2} coreO={appear(t, at)} c1O={appear(t, at + 0.15)} c2O={appear(t, at + 0.3)} srcO={appear(t, at + 0.4)} lampO={appear(t, at + 0.4)} flow={appear(t, at + 0.8)} lamp={0.75 * appear(t, at + 0.6)} field={appear(t, at + 0.8) * 0.7} glowL={pulse(t, upAt, 1.2) + pulse(t, dnAt, 1.2)} glowR={pulse(t, upAt, 1.2) + pulse(t, dnAt, 1.2)} />
+      {t >= ws("p1b", "low") - 0.2 && bars2(vin, vout, appear(t, ws("p1b", "low") - 0.2))}
+      <Big t={t} at={w("h3", "The")} y={170} text={"THE ANSWER"} size={118} color={GLOW} out={at - 0.05} />
+      <Big t={t} at={at} y={170} text="TRANSFORMER" size={118} out={ws("p1b", "It") - 0.2} />
+      <Big t={t} at={w("p1a", "changes")} y={310} text="CHANGES VOLTAGE" size={80} color={GLOW} out={ws("p1b", "It") - 0.2} />
+      <Big t={t} at={w("p1b", "low")} y={200} text="LOW TO HIGH" size={130} color={GLOW} out={ws("p1b", "or") - 0.05} />
+      <Big t={t} at={w("p1b", "or")} y={200} text="HIGH TO LOW" size={130} color={COPPER} out={ws("p1c", "And") - 0.2} />
+      <Big t={t} at={w("p1c", "no")} y={150} text={"NO MOVING\nPARTS"} size={118} />
+      {t >= w("p1c", "moving") && <Svg o={appear(t, w("p1c", "moving"))}><GearNo cx={540} cy={545} /></Svg>}
+    </Scene>
+  );
+};
+
+/* =========================================================================================
+   S2  why: long wires waste heat, high voltage means low current
+   ========================================================================================= */
+const Pylon: React.FC<{ x: number }> = ({ x }) => (
+  <g fill="none" stroke={DIM} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round">
+    <path d={`M ${x - 36} 1180 L ${x} 860 L ${x + 36} 1180`} />
+    <path d={`M ${x - 24} 1030 H ${x + 24} M ${x - 30} 1100 H ${x + 30}`} strokeWidth={5} />
+    <path d={`M ${x - 70} 880 H ${x + 70}`} />
+  </g>
+);
+const Station: React.FC<{ t: number }> = ({ t }) => (
+  <g>
+    <rect x={50} y={980} width={160} height={200} fill={BG2} stroke={INK} strokeWidth={6} />
+    <rect x={80} y={870} width={36} height={110} fill={BG2} stroke={INK} strokeWidth={6} />
+    <rect x={142} y={910} width={36} height={70} fill={BG2} stroke={INK} strokeWidth={6} />
+    {[0, 1, 2].map((i) => { const p = ((t * 0.5 + i / 3) % 1); return <circle key={i} cx={98 + p * 40} cy={850 - p * 110} r={14 + p * 22} fill={INK} opacity={0.4 * (1 - p)} />; })}
+    <rect x={76} y={1030} width={34} height={44} fill={GLOW} opacity={0.8} /><rect x={140} y={1030} width={34} height={44} fill={GLOW} opacity={0.8} />
+  </g>
+);
+const House: React.FC<{ lit: number }> = ({ lit }) => (
+  <g>
+    <rect x={910} y={1060} width={130} height={120} fill={BG2} stroke={INK} strokeWidth={6} />
+    <path d="M 890 1062 L 975 980 L 1060 1062 Z" fill={BG2} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+    <rect x={945} y={1100} width={60} height={60} fill={GLOW} opacity={0.15 + 0.85 * lit} />
+    {lit > 0.05 && <circle cx={975} cy={1130} r={80} fill={GLOW} opacity={0.2 * lit} />}
+  </g>
+);
+const TXicon: React.FC<{ cx: number; cy: number }> = ({ cx, cy }) => (
+  <g>
+    <rect x={cx - 48} y={cy - 44} width={96} height={88} rx={10} fill="#3A434F" stroke={DIM} strokeWidth={6} />
+    {[-26, -14, -2].map((d) => <line key={d} x1={cx + d - 6} y1={cy - 24} x2={cx + d - 6} y2={cy + 24} stroke={COPPER} strokeWidth={6} strokeLinecap="round" />)}
+    {[10, 22, 34].map((d) => <line key={d} x1={cx + d - 4} y1={cy - 24} x2={cx + d - 4} y2={cy + 24} stroke={GLOW} strokeWidth={6} strokeLinecap="round" />)}
+  </g>
+);
+const flowDots = (pts: Pt[], sp: number, off: number, o: number, col = INK) => {
+  const rt = route(pts);
+  return <g opacity={o}>{Array.from({ length: Math.floor(rt.total / sp) }).map((_, i) => { const p = rt.at(i * sp + off); return <g key={i}><circle cx={p[0]} cy={p[1]} r={18} fill={col} opacity={0.2} /><circle cx={p[0]} cy={p[1]} r={9} fill={col} /></g>; })}</g>;
+};
+
+export const S0: React.FC<{ t: number }> = ({ t }) => {
+  const stA = w("h1", "power"), pyA = w("h1", "hundreds"), hsA = w("h1", "kilometres"), arA = w("h1", "away");
+  const hq = ws("h2", "So"), heatA = w("h2", "heat"), homeA = w("h2", "home");
+  const wire: Pt[] = [[210, 1010], [430, 880], [730, 880], [910, 1010], [975, 1010], [975, 1060]];
+  const hot = appear(t, heatA);
+  return (
+    <Scene t={t} from={T.s0[0]} to={T.s0[1]}>
+      <Svg>
+        {t >= stA && <g opacity={appear(t, stA)}><Station t={t} /></g>}
+        {t >= pyA && <g opacity={appear(t, pyA)}><Pylon x={430} /><Pylon x={580} /><Pylon x={730} /><path d={route(wire).d} fill="none" stroke={hot > 0.2 ? NORTH : COPPER} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />{flowDots(wire, 70, t * 120, 1)}</g>}
+        {t >= hsA && <g opacity={appear(t, hsA)}><House lit={appear(t, homeA)} /></g>}
+        {hot > 0.02 && [0, 1, 2, 3, 4].map((i) => {
+          const x = 330 + i * 120, ph = (t * 0.8 + i * 0.37) % 1;
+          return <path key={i} d={`M ${x} ${850 - ph * 60} q 12 -18 0 -36 t 0 -36`} fill="none" stroke={NORTH} strokeWidth={7} strokeLinecap="round" opacity={hot * (1 - ph) * 0.9} />;
+        })}
+        {t >= arA - 0.3 && (
+          <g opacity={appear(t, arA - 0.3)} stroke={INK} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" fill="none">
+            <path d="M 80 1300 H 1000 M 120 1270 L 80 1300 L 120 1330 M 960 1270 L 1000 1300 L 960 1330" />
+          </g>
+        )}
+      </Svg>
+      <Big t={t} at={pyA} y={170} text={"A VERY\nLONG WAY"} size={130} color={GLOW} out={hq - 0.1} />
+      <Mono t={t} at={arA - 0.3} x={140} y={1345} w={800} size={36} text="power station  to  your home" />
+      <Big t={t} at={hq} y={170} text={"HOW DOES IT\nARRIVE?"} size={116} out={w("h2", "without") - 0.05} />
+      <Big t={t} at={w("h2", "without")} y={170} text={"WITHOUT\nWASTED HEAT?"} size={110} color={NORTH} />
+    </Scene>
+  );
+};
+
+const Lane: React.FC<{ t: number; y: number; at: number; sp: number; speed: number; heat: number; col: string }> = ({ t, y, at, sp, speed, heat, col }) => {
+  if (t < at) return null;
+  const o = appear(t, at);
+  const L = 960, x0 = 60;
+  return (
+    <g opacity={o}>
+      {heat > 0.02 && <rect x={x0 - 10} y={y - 36} width={L + 20} height={72} rx={36} fill={NORTH} opacity={0.35 * heat} />}
+      <rect x={x0} y={y - 18} width={L} height={36} rx={18} fill={BG2} stroke={heat > 0.3 ? NORTH : col} strokeWidth={6} />
+      {Array.from({ length: Math.floor(L / sp) }).map((_, i) => <circle key={i} cx={x0 + ((i * sp + t * speed) % L)} cy={y} r={10} fill={INK} />)}
+      {/* heat waves */}
+      {heat > 0.05 && Array.from({ length: 7 }).map((_, i) => {
+        const x = x0 + 70 + i * 140, ph = (t * 0.8 + i * 0.37) % 1;
+        return <path key={i} d={`M ${x} ${y - 40 - ph * 70} q 14 -22 0 -44 t 0 -44`} fill="none" stroke={NORTH} strokeWidth={8} strokeLinecap="round" opacity={heat * (1 - ph) * 0.9} />;
+      })}
+    </g>
+  );
+};
+export const S2b: React.FC<{ t: number }> = ({ t }) => {
+  const big = ws("p2c", "bigger") - 0.1;
+  const heat = track(t, 0.25, [{ a: w("p2c", "heat"), b: w("p2c", "heat") + 0.6, to: 0.45 }, { a: big, b: big + 0.6, to: 1 }]);
+  const sp = track(t, 70, [{ a: big, b: big + 0.6, to: 34 }]);
+  const speed = track(t, 110, [{ a: big, b: big + 0.6, to: 260 }]);
+  const l2 = w("p2d", "high");
+  return (
+    <Scene t={t} from={T.s2b[0]} to={T.s2b[1]}>
+      <Svg>
+        <Lane t={t} y={800} at={w("p2c", "Long")} sp={sp} speed={speed} heat={heat} col={DIM} />
+        <Lane t={t} y={1250} at={l2} sp={170} speed={90} heat={0} col={SOUTH} />
+      </Svg>
+      <Big t={t} at={w("p2c", "waste")} y={170} text={"WASTED\nAS HEAT"} size={124} color={NORTH} out={w("p2c", "bigger") - 0.05} />
+      <Big t={t} at={w("p2c", "bigger")} y={170} text={"BIGGER CURRENT\nMORE HEAT"} size={90} color={NORTH} out={ws("p2d", "The") - 0.2} />
+      <Big t={t} at={w("p2d", "same")} y={170} text={"SAME POWER"} size={124} color={GLOW} />
+      <Mono t={t} at={w("p2d", "same")} x={60} y={862} w={960} size={38} text="low voltage  big current" color={COPPER} align="left" />
+      <Mono t={t} at={l2} x={60} y={1110} w={960} size={38} text="high voltage  small current" color={GLOW} align="left" />
+      <Big t={t} at={w("p2d", "low")} y={1330} text="LESS HEAT" size={110} color={SOUTH} />
+    </Scene>
+  );
+};
+
+export const S2c: React.FC<{ t: number }> = ({ t }) => {
+  const upA = w("p2e", "raise"), dnA = w("p2f", "lower"), hv = appear(t, upA);
+  const wireA: Pt[] = [[210, 1010], [300, 1010], [300, 1040]];
+  const wireB: Pt[] = [[320, 1040], [320, 1010], [430, 880], [730, 880], [840, 1010], [840, 1040]];
+  const wireC: Pt[] = [[880, 1040], [880, 1010], [975, 1010], [975, 1060]];
+  const lit = appear(t, dnA + 0.6);
+  return (
+    <Scene t={t} from={T.s2c[0]} to={T.s2c[1]}>
+      <Svg>
+        <Station t={t} />
+        <Pylon x={430} /><Pylon x={580} /><Pylon x={730} />
+        <House lit={lit} />
+        <g fill="none" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round">
+          <path d={route(wireA).d} stroke={COPPER} /><path d={route(wireB).d} stroke={hv > 0.5 ? GLOW : COPPER} /><path d={route(wireC).d} stroke={COPPER} />
+          {hv > 0.01 && <path d={route(wireB).d} stroke={GLOW} strokeWidth={22} opacity={0.18 * hv} />}
+        </g>
+        {flowDots(wireA, 40, t * 130, 1)}
+        {flowDots(wireB, 130, t * 90, 1, GLOW)}
+        {t >= dnA ? flowDots(wireC, 40, t * 130, appear(t, dnA)) : null}
+        <g opacity={appear(t, upA)}><TXicon cx={310} cy={1100} /></g>
+        <g opacity={appear(t, dnA)}><TXicon cx={860} cy={1100} /></g>
+      </Svg>
+      <Big t={t} at={upA} y={150} text={"HUNDREDS OF\nTHOUSANDS OF VOLTS"} size={76} color={GLOW} out={ws("p2f", "Then") - 0.2} />
+      <Big t={t} at={w("p2f", "Then")} y={150} text={"BACK DOWN TO\nA SAFE LEVEL"} size={96} color={COPPER} />
+      <Mono t={t} at={upA} x={190} y={1215} w={240} size={32} text="STEP UP" color={GLOW} />
+      <Mono t={t} at={dnA} x={740} y={1215} w={240} size={32} text="STEP DOWN" color={COPPER} />
+    </Scene>
+  );
+};
+
+/* =========================================================================================
+   S3  structure: two coils, one iron core, primary and secondary, not connected
+   ========================================================================================= */
+export const S3: React.FC<{ t: number }> = ({ t }) => {
+  const coreA = w("p3a", "transformer"), coilA = w("p3b", "coils"), ironA = w("p3b", "iron"), priA = w("p3c", "takes"), secA = w("p3d", "gives");
+  const nwA = w("p3e", "not");
+  return (
+    <Scene t={t} from={T.s3[0]} to={T.s3[1]}>
+      <TX t={t} n1={6} n2={6} coreO={appear(t, coreA)} c1O={appear(t, coilA)} c2O={appear(t, coilA + 0.3)} srcO={appear(t, priA)} lampO={appear(t, secA)} glowCore={pulse(t, ironA, 1.4)} glowL={pulse(t, priA + 0.7, 1.2)} glowR={pulse(t, secA + 0.7, 1.2)} noWire={appear(t, nwA)} />
+      <Big t={t} at={coreA} y={170} text="TRANSFORMER" size={118} out={ws("p3b", "Two") - 0.2} />
+      <Big t={t} at={w("p3b", "Two")} y={150} text={"TWO COILS\nONE IRON CORE"} size={100} out={ws("p3e", "They") - 0.2} />
+      <Big t={t} at={nwA} y={170} text={"NOT\nCONNECTED"} size={124} color={NORTH} out={ws("p3f", "So") - 0.1} />
+      <Big t={t} at={w("p3f", "So")} y={170} text={"HOW DOES THE\nPOWER JUMP?"} size={108} color={INK} out={ws("p3g", "With") - 0.1} />
+      <Big t={t} at={w("p3g", "With")} y={170} text={"A CHANGING\nMAGNETIC FIELD"} size={96} color={SOUTH} />
+      <Mono t={t} at={ironA} x={290} y={1290} w={500} size={40} text="IRON CORE" color={DIM} out={ws("p3c", "The") - 0.1} />
+      <Mono t={t} at={w("p3c", "primary")} x={160} y={570} w={300} size={44} text="PRIMARY" color={COPPER} />
+      <Mono t={t} at={w("p3c", "takes")} x={30} y={1135} w={240} size={32} text="power in" color={COPPER} />
+      <Mono t={t} at={w("p3d", "secondary")} x={620} y={570} w={300} size={44} text="SECONDARY" color={GLOW} />
+      <Mono t={t} at={w("p3d", "gives")} x={830} y={1135} w={240} size={32} text="power out" color={GLOW} />
+    </Scene>
+  );
+};
+
+/* =========================================================================================
+   S4  how it works: AC in the primary, changing field in the core, voltage in the secondary
+   ========================================================================================= */
+export const S4: React.FC<{ t: number }> = ({ t }) => {
+  const t0 = ws("p4a", "Alternating");
+  const ph = phase(t, t0);
+  const amp2 = 0.6 * appear(t, w("p4d", "makes"));
+  return (
+    <Scene t={t} from={T.s4[0]} to={T.s4[1]}>
+      <TX t={t} n1={6} n2={6} phi={ph} amp1={0.6} amp2={amp2} flow={appear(t, w("p4a", "flows"))} field={appear(t, w("p4b", "magnetic"))} lamp={0.8 * appear(t, w("p4d", "makes") + 0.2)} glowR={pulse(t, w("p4c", "secondary"), 1.4)} glowCore={pulse(t, w("p4c", "core"), 1.4) * 0.8} />
+      <Svg><Wave y={290} phi={ph} amp={1} o={appear(t, w("p4a", "Alternating"))} label="alternating current (AC)" /></Svg>
+      <Mono t={t} at={w("p4b", "magnetic")} x={90} y={1310} w={900} size={40} text="magnetic field in the core" color={FIELD_C} out={w("p4c", "carries") - 0.05} />
+      <Mono t={t} at={w("p4c", "carries")} x={90} y={1310} w={900} size={40} text="the core carries it to the secondary" color={FIELD_C} out={w("p4d", "changing") - 0.05} />
+      <Big t={t} at={w("p4d", "changing")} y={1330} text={"CHANGING FIELD\nMAKES VOLTAGE"} size={90} color={GLOW} out={ws("p4e", "That") - 0.1} />
+      <Big t={t} at={w("p4e", "Faraday's")} y={1320} text="FARADAY'S LAW" size={100} />
+      <Mono t={t} at={w("p4e", "law")} x={0} y={1460} w={1080} size={58} text="ε = -N·ΔΦ/Δt" color={GLOW} />
+    </Scene>
+  );
+};
+const FIELD_C = SOUTH;
+
+/* =========================================================================================
+   S5  turns decide the voltage
+   ========================================================================================= */
+export const S5: React.FC<{ t: number }> = ({ t }) => {
+  const up = ws("p5b", "ten", 1), dn = ws("p5c", "ten", 1);
+  const swapDn = ws("p5c", "A") - 0.05, swapUp = ws("p5b", "Ten") - 0.05;
+  const stage = t < swapUp ? 0 : t < swapDn ? 1 : 2;
+  const n1 = stage === 0 ? 6 : stage === 1 ? 4 : 10, n2 = stage === 0 ? 6 : stage === 1 ? 10 : 4;
+  const vin = track(t, 0.35, [{ a: up - 0.5, b: up + 0.3, to: 0.1 }, { a: dn - 0.5, b: dn + 0.3, to: 1 }]);
+  const vout = track(t, 0.35, [{ a: up - 0.5, b: up + 0.3, to: 1 }, { a: dn - 0.5, b: dn + 0.3, to: 0.1 }]);
+  const amp1 = 0.6, amp2 = Math.min(1.5, amp1 * n1 / n2);
+  return (
+    <Scene t={t} from={T.s5[0]} to={T.s5[1]}>
+      <TX t={t} n1={n1} n2={n2} phi={phase(t, 0)} amp1={amp1} amp2={amp2} flow={1} field={0.6} lamp={0.8} glowL={pulse(t, w("p5a", "turns"), 1.2) + pulse(t, swapUp, 0.8) + pulse(t, swapDn, 0.8)} glowR={pulse(t, w("p5a", "turns"), 1.2) + pulse(t, swapUp, 0.8) + pulse(t, swapDn, 0.8)} />
+      {bars2(vin, vout)}
+      <Big t={t} at={w("p5a", "number")} y={150} text={"TURNS DECIDE\nTHE VOLTAGE"} size={104} out={ws("p5b", "Ten") - 0.2} />
+      <Big t={t} at={w("p5b", "Ten")} y={160} text={"10 TURNS IN\n100 TURNS OUT"} size={84} out={w("p5b", "up") - 0.05} />
+      <Big t={t} at={w("p5b", "up")} y={160} text="UP ×10" size={190} color={GLOW} out={ws("p5c", "A") - 0.2} />
+      <Big t={t} at={w("p5c", "A")} y={160} text={"100 TURNS IN\n10 TURNS OUT"} size={84} out={w("p5c", "down") - 0.05} />
+      <Big t={t} at={w("p5c", "down")} y={160} text="DOWN ÷10" size={170} color={COPPER} />
+      {/* turn counters */}
+      <Mono t={t} at={w("p5b", "Ten")} x={110} y={590} w={400} size={44} text="10 TURNS" color={COPPER} out={ws("p5c", "A") - 0.05} />
+      <Mono t={t} at={w("p5b", "hundred")} x={570} y={590} w={400} size={44} text="100 TURNS" color={GLOW} out={ws("p5c", "A") - 0.05} />
+      <Mono t={t} at={w("p5c", "A")} x={110} y={590} w={400} size={44} text="100 TURNS" color={COPPER} />
+      <Mono t={t} at={w("p5c", "ten")} x={570} y={590} w={400} size={44} text="10 TURNS" color={GLOW} />
+    </Scene>
+  );
+};
+
+/* =========================================================================================
+   S6  no free power: voltage up, current down; power in = power out
+   ========================================================================================= */
+export const S6a: React.FC<{ t: number }> = ({ t }) => {
+  const vA = ws("p6b", "voltage"), cA = ws("p6b", "current");
+  const vin = track(t, 0.4, [{ a: vA, b: vA + 0.9, to: 0.1 }]);
+  const vout = track(t, 0.4, [{ a: vA, b: vA + 0.9, to: 1 }]);
+  const iin = track(t, 0.4, [{ a: cA, b: cA + 0.2, to: 0.9 }]);
+  const iout = track(t, 0.4, [{ a: cA, b: cA + 1.1, to: 0.09 }]);
+  const n1 = t < vA ? 6 : 4, n2 = t < vA ? 6 : 10;
+  const amp1 = track(t, 0.6, [{ a: cA, b: cA + 0.5, to: 0.8 }]), amp2 = track(t, 0.6, [{ a: cA, b: cA + 1.1, to: 0.14 }]);
+  return (
+    <Scene t={t} from={T.s6a[0]} to={T.s6a[1]}>
+      <TX t={t} n1={n1} n2={n2} phi={phase(t, 0)} amp1={amp1} amp2={amp2} flow={1} field={0.5} lamp={0.8} />
+      <Svg>
+        <Bar x={250} yb={YB} h={BH} v={vin} col={GLOW} label="V in" o={appear(t, vA - 0.3)} />
+        <Bar x={370} yb={YB} h={BH} v={iin} col={SOUTH} label="I in" o={appear(t, cA - 0.3)} />
+        <Bar x={710} yb={YB} h={BH} v={vout} col={GLOW} label="V out" o={appear(t, vA - 0.3)} />
+        <Bar x={830} yb={YB} h={BH} v={iout} col={SOUTH} label="I out" o={appear(t, cA - 0.3)} />
+      </Svg>
+      <Big t={t} at={w("p6a", "never")} y={170} text={"NO FREE\nPOWER"} size={140} color={NORTH} out={ws("p6b", "When") - 0.2} />
+      <Big t={t} at={w("p6b", "voltage")} y={150} text="VOLTAGE UP ×10" size={84} color={GLOW} />
+      <Big t={t} at={w("p6b", "current")} y={270} text="CURRENT DOWN ÷10" size={84} color={SOUTH} />
+    </Scene>
+  );
+};
+
+const Approx: React.FC<{ cx: number; cy: number; o: number }> = ({ cx, cy, o }) => (
+  <g opacity={o} fill="none" stroke={INK} strokeWidth={11} strokeLinecap="round">
+    <path d={`M ${cx - 36} ${cy - 14} q 18 -22 36 0 t 36 0`} /><path d={`M ${cx - 36} ${cy + 18} q 18 -22 36 0 t 36 0`} />
+  </g>
+);
+export const S6b: React.FC<{ t: number }> = ({ t }) => {
+  const inA = w("p6c", "Power"), outA = w("p6c", "out"), apA = w("p6c", "almost"), lossA = w("p6d", "one");
+  const inO = appear(t, inA), outO = appear(t, outA);
+  const grow = (o: number) => eo(o);
+  return (
+    <Scene t={t} from={T.s6b[0]} to={T.s6b[1]}>
+      <Svg>
+        <g opacity={inO}>
+          <rect x={120} y={1300 - 200 * grow(inO)} width={260} height={200 * grow(inO)} fill={COPPER} opacity={0.9} />
+          <text x={250} y={1350} textAnchor="middle" fontFamily={JM} fontWeight={700} fontSize={36} fill={COPPER}>POWER IN</text>
+          <text x={96} y={1200} textAnchor="middle" fontFamily={JM} fontWeight={700} fontSize={40} fill={DIM}>V</text>
+          <text x={250} y={1250} textAnchor="middle" fontFamily={JM} fontWeight={700} fontSize={40} fill={BG2}>I</text>
+        </g>
+        <g opacity={outO}>
+          <rect x={640} y={1300 - 500 * grow(outO)} width={104} height={500 * grow(outO)} fill={GLOW} opacity={0.95} />
+          <text x={692} y={1350} textAnchor="middle" fontFamily={JM} fontWeight={700} fontSize={36} fill={GLOW}>POWER OUT</text>
+          <text x={612} y={1060} textAnchor="middle" fontFamily={JM} fontWeight={700} fontSize={40} fill={DIM}>V</text>
+        </g>
+        <Approx cx={510} cy={1200} o={appear(t, apA)} />
+        {t >= lossA && <rect x={640} y={792} width={104} height={14} fill={NORTH} opacity={appear(t, lossA)} />}
+        {t >= lossA && <path d="M 744 799 H 800" stroke={NORTH} strokeWidth={5} opacity={appear(t, lossA)} />}
+      </Svg>
+      <Big t={t} at={inA} y={170} text="POWER = V × I" size={116} out={w("p6d", "good") - 0.1} />
+      <Big t={t} at={w("p6d", "good")} y={150} text={"ONLY ABOUT\n1% LOST"} size={116} color={NORTH} />
+      <Mono t={t} at={lossA} x={720} y={760} w={340} size={30} text="lost as heat" color={NORTH} align="left" />
+      <Mono t={t} at={outA} x={0} y={1470} w={1080} size={30} text="(not to scale)" color={DIM} />
+    </Scene>
+  );
+};
+
+/* =========================================================================================
+   S7  a transformer needs a changing current (battery gives zero)
+   ========================================================================================= */
+export const S7: React.FC<{ t: number }> = ({ t }) => {
+  const toDC = w("p7b", "battery"), toAC = w("p7c", "change");
+  const dcF = prog(t, toDC, toDC + 0.3) * (1 - prog(t, toAC, toAC + 0.3));
+  const lampB = 0.8 * clamp(1 - prog(t, toDC, toDC + 0.3) + prog(t, toAC, toAC + 0.4));
+  const ph = phase(t, ws("p7a", "Here"));
+  return (
+    <Scene t={t} from={T.s7[0]} to={T.s7[1]}>
+      <TX t={t} n1={6} n2={6} phi={ph} dc={dcF > 0.5 ? 1 : 0} amp1={0.6} amp2={0.6 * lampB / 0.8} flow={1} field={dcF > 0.5 ? 0.9 : 0.8} fieldStatic={dcF > 0.5} lamp={lampB} />
+      <Svg><Wave y={290} phi={ph} amp={1 - dcF} o={appear(t, T.s7[0] + 0.1)} label={dcF > 0.5 ? "battery: steady (DC)" : "alternating current (AC)"} /></Svg>
+      <Mono t={t} at={w("p7b", "output")} x={838} y={1135} w={240} size={30} text="output: zero" align="left" color={NORTH} out={toAC - 0.05} />
+      <Big t={t} at={w("p7a", "changing")} y={1320} text={"CHANGING\nCURRENT"} size={104} out={ws("p7b", "Connect") - 0.1} />
+      <Big t={t} at={w("p7b", "Connect")} y={1330} text="BATTERY" size={120} color={COPPER} out={ws("p7b", "output") - 0.15} />
+      <Big t={t} at={w("p7b", "output")} y={1330} text="OUTPUT: ZERO" size={110} color={NORTH} out={ws("p7b", "steady") - 0.2} />
+      <Big t={t} at={w("p7b", "steady")} y={1320} text={"STEADY CURRENT\nSTEADY FIELD"} size={88} out={ws("p7c", "Only") - 0.15} />
+      <Big t={t} at={w("p7c", "Only")} y={1320} text={"ONLY THE CHANGE\nMAKES VOLTAGE"} size={88} color={GLOW} />
+    </Scene>
+  );
+};
+
+/* =========================================================================================
+   S8  where we see transformers
+   ========================================================================================= */
+const Tag: React.FC<{ t: number; at: number; x: number; y: number; text: string }> = ({ t, at, x, y, text }) => {
+  if (t < at) return null;
+  const p = eo(prog(t, at, at + 0.3));
+  return <div style={{ position: "absolute", left: x, top: y, padding: "6px 22px", background: "rgba(30,34,39,0.88)", borderRadius: 12, fontFamily: SG, fontWeight: 700, fontSize: 64, color: INK, opacity: p, whiteSpace: "pre" }}>{text}</div>;
+};
+export const S8: React.FC<{ t: number }> = ({ t }) => {
+  const cards: [number, string, string, number, number, number][] = [
+    [w("p8a", "power"), "station", "POWER STATION", 80, 310, -1.2],
+    [w("p8a", "poles"), "pole", "STREET POLE", 360, 720, 1],
+    [w("p8a", "inside"), "charger", "CHARGER", 80, 1130, -0.8],
+  ];
+  return (
+    <Scene t={t} from={T.s8[0]} to={T.s8[1]}>
+      <Big t={t} at={w("p8a", "Transformers")} y={150} text="EVERYWHERE" size={124} color={GLOW} />
+      {cards.map(([at, img, label, x, y, rot]) => (
+        <React.Fragment key={img}>
+          <Pic t={t} at={at} img={img} x={x} y={y} w={640} h={427} rot={rot} />
+          <Tag t={t} at={at + 0.1} x={x + 22} y={y + 20} text={label} />
+        </React.Fragment>
+      ))}
+    </Scene>
+  );
+};
+
+/* =========================================================================================
+   S9  recap
+   ========================================================================================= */
+export const S9: React.FC<{ t: number }> = ({ t }) => {
+  const upA = w("p9b", "changes");
+  const upF = prog(t, upA, upA + 0.8);
+  const n1 = t < upA ? 6 : 4, n2 = t < upA ? 6 : 10;
+  return (
+    <Scene t={t} from={T.s9[0]} to={T.s9[1]}>
+      <TX t={t} n1={n1} n2={n2} phi={phase(t, 0)} amp1={0.6} amp2={Math.min(1.5, 0.6 * n1 / n2)} flow={1} field={0.7} lamp={0.8} />
+      <Svg><Bar x={G.cl} yb={YB} h={BH} v={lerp(0.4, 0.15, upF)} col={COPPER} label="in" o={appear(t, upA - 0.2)} /><Bar x={G.cr} yb={YB} h={BH} v={lerp(0.4, 1, upF)} col={GLOW} label="out" o={appear(t, upA - 0.2)} /></Svg>
+      <Big t={t} at={w("p9a", "Two")} y={130} text="TWO COILS" size={110} color={COPPER} out={ws("p9c", "Follow") - 0.1} />
+      <Big t={t} at={w("p9a", "one")} y={250} text="ONE CORE" size={110} color={DIM} out={ws("p9c", "Follow") - 0.1} />
+      <Big t={t} at={w("p9a", "changing")} y={370} text="CHANGING FIELD" size={96} color={SOUTH} out={ws("p9c", "Follow") - 0.1} />
+      <Big t={t} at={w("p9b", "voltage")} y={520} text="VOLTAGE UP OR DOWN" size={60} color={GLOW} out={ws("p9c", "Follow") - 0.1} />
+      <Big t={t} at={w("p9c", "Follow")} y={250} text={"FOLLOW\nFOR MORE"} size={140} color={GLOW} />
+    </Scene>
+  );
+};
+void Lamp; void lerp; void SOUTH; void eo;

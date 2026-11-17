@@ -1,0 +1,166 @@
+{
+  "id": "two_factor",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0869,
+  "request": "Two-factor authentication explained simply, for my parents.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Two-factor authentication explained simply for my parents",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "sage",
+    "voice_energy": "normal",
+    "voice_speed": 1.0,
+    "music_id": "m1",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "parents unfamiliar with tech",
+    "reasons": [
+      "A simple style keeps the explanation easy to follow without jargon.",
+      "Thirty seconds gives the idea room to breathe, and sage offers a steady, approachable voice.",
+      "The calm music should sit quietly behind the explanation."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Two-factor authentication (2FA) protects an account by requiring two different kinds of proof that you are you. Usually, you enter a password and then confirm with something you have, such as a phone running an authenticator app or a security key.",
+      "key_facts": [
+        "A password is something you know. An authenticator app or security key provides proof from something you have.",
+        "When you sign in, the account checks both factors before letting you in.",
+        "The second factor makes a stolen password alone less useful to someone trying to enter your account.",
+        "Two-factor means two different kinds of proof, not just two steps."
+      ],
+      "misconceptions": [
+        "Two passwords count as two-factor authentication.",
+        "The second factor must be a text message.",
+        "Two-factor authentication makes an account impossible to break into.",
+        "It is safe to tell someone a sign-in code if they say they are from customer support."
+      ],
+      "must_keep": [
+        "2FA requires two different kinds of proof.",
+        "It helps protect an account even if someone learns the password.",
+        "Never give a sign-in code to someone who calls or messages asking for it."
+      ],
+      "uncertain": [],
+      "examples": [
+        "After entering a password, you might type a short code shown in an authenticator app."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Can two-factor authentication protect an account after a stolen password?",
+    "It requires two different kinds of proof, not just two steps.",
+    "A password proves what you know. An authenticator app proves you have your phone.",
+    "Then you enter a code from that app.",
+    "Your account checks both, making a stolen password alone less useful.",
+    "Never share a sign-in code with someone who calls or messages asking."
+  ],
+  "plan_obj": {
+    "title": "Two-Factor Authentication, Simply",
+    "parts": [
+      {
+        "voice_text": "A stolen password might not open your account.",
+        "image_prompt": "A closed padlock in front of a laptop on a plain background. Flat editorial ink illustration, thick outlines and a restrained coral and navy palette. No text."
+      },
+      {
+        "voice_text": "Two-factor authentication requires two different kinds of proof, not just two steps.",
+        "image_prompt": "A phone beside a laptop showing a simple sign-in screen, on a plain background. Flat editorial ink illustration, thick outlines and soft lighting. No text."
+      },
+      {
+        "voice_text": "A password is something you know; a phone or security key is something you have.",
+        "image_prompt": "A phone and a small security key beside a laptop on a plain background. Flat editorial ink illustration, thick outlines and warm lighting. No text."
+      },
+      {
+        "voice_text": "An authenticator app, a phone tool, can show a sign-in code.",
+        "image_prompt": "A hand holding a phone showing a short row of dots, on a plain background. Flat editorial ink illustration, thick outlines and soft lighting. No text."
+      },
+      {
+        "voice_text": "Your account checks your password and that code before letting you in.",
+        "image_prompt": "A phone showing a short row of dots beside a laptop with a simple sign-in screen, on a plain background. Flat editorial ink illustration, thick outlines and gentle lighting. No text."
+      },
+      {
+        "voice_text": "Never give a sign-in code to anyone who calls or messages asking for it.",
+        "image_prompt": "A hand shielding a phone showing a short row of dots from a second phone showing an incoming call, on a plain background. Flat editorial ink illustration, thick outlines and calm lighting. No text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes and a matte paper feel. Each picture has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the hook shorter and more direct.",
+      "Added an everyday comparison and clarified that the two proofs must be different kinds.",
+      "Kept the warning about callers and message senders while staying within the word budget.",
+      "Matched each picture to its spoken part and removed visible text."
+    ],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "The door analogy added a second example without explaining the account sign-in; replaced it with the two kinds of proof.",
+      "The draft could imply a phone is required; clarified that a security key is another option.",
+      "The ending repeated the stolen-password point; kept the code-sharing warning as the final takeaway."
+    ]
+  },
+  "after_review": [
+    "A stolen password might not open your account.",
+    "Two-factor authentication needs different kinds of proof, not just two steps.",
+    "A door can require both a key and a code.",
+    "Enter your password, something you know. Then use your phone.",
+    "An authenticator app, a phone tool, shows a code. Your account checks both.",
+    "A stolen password alone helps less. Never share sign-in codes with callers or message senders."
+  ],
+  "final": [
+    "A stolen password might not open your account.",
+    "Two-factor authentication requires two different kinds of proof, not just two steps.",
+    "A password is something you know; a phone or security key is something you have.",
+    "An authenticator app, a phone tool, can show a sign-in code.",
+    "Your account checks your password and that code before letting you in.",
+    "Never give a sign-in code to anyone who calls or messages asking for it."
+  ],
+  "code": {
+    "words": 72,
+    "target_words": 69,
+    "part_words": [
+      8,
+      12,
+      15,
+      11,
+      12,
+      14
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 3,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 5,
+      "owner": 4,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "security key"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“A password is something you know; a phone or security key is something you have.” -> Having a phone alone is not the second proof; a code from an app on it can be.",
+      "“An authenticator app, a phone tool” -> “Phone tool” is too vague to help a parent understand what the app does.",
+      "“Your account checks your password and that code” -> This makes a code sound necessary for every kind of two-factor authentication, although a security key works differently."
+    ],
+    "missing": [],
+    "better_hook": "If someone steals your password, a second check can still keep them out.",
+    "verdict": "A focused, useful explanation with a strong safety ending, but the phone and security-key examples need clearer wording for parents."
+  }
+}

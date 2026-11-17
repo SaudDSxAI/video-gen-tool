@@ -1,0 +1,136 @@
+{
+  "id": "algorithms_feed",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0312,
+  "request": "Storytelling style: how the social media feed algorithm decides what you see.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How the social media feed algorithm decides what you see",
+    "seconds": 30,
+    "parts": 6,
+    "style": "story",
+    "image_quality": "medium",
+    "voice": "fable",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "Storytelling fits the way you want this explained. Thirty seconds gives the idea room to unfold without dragging. Fable gives the narration a lively storytelling feel. The upbeat music supports that energy while staying quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": null
+  },
+  "draft": [
+    "Your social media feed has shuffled posts before you look.",
+    "You open it, but countless posts compete for the screen.",
+    "The feed algorithm, its sorting rules, chooses which appear first.",
+    "It weighs your past clicks, viewing time, and details about posts.",
+    "Linger on cooking clips, and similar posts may climb higher.",
+    "Now that first cooking clip reflects your pauses, not just chance."
+  ],
+  "plan_obj": {
+    "title": "Why That Post Appears First",
+    "parts": [
+      {
+        "voice_text": "Your social media feed has shuffled posts before you look.",
+        "image_prompt": "At a kitchen table, a simple stylised person with a minimal face reaches for a phone. On its screen, distinct picture-only post tiles sit in a visibly reordered stack. Wide view from slightly above, soft morning light, deep navy and warm coral with peach paper texture."
+      },
+      {
+        "voice_text": "You open it, but countless posts compete for the screen.",
+        "image_prompt": "The same person holds the phone at the same kitchen table. Many distinct picture-only post tiles crowd toward the narrow screen, with only a few fitting inside it. Over-the-shoulder view, bright morning light, sunny yellow accents against navy and peach."
+      },
+      {
+        "voice_text": "The feed algorithm, its sorting rules, chooses which appear first.",
+        "image_prompt": "Close view of the same phone on the kitchen table. A clear sequence of picture-only post tiles passes through a simple sorting diagram and emerges in a single ranked column on the screen. The person's hand rests nearby. Side lighting, coral and navy with restrained yellow."
+      },
+      {
+        "voice_text": "It weighs your past clicks, viewing time, and details about posts.",
+        "image_prompt": "Top-down view of the same phone and table. Small picture-only tiles of previously tapped posts, a circular viewing-time indicator without markings, and visual features within new post tiles feed into one ranking diagram. The person's fingertip is near the screen. Soft light, peach background with navy outlines and coral accents."
+      },
+      {
+        "voice_text": "Linger on cooking clips, and similar posts may climb higher.",
+        "image_prompt": "At the same kitchen table, the person pauses over a cooking clip shown as a simple pan and vegetables on the phone. In a second visible column on that screen, similar cooking tiles rise above other post tiles. Close angled view, warm yellow light, coral and navy flat fills."
+      },
+      {
+        "voice_text": "Now that first cooking clip reflects your pauses, not just chance.",
+        "image_prompt": "The same person looks at the phone at the kitchen table. A cooking tile sits clearly at the top of the feed, with a subtle visual path connecting it to the earlier paused cooking tile lower on the screen. Medium close view, calm morning light, navy, coral and soft peach."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills and a matte paper feel. The same simply drawn person sits at a kitchen table throughout, while each picture moves closer to a different moment on the phone.",
+    "unsure_claims": [],
+    "review_notes": [],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "The final check could not run."
+    ]
+  },
+  "after_review": [
+    "Your social media feed has shuffled posts before you look.",
+    "You open it, but countless posts compete for the screen.",
+    "The feed algorithm, its sorting rules, chooses which appear first.",
+    "It weighs your past clicks, viewing time, and details about posts.",
+    "Linger on cooking clips, and similar posts may climb higher.",
+    "Now that first cooking clip reflects your pauses, not just chance."
+  ],
+  "final": [
+    "Your social media feed has shuffled posts before you look.",
+    "You open it, but countless posts compete for the screen.",
+    "The feed algorithm, its sorting rules, chooses which appear first.",
+    "It weighs your past clicks, viewing time, and details about posts.",
+    "Linger on cooking clips, and similar posts may climb higher.",
+    "Now that first cooking clip reflects your pauses, not just chance."
+  ],
+  "code": {
+    "words": 62,
+    "target_words": 69,
+    "part_words": [
+      10,
+      10,
+      10,
+      11,
+      10,
+      11
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "errors": [
+    "judge: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "judge: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 3,
+      "accuracy": 3,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 3,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "Your social media feed has shuffled posts before you look. -> “Shuffled” suggests a random order, while “before you look” makes the timing sound more fixed than it is.",
+      "Now that first cooking clip reflects your pauses, not just chance. -> It is unclear which clip is “first,” weakening the payoff."
+    ],
+    "missing": [
+      "A clearer story-like sequence showing one action and its effect on what appears next."
+    ],
+    "better_hook": "Pause on a cooking video, and your feed may show you more.",
+    "verdict": "The explanation stays on topic, but a weak opening and ambiguous ending keep it from feeling like a sharp 30-second story."
+  }
+}

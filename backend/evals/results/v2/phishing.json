@@ -1,0 +1,160 @@
+{
+  "id": "phishing",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0836,
+  "request": "How to spot a phishing email, 30 seconds, how-to style.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How to spot a phishing email",
+    "seconds": 30,
+    "parts": 6,
+    "style": "howto",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A how-to style fits the practical topic.",
+      "Thirty seconds allows for six quick scenes.",
+      "Coral gives the voiceover a clear, lively delivery.",
+      "The upbeat track suits the energetic pace."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Spot a phishing email by checking whether its sender, links, or requests are trying to make you reveal information, send money, or open something unsafe. If a message seems suspicious, don’t use its links or reply to verify it; contact the organization through a website, app, or phone number you already trust.",
+      "key_facts": [
+        "Phishing is a deceptive message designed to trick you into giving up information, sending money, or opening harmful content.",
+        "Check the full sender address, not just the display name; a familiar-looking name or address does not prove an email is genuine.",
+        "Treat unexpected requests for passwords, verification codes, payment, or urgent action as warning signs.",
+        "Check where a link actually leads before opening it, and be wary of unexpected attachments.",
+        "When in doubt, verify the request independently using contact details you find yourself, not details supplied in the email."
+      ],
+      "misconceptions": [
+        "Phishing emails always contain spelling or grammar mistakes.",
+        "A company logo or familiar sender name proves an email is legitimate.",
+        "Replying to the email is a safe way to verify who sent it.",
+        "Every phishing email contains a suspicious link."
+      ],
+      "must_keep": [
+        "Look beyond the display name and check the sender and any links.",
+        "Watch for unexpected requests for sensitive information, money, or urgent action.",
+        "Verify suspicious requests through a trusted channel you find independently."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Spot phishing emails before they steal your information or money.",
+    "Check the full sender address. A familiar name alone proves nothing.",
+    "Flag unexpected requests for passwords, codes, money, or urgent action.",
+    "Check where links lead before opening them. Avoid unexpected attachments.",
+    "Don't reply to verify suspicious emails. Contact the organization through a channel you found yourself.",
+    "Check sender, requests, and links, then verify independently. Try it."
+  ],
+  "plan_obj": {
+    "title": "Spot a Phishing Email",
+    "parts": [
+      {
+        "voice_text": "An urgent email wants your password—could it be a scam?",
+        "image_prompt": "A hand pauses over an urgent email on a laptop, with a password symbol and clock visible. No readable text. Flat editorial ink illustration, clean background, thick dark outlines, matte paper feel."
+      },
+      {
+        "voice_text": "Phishing scams can disguise senders; check the full address, not just the name.",
+        "image_prompt": "A hand opens the sender details of an email on a phone, revealing the full address beneath the display name. No readable text. Flat editorial ink illustration, clean background, thick dark outlines, matte paper feel."
+      },
+      {
+        "voice_text": "Unexpected demands for passwords, codes, money, or urgent action are warning signs.",
+        "image_prompt": "A hand pauses over an email on a phone. Symbols for a password, a payment card, and an urgent clock appear within the message. No readable text. Flat editorial ink illustration, clean background, thick dark outlines, matte paper feel."
+      },
+      {
+        "voice_text": "Check where links lead before opening; beware unexpected attachments, too.",
+        "image_prompt": "A hand hovers over an email link on a laptop, revealing a destination preview without opening it. An unopened attachment appears below. No readable text. Flat editorial ink illustration, clean background, thick dark outlines, matte paper feel."
+      },
+      {
+        "voice_text": "Don't reply or click its links; find the organization's site yourself.",
+        "image_prompt": "A hand uses a separate phone to open an organization's website independently while the suspicious email stays untouched on a laptop. No readable text. Flat editorial ink illustration, clean background, thick dark outlines, matte paper feel."
+      },
+      {
+        "voice_text": "Use that trusted site to check the request before sharing information or paying.",
+        "image_prompt": "A hand checks a request on an organization's independently opened website on a phone, while the suspicious email remains untouched on a laptop. No readable text. Flat editorial ink illustration, clean background, thick dark outlines, matte paper feel."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, and a matte paper feel. Each image shows one clear action against a clean background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the opening describe phishing as a trick.",
+      "Clarified that familiar sender addresses can mislead.",
+      "Made independent verification exclude both email links and replies."
+    ],
+    "palette": "midnight_neon",
+    "brief": "",
+    "audit_notes": [
+      "The opening defined phishing instead of drawing viewers in. Replaced it with a concrete warning sign.",
+      "The last part repeated the checklist and ended with filler. Replaced it with a specific action and updated its image prompt."
+    ]
+  },
+  "after_review": [
+    "Phishing emails trick you into sharing secrets or sending money.",
+    "Check the full sender address, not just the name. Familiar addresses can mislead.",
+    "Flag unexpected requests for passwords, codes, money, or urgent action.",
+    "Check where links lead before opening them. Avoid unexpected attachments.",
+    "Verify through an organization's site you find yourself, not email links or replies.",
+    "Check the sender, requests, and links, then verify independently. Try it."
+  ],
+  "final": [
+    "An urgent email wants your password—could it be a scam?",
+    "Phishing scams can disguise senders; check the full address, not just the name.",
+    "Unexpected demands for passwords, codes, money, or urgent action are warning signs.",
+    "Check where links lead before opening; beware unexpected attachments, too.",
+    "Don't reply or click its links; find the organization's site yourself.",
+    "Use that trusted site to check the request before sharing information or paying."
+  ],
+  "code": {
+    "words": 69,
+    "target_words": 69,
+    "part_words": [
+      10,
+      13,
+      12,
+      10,
+      11,
+      13
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 4,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“Check where links lead before opening” -> Useful advice, but it does not tell viewers how to see a link’s destination without opening it."
+    ],
+    "missing": [],
+    "better_hook": "An email demands your password right now? Check who sent it before you click.",
+    "verdict": "A focused, accurate 30-second how-to that would be stronger with one concrete way to inspect a link."
+  }
+}

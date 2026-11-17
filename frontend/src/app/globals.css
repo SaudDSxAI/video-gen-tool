@@ -2,51 +2,51 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Studio look: graphite neutrals + ONE accent, the red "tally" light of a recording camera.
+   Everything else is greyscale. Use the accent only for the live/active thing on screen. */
 :root {
-  /* Neutral scale -- warm-neutral, not pure gray */
-  --bg: #fafaf9;
+  --bg: #f6f6f4;
   --bg-elevated: #ffffff;
-  --bg-subtle: #f2f1ee;
-  --border: #e7e5e1;
-  --border-strong: #d8d5cf;
-  --text: #1c1b19;
-  --text-muted: #6b6862;
-  --text-faint: #9a968d;
+  --bg-subtle: #ececea;
+  --border: #e1e1de;
+  --border-strong: #c9c9c5;
+  --text: #121212;
+  --text-muted: #5f5f5b;
+  --text-faint: #96968f;
 
-  /* Accent -- a single considered color, used sparingly */
-  --accent: #5b4cf5;
-  --accent-hover: #4c3de8;
+  --accent: #e8402a;
+  --accent-hover: #d2321d;
   --accent-foreground: #ffffff;
-  --accent-soft: #eeecfe;
+  --accent-soft: #fbe6e2;
 
-  --success: #1a7f5a;
-  --danger: #c4432e;
-  --danger-soft: #fbeae6;
-  --warning: #b7791f;
+  --success: #2f6f4e;
+  --danger: #c2321f;
+  --danger-soft: #f8e3df;
+  --warning: #8a6a1f;
 
-  --radius: 0.75rem;
-  --shadow-color: 220 20% 10%;
+  --radius: 0.625rem;
+  --shadow-color: 0 0% 0%;
 }
 
 .dark {
-  --bg: #100f0d;
-  --bg-elevated: #181714;
-  --bg-subtle: #1e1d19;
-  --border: #2c2a25;
-  --border-strong: #3a3833;
-  --text: #f3f1ec;
-  --text-muted: #a6a29a;
-  --text-faint: #716d65;
+  --bg: #0c0c0c;
+  --bg-elevated: #141414;
+  --bg-subtle: #1b1b1b;
+  --border: #242424;
+  --border-strong: #343434;
+  --text: #ededea;
+  --text-muted: #9a9a95;
+  --text-faint: #5e5e5a;
 
-  --accent: #8b7bff;
-  --accent-hover: #a294ff;
-  --accent-foreground: #100f0d;
-  --accent-soft: #241f47;
+  --accent: #ff4d2e;
+  --accent-hover: #ff6a4f;
+  --accent-foreground: #0c0c0c;
+  --accent-soft: #2a1410;
 
-  --success: #4fbd8f;
-  --danger: #e08170;
-  --danger-soft: #3a201c;
-  --warning: #d9a441;
+  --success: #8fc7a4;
+  --danger: #ff7a63;
+  --danger-soft: #2a1410;
+  --warning: #d8b56a;
 }
 
 @theme inline {
@@ -67,7 +67,8 @@
   --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
   --radius-lg: var(--radius);
-  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 * {
@@ -84,14 +85,39 @@ html.dark {
 body {
   background: var(--bg);
   color: var(--text);
-  font-feature-settings: "cv11", "ss01";
+  font-feature-settings: "ss01";
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--text);
+  color: var(--bg);
 }
+
+/* ---- studio pieces ---- */
+/* the record light in the logo */
+.tally {
+  width: 9px; height: 9px; border-radius: 999px; background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+/* active nav item: a thin accent bar on the left, nothing else coloured */
+.nav-active { position: relative; }
+.nav-active::before {
+  content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 2px;
+  border-radius: 2px; background: var(--accent);
+}
+/* a plain bordered surface */
+.panel { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
+/* small status label: grey when off, text colour + dot when on */
+.status-pill {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-faint); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px;
+}
+.status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--text-faint); }
+.status-pill.is-on { color: var(--text); border-color: var(--border-strong); }
+.status-pill.is-on::before { background: var(--success); }
 
 /* Slim, quiet scrollbars -- part of the "considered" feel */
 * {
@@ -101,3 +127,39 @@ body {
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* live indicator (Claude listening / working) */
+@keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.live-dot { animation: live-pulse 1.6s ease-in-out infinite; }
+
+/* ---- Studio editor: CapCut-style dark look (only inside .capcut) ---- */
+.capcut {
+  --bg: #141414;
+  --bg-elevated: #1c1c1d;
+  --bg-subtle: #262627;
+  --border: #2c2c2e;
+  --border-strong: #3c3c3f;
+  --text: #ededed;
+  --text-muted: #a7a7aa;
+  --text-faint: #6e6e72;
+  --accent: #1fd2e0;
+  --accent-hover: #4fdfea;
+  --accent-foreground: #000000;
+  --accent-soft: #0f3a3e;
+  --success: #4ade80;
+  --danger: #ff6b6b;
+  --danger-soft: #3a1717;
+  --warning: #f5c76a;
+  color-scheme: dark;
+  font-size: 13px;
+}
+.capcut * { border-color: var(--border); }
+.capcut ::-webkit-scrollbar { width: 8px; height: 8px; }
+.capcut ::-webkit-scrollbar-thumb { background: #3a3a3d; border-radius: 8px; }
+.capcut ::-webkit-scrollbar-track { background: transparent; }
+.cc-range { -webkit-appearance: none; appearance: none; height: 16px; background: transparent; cursor: pointer; min-width: 0; }
+.cc-range::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: #4a4a4e; }
+.cc-range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 999px; background: #fff; margin-top: -4.5px; box-shadow: 0 0 0 2px rgba(0,0,0,0.35); }
+.cc-range::-moz-range-track { height: 3px; border-radius: 3px; background: #4a4a4e; }
+.cc-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 999px; background: #fff; border: none; }
+.cc-range:disabled { opacity: 0.4; cursor: default; }

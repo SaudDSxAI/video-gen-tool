@@ -1,0 +1,168 @@
+{
+  "id": "two_factor",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0778,
+  "request": "Two-factor authentication explained simply, for my parents.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Two-factor authentication explained simply for parents",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "parents new to tech",
+    "reasons": [
+      "A simple style keeps the explanation free of jargon.",
+      "Thirty seconds gives the idea room to make sense without dragging.",
+      "Coral offers a warm, lively voice for parents new to tech.",
+      "The upbeat music supports that energy while staying quiet behind the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Two-factor authentication (2FA) adds a second kind of check when you sign in—usually a password you know plus a phone or security key you have. It helps protect your account if someone learns your password, but it is not foolproof.",
+      "key_facts": [
+        "A factor is a way to prove your identity. Two-factor authentication requires two different kinds of proof.",
+        "Common kinds are something you know, such as a password; something you have, such as a phone or security key; and something you are, such as a fingerprint.",
+        "At sign-in, the second check may ask for a code from your phone or ask you to use a security key.",
+        "The second factor makes a stolen password alone insufficient to sign in."
+      ],
+      "misconceptions": [
+        "Entering two passwords counts as two-factor authentication.",
+        "Two-factor authentication always means getting a text message.",
+        "Two-factor authentication makes an account impossible to break into.",
+        "It is safe to give a sign-in code to someone who calls and asks for it."
+      ],
+      "must_keep": [
+        "The two checks must be different kinds of proof.",
+        "A common combination is a password and a phone or security key.",
+        "It adds protection but is not a guarantee."
+      ],
+      "uncertain": [],
+      "examples": [
+        "You enter your password, then enter a code shown by an authenticator app on your phone."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Two-factor authentication asks for two different kinds of proof when you sign in.",
+    "A factor is a way to prove it's you. A password is something you know.",
+    "A phone or security key is something you have. A fingerprint is something you are.",
+    "Like a door needing a code and a key, sign-in can ask for both. You might enter a password, then a code from your phone.",
+    "Still, someone could get past both checks, so this is not a guarantee.",
+    "But a stolen password by itself is no longer enough to sign in."
+  ],
+  "plan_obj": {
+    "title": "Two-Factor Authentication for Parents",
+    "parts": [
+      {
+        "voice_text": "Two-factor authentication asks for two different kinds of proof when you sign in.",
+        "image_prompt": "A laptop with a simple password field beside a phone. Plain background, soft even lighting."
+      },
+      {
+        "voice_text": "A factor is a way to prove it's you. A password is something you know.",
+        "image_prompt": "A person typing a password into a laptop. Close side view, plain background, gentle lighting."
+      },
+      {
+        "voice_text": "A phone is something you have, like a security key you carry. A fingerprint is something you are.",
+        "image_prompt": "A fingertip touching a phone's fingerprint reader, with a small security key beside it. Plain background, crisp lighting."
+      },
+      {
+        "voice_text": "The second check may ask for a code from your phone or ask you to use a security key.",
+        "image_prompt": "A phone showing a simple sign-in code beside a laptop and a security key. Plain background, soft lighting."
+      },
+      {
+        "voice_text": "With both checks required, a stolen password alone is not enough to sign in.",
+        "image_prompt": "A laptop showing a password field beside a phone displaying a second sign-in check. Plain background, clear lighting."
+      },
+      {
+        "voice_text": "This helps protect your account if someone learns your password, but it is not a guarantee.",
+        "image_prompt": "A laptop beside a closed padlock. Plain background, subdued lighting."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, simple shapes, and a matte paper feel. Each picture has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Moved the example before the explanation of why the second check matters.",
+      "Clarified that a stolen password alone is insufficient only when both checks are required.",
+      "Ended with the benefit and its limit, and simplified the pictures."
+    ],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "The door analogy repeated the opening and suggested that all sign-ins need two checks. Replaced it with the ways a second check may work.",
+      "The following phone-code sentence then repeated that explanation, so it was removed while keeping the stolen-password point."
+    ]
+  },
+  "after_review": [
+    "Two-factor authentication asks for two different kinds of proof when you sign in.",
+    "A factor is a way to prove it's you. A password is something you know.",
+    "A phone is something you have, like a security key you carry. A fingerprint is something you are.",
+    "Like a door needing both a code and a key, signing in needs two different checks.",
+    "You might enter your password, then use a code from your phone. With both checks required, a stolen password alone cannot open your account.",
+    "This helps protect your account if someone learns your password, but it is not a guarantee."
+  ],
+  "final": [
+    "Two-factor authentication asks for two different kinds of proof when you sign in.",
+    "A factor is a way to prove it's you. A password is something you know.",
+    "A phone is something you have, like a security key you carry. A fingerprint is something you are.",
+    "The second check may ask for a code from your phone or ask you to use a security key.",
+    "With both checks required, a stolen password alone is not enough to sign in.",
+    "This helps protect your account if someone learns your password, but it is not a guarantee."
+  ],
+  "code": {
+    "words": 95,
+    "target_words": 75,
+    "part_words": [
+      13,
+      15,
+      18,
+      19,
+      14,
+      16
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 95 words, target about 75 (30s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 4,
+      "density": 3
+    },
+    "filler": [],
+    "jargon": [
+      "security key"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"Two-factor authentication asks for two different kinds of proof when you sign in.\" -> Accurate, but a textbook-style opening gives parents little reason to keep listening.",
+      "\"A phone is something you have, like a security key you carry.\" -> The comparison is awkward, and it does not explain what a security key does.",
+      "\"A fingerprint is something you are.\" -> This is oddly phrased and adds an example the explanation never uses.",
+      "\"This helps protect your account if someone learns your password\" -> Repeats the stolen-password point from the previous sentence. At about 95 words, the script is also fast for 30 seconds."
+    ],
+    "missing": [],
+    "better_hook": "A stolen password doesn’t have to mean a stolen account.",
+    "verdict": "Accurate and focused, but it needs a more inviting opening and fewer words for a parent-friendly 30-second read."
+  }
+}

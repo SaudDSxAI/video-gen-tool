@@ -1,0 +1,201 @@
+{
+  "id": "quantum",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.1143,
+  "request": "Mind-blowing facts about quantum computers, 45 seconds.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Mind-blowing facts about quantum computers",
+    "seconds": 45,
+    "parts": 9,
+    "style": "wow",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "The wow style fits a video built around surprising facts.",
+      "Forty-five seconds gives the facts room to land without rushing.",
+      "Nova’s energetic delivery keeps the tone lively.",
+      "The upbeat track matches that energy and stays quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Quantum computers use qubits, which can exhibit superposition and entanglement. Quantum algorithms use interference to make some calculations faster than known classical methods, but quantum computers are not faster at everything.",
+      "key_facts": [
+        "A qubit is the basic unit of quantum information; unlike a classical bit, it can be in a superposition of 0 and 1.",
+        "Entanglement links qubits so their measurement results can have correlations that cannot be explained by treating each qubit independently.",
+        "Quantum algorithms use interference to increase the chance of useful results and decrease the chance of others.",
+        "Measuring qubits gives ordinary results, such as 0 or 1, with probabilities determined by their quantum state.",
+        "Quantum states are easily disturbed by noise, so reliable large-scale computation requires ways to detect and correct errors."
+      ],
+      "misconceptions": [
+        "A quantum computer tries every possible answer and reads them all out at once.",
+        "Quantum computers are faster than ordinary computers at every task.",
+        "Superposition means a qubit is simply an ordinary 0 and an ordinary 1 at the same time.",
+        "Entanglement allows instant communication."
+      ],
+      "must_keep": [
+        "Qubits can exhibit superposition and entanglement.",
+        "Interference, not access to every answer at once, is central to quantum speedups.",
+        "Speedups apply to certain problems, not computing in general."
+      ],
+      "uncertain": [
+        "Which commercially useful problems will gain a practical quantum speedup, and when, remains uncertain."
+      ],
+      "examples": [
+        "On a sufficiently powerful error-corrected quantum computer, Shor’s algorithm could factor large integers efficiently."
+      ],
+      "owner_points": []
+    }
+  },
+  "errors": [
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "draft": [
+    "A quantum computer can give you just one ordinary bit.",
+    "Yet inside, it uses qubits instead of ordinary computer bits.",
+    "A qubit's superposition blends possible outcomes before it is measured.",
+    "Entanglement links qubits, making their measured results related in unusual ways.",
+    "You might expect every answer to spill out, but it cannot.",
+    "Instead, interference strengthens paths toward useful results and weakens others.",
+    "Measurement then yields one ordinary result, with chances set by the qubits' state.",
+    "But noise disturbs qubits, so reliable machines must detect and correct errors.",
+    "That is how quantum computers can beat ordinary methods on certain problems, not everything."
+  ],
+  "plan_obj": {
+    "title": "The Quantum Computer Surprise",
+    "parts": [
+      {
+        "voice_text": "A qubit can hold possibilities, yet reveal only one result.",
+        "image_prompt": "One qubit marker faces two faint possible outcomes, but only one solid result appears. Wide frontal composition, flat editorial ink illustration, thick dark outlines, matte paper texture, deep indigo with a warm orange focal point."
+      },
+      {
+        "voice_text": "Quantum computers use qubits, their basic units, instead of ordinary bits.",
+        "image_prompt": "Close view of a computing device with a row of qubits shown as circular markers, contrasted with a separate row of ordinary square bit markers. Straight-on composition, flat ink shapes, thick outlines, matte paper texture, cyan and indigo."
+      },
+      {
+        "voice_text": "In superposition, a qubit holds a blend of zero and one possibilities.",
+        "image_prompt": "One central qubit marker connects to two faint possible outcomes, with neither selected. Tight overhead composition, flat editorial ink illustration, thick outlines, matte paper texture, cyan against deep indigo."
+      },
+      {
+        "voice_text": "Entanglement links qubits, creating measurement patterns neither qubit explains alone.",
+        "image_prompt": "Two separated qubit markers form one connected pair, with their possible measurement outcomes shown as related pairs. Balanced composition, flat ink fills, thick outlines, matte paper texture, indigo and warm orange."
+      },
+      {
+        "voice_text": "But a measurement cannot reveal every possibility at once.",
+        "image_prompt": "A single qubit marker has two faint possible outcomes, but only one solid outcome emerges from a measuring device. Strong contrast, flat editorial ink illustration, thick outlines, matte paper texture, dark indigo and bright cyan."
+      },
+      {
+        "voice_text": "Instead, interference—possibilities reinforcing or canceling—boosts useful results and weakens others.",
+        "image_prompt": "Two pairs of wave-shaped paths meet. One pair reinforces a clear result, while the other fades where the waves cancel. Overhead composition, flat ink illustration, thick outlines, matte paper texture, cyan and orange."
+      },
+      {
+        "voice_text": "Measurement yields zero or one, with chances set by the qubit's condition.",
+        "image_prompt": "A measuring device points at a qubit marker. One of two plain outcome tiles appears solid while the other remains faint. Close three-quarter view, flat editorial ink illustration, thick outlines, matte paper texture, warm orange against indigo."
+      },
+      {
+        "voice_text": "But noise disturbs qubits, so reliable machines must detect and correct errors.",
+        "image_prompt": "A neat array of qubit markers has one visibly disturbed marker. A surrounding check pattern identifies the disturbance and shows the array restored. Medium overhead view, flat ink illustration, thick outlines, matte paper texture, cyan with a small orange disruption."
+      },
+      {
+        "voice_text": "Even after correcting errors, quantum computers win by steering chances on select problems.",
+        "image_prompt": "A corrected array of qubit markers leads toward one result sooner than an ordinary computing path, while other results show no speed advantage. Wide composition, flat editorial ink illustration, thick outlines, matte paper texture, indigo, cyan and warm orange."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes and a matte paper feel. Each picture uses a striking contrast while keeping the diagrams accurate and easy to follow.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified superposition, entanglement, interference and what measurement reveals.",
+      "Made the ending state that speedups apply only to certain problems.",
+      "Adjusted pictures to match the revised lines."
+    ],
+    "palette": "deep_space",
+    "brief": "",
+    "audit_notes": [
+      "The opening suggested a whole quantum computer gives only one bit. Made the claim about a single qubit and matched the image.",
+      "Clarified what a qubit is and explained interference in plain words.",
+      "Replaced the ending with a payoff that connects error correction, interference, and the limit on speedups."
+    ]
+  },
+  "after_review": [
+    "A quantum computer can give you just one ordinary bit.",
+    "Yet inside, it uses qubits instead of ordinary computer bits.",
+    "In superposition, a qubit holds a blend of zero and one possibilities.",
+    "Entanglement links qubits, creating measurement patterns neither qubit explains alone.",
+    "Yet one measurement cannot reveal every possibility at once.",
+    "Instead, interference makes possibilities combine, boosting useful results and weakening others.",
+    "Measurement then yields zero or one, with chances set by the qubit's state.",
+    "But noise disturbs qubits, so reliable machines must detect and correct errors.",
+    "Even with errors corrected, quantum computers beat ordinary ones only on certain problems."
+  ],
+  "final": [
+    "A qubit can hold possibilities, yet reveal only one result.",
+    "Quantum computers use qubits, their basic units, instead of ordinary bits.",
+    "In superposition, a qubit holds a blend of zero and one possibilities.",
+    "Entanglement links qubits, creating measurement patterns neither qubit explains alone.",
+    "But a measurement cannot reveal every possibility at once.",
+    "Instead, interference—possibilities reinforcing or canceling—boosts useful results and weakens others.",
+    "Measurement yields zero or one, with chances set by the qubit's condition.",
+    "But noise disturbs qubits, so reliable machines must detect and correct errors.",
+    "Even after correcting errors, quantum computers win by steering chances on select problems."
+  ],
+  "code": {
+    "words": 99,
+    "target_words": 103,
+    "part_words": [
+      10,
+      11,
+      12,
+      10,
+      9,
+      10,
+      12,
+      12,
+      13
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 3,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 3,
+      "ending": 3,
+      "owner": 4,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "entanglement"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“A qubit can hold possibilities” -> The opening is abstract and uses “qubit” before explaining it.",
+      "“creating measurement patterns neither qubit explains alone” -> Too hard to understand on first hearing; say the qubits’ results are linked in ways each qubit alone cannot explain.",
+      "“But a measurement cannot reveal every possibility at once” -> The contrast with entanglement is unclear, and the next measurement sentence partly repeats it.",
+      "“interference—possibilities reinforcing or canceling—boosts useful results” -> Algorithms must arrange that interference; it does not automatically favor useful results.",
+      "“quantum computers win by steering chances on select problems” -> “Win” is vague, and the ending repeats the interference point rather than delivering a sharp payoff."
+    ],
+    "missing": [
+      "A more memorable, surprising payoff for the requested “mind-blowing facts” angle."
+    ],
+    "better_hook": "A quantum algorithm can make wrong answers cancel each other out.",
+    "verdict": "Scientifically careful and on topic, but too abstract to feel mind-blowing on a first listen."
+  }
+}

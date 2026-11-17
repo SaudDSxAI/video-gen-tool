@@ -1,0 +1,148 @@
+{
+  "id": "deepfakes",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.053,
+  "request": "Myth buster video on deepfakes: can you always spot them?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Deepfake myth: Can you always spot them?",
+    "seconds": 20,
+    "parts": 4,
+    "style": "myth",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "The myth-buster style fits the question without assuming the answer. Twenty seconds keeps this single idea focused. Nova gives it a lively, clear delivery. The upbeat music suits that energy and will stay quiet beneath the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "No. You cannot always spot a deepfake by looking or listening: AI-generated or altered video, images and audio can appear convincing, and visual or audio clues are not reliable in every case. Check the source and seek independent confirmation rather than relying on a single tell.",
+      "key_facts": [
+        "A deepfake is media generated or altered with AI to make someone appear to say or do something they did not.",
+        "Some deepfakes have noticeable inconsistencies, but others have no obvious clues to a viewer.",
+        "A strange detail is not proof of a deepfake, and the absence of strange details is not proof that media is genuine.",
+        "Assessing authenticity means checking where the media came from and whether independent, trustworthy sources confirm it."
+      ],
+      "misconceptions": [
+        "You can always identify a deepfake by its eyes, hands, voice or lip movements.",
+        "If a clip looks and sounds natural, it must be real.",
+        "Any odd-looking clip is necessarily AI-generated.",
+        "A deepfake-detection tool can give a certain answer every time."
+      ],
+      "must_keep": [
+        "No: deepfakes cannot always be spotted by looking or listening.",
+        "Visible or audible clues are not definitive; check the source and seek independent confirmation."
+      ],
+      "uncertain": [
+        "The capabilities of deepfake generators and detection tools change quickly; no fixed detection-accuracy claim applies to all media."
+      ],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Most people think deepfakes always look or sound fake.",
+    "No. AI can fake someone's words or actions in convincing media.",
+    "An odd detail proves nothing, and a smooth clip might still be fake.",
+    "Check its source and seek independent confirmation, not one visual or audio clue."
+  ],
+  "plan_obj": {
+    "title": "Can You Always Spot a Deepfake?",
+    "parts": [
+      {
+        "voice_text": "Most people think deepfakes always look or sound fake.",
+        "image_prompt": "Flat editorial ink illustration. A phone shows a face with a conspicuously distorted feature beside an audio waveform with an abrupt break. Clear, simple composition in navy and coral on soft peach, with thick outlines and matte paper texture."
+      },
+      {
+        "voice_text": "Not quite. Deepfakes use artificial intelligence to fake someone's words or actions.",
+        "image_prompt": "Flat editorial ink illustration. Two screens show the same person speaking, but their mouth shapes differ while both look natural. Clear contrast in navy, peach and coral, with thick outlines and matte paper texture."
+      },
+      {
+        "voice_text": "Odd details prove nothing. Convincing fakes can fool your eyes and ears.",
+        "image_prompt": "Flat editorial ink illustration. Two video frames sit side by side. One has a small visual glitch, while the other looks seamless. Neither is marked as real or fake. Coral and navy, with thick outlines and matte paper texture."
+      },
+      {
+        "voice_text": "Check its source and seek independent confirmation, not one visual or audio clue.",
+        "image_prompt": "Flat editorial ink illustration. A person checks a clip on a phone against its original source and a separately recorded view of the event on another device. Simple, readable composition in navy, peach and yellow, with thick outlines and matte paper texture."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, simple shapes and a matte paper feel. Each picture contrasts an apparently clear judgment with what the viewer can actually establish.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified what deepfakes do and why appearances cannot settle authenticity.",
+      "Made the final picture show a separate recording rather than another crop of the same clip."
+    ],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "The final check could not run."
+    ]
+  },
+  "after_review": [
+    "Most people think deepfakes always look or sound fake.",
+    "Not quite. Deepfakes use artificial intelligence to fake someone's words or actions.",
+    "Odd details prove nothing. Convincing fakes can fool your eyes and ears.",
+    "Check its source and seek independent confirmation, not one visual or audio clue."
+  ],
+  "final": [
+    "Most people think deepfakes always look or sound fake.",
+    "Not quite. Deepfakes use artificial intelligence to fake someone's words or actions.",
+    "Odd details prove nothing. Convincing fakes can fool your eyes and ears.",
+    "Check its source and seek independent confirmation, not one visual or audio clue."
+  ],
+  "code": {
+    "words": 46,
+    "target_words": 46,
+    "part_words": [
+      9,
+      12,
+      12,
+      13
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "errors": [
+    "judge: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 3,
+      "accuracy": 3,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 3
+    },
+    "filler": [
+      "Not quite."
+    ],
+    "jargon": [
+      "independent confirmation"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "Most people think deepfakes always look or sound fake. -> An unsupported claim about what most people think delays the answer.",
+      "Odd details prove nothing. -> Strange details can be useful clues; they just cannot prove a clip is a deepfake.",
+      "Check its source and seek independent confirmation, not one visual or audio clue. -> “Its” is unclear, and the advice would be easier to act on if it said to check whether other trustworthy sources confirm the clip."
+    ],
+    "missing": [],
+    "better_hook": "You can't always spot a deepfake, even if you look and listen closely.",
+    "verdict": "The script answers the myth and stays on topic, but its vague hook and overstatement about odd details need fixing."
+  }
+}

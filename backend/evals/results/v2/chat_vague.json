@@ -1,0 +1,232 @@
+{
+  "id": "chat_vague",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.0752,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "something about AI agents"
+    },
+    {
+      "role": "assistant",
+      "text": "*AI agents* noted.\n\n→ What would you like the video to say about them?"
+    },
+    {
+      "role": "owner",
+      "text": "what do you suggest?"
+    },
+    {
+      "role": "assistant",
+      "text": "Here are two angles for *AI agents*:\n\n• *A)* What AI agents can do for you.\n• *B)* What can go wrong when AI agents act on their own.\n\n→ Which one do you want?"
+    },
+    {
+      "role": "owner",
+      "text": "ok go with the first one"
+    },
+    {
+      "role": "assistant",
+      "text": "*What AI agents can do for you* it is.\n\n→ What would you like the video to say they can do?"
+    }
+  ],
+  "decisions": {
+    "topic": "What AI agents can do for you"
+  },
+  "msg": 3,
+  "replies": [
+    {
+      "owner": "something about AI agents",
+      "reply": "*AI agents* noted.\n\n→ What would you like the video to say about them?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "AI agents"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → AI agents"
+      ]
+    },
+    {
+      "owner": "what do you suggest?",
+      "reply": "Here are two angles for *AI agents*:\n\n• *A)* What AI agents can do for you.\n• *B)* What can go wrong when AI agents act on their own.\n\n→ Which one do you want?",
+      "ops": [],
+      "notes": []
+    },
+    {
+      "owner": "ok go with the first one",
+      "reply": "*What AI agents can do for you* it is.\n\n→ What would you like the video to say they can do?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "What AI agents can do for you"
+        }
+      ],
+      "notes": [
+        "• *Changed:* Topic → What AI agents can do for you"
+      ]
+    }
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: What AI agents can do for you\n\nThe planning conversation (follow what the owner agreed to):\nOwner: something about AI agents\nOwner: what do you suggest?\nOwner: ok go with the first one",
+  "brief": "- Topic: What AI agents can do for you",
+  "owner_points": [],
+  "vplan": {
+    "topic": "What AI agents can do for you",
+    "seconds": 30,
+    "parts": 6,
+    "style": "friendly",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A friendly style makes this broad topic approachable.",
+      "Thirty seconds gives it room to breathe without dragging.",
+      "Coral brings a warm, lively voice.",
+      "The upbeat music suits the energetic tone."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: What AI agents can do for you",
+    "facts": {
+      "core_answer": "AI agents can help you complete multi-step tasks by working toward a goal, choosing next steps, and, when authorized, using tools or connected apps to gather information and take actions. What they can do depends on their access and permissions, and their work still needs checking.",
+      "key_facts": [
+        "An AI agent is a system that works toward a goal rather than only answering one prompt.",
+        "It can break a task into steps and adjust its next step based on what it finds.",
+        "With access to tools, it can retrieve information, create content, or take actions in connected systems.",
+        "Its actions are limited by its tools and permissions; it can make mistakes or act on faulty information."
+      ],
+      "misconceptions": [
+        "An agent can use any app or access any data without permission.",
+        "An agent always completes a task correctly without supervision.",
+        "Every AI chatbot is an agent that can take actions outside the conversation."
+      ],
+      "must_keep": [
+        "Agents can work through multiple steps toward a goal.",
+        "Taking actions outside the conversation requires suitable tools and permissions.",
+        "People should check important results and actions."
+      ],
+      "uncertain": [],
+      "examples": [
+        "An authorized agent might compare information from several sources and draft a summary, or find available meeting times and propose a calendar event."
+      ],
+      "owner_points": []
+    }
+  },
+  "locked": [
+    "topic"
+  ],
+  "draft": [
+    "Can AI agents do more than answer your questions?",
+    "Give one a goal, and it'll work through several steps.",
+    "It checks what it finds, then chooses its next step.",
+    "With your permission and suitable tools, it can gather information or act in connected apps.",
+    "But it can't go beyond its access, and it can make mistakes.",
+    "Check important results and actions before you rely on its work."
+  ],
+  "plan_obj": {
+    "title": "What AI Agents Can Do for You",
+    "parts": [
+      {
+        "voice_text": "Could an AI agent take on that task you keep postponing?",
+        "image_prompt": "A person sits at a kitchen table with an unfinished to-do list beside a laptop. A simple path of connected steps appears on the screen. Soft morning light and a warm, uncluttered room."
+      },
+      {
+        "voice_text": "An AI agent—an artificial intelligence helper—tackles goals in steps.",
+        "image_prompt": "A person at a tidy desk looks at a laptop showing one goal leading to three connected steps. Gentle daylight, warm colors and one clear focus."
+      },
+      {
+        "voice_text": "It uses what it finds to choose its next step.",
+        "image_prompt": "At a kitchen table, a person watches a laptop display a few document shapes beside a task path that branches in two directions. Warm light and an uncluttered scene."
+      },
+      {
+        "voice_text": "With your permission and suitable tools, it can gather information or act in connected apps.",
+        "image_prompt": "A person at a home office desk approves a connection on a laptop. The screen shows a task path passing through a permission gate toward two app windows. Soft daylight and a clear focus on the approval."
+      },
+      {
+        "voice_text": "But it can't go beyond its access, and it can make mistakes.",
+        "image_prompt": "A person at a desk notices a mismatched item among results on a laptop. A separate task path stops at a closed access gate. Warm indoor light and a simple composition."
+      },
+      {
+        "voice_text": "Check important results and actions before you rely on its work.",
+        "image_prompt": "A person at a café table carefully reviews a completed task on a tablet before approving it. Close view over their shoulder, inviting afternoon light and an uncluttered background."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple forms, and a matte paper feel. Warm everyday settings keep the technology clear and approachable.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the opening a more relatable question about the topic.",
+      "Clarified that the agent chooses its next step based on what it finds.",
+      "Aligned the pictures with the narration and the warm everyday brief."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "- Topic: What AI agents can do for you",
+    "audit_notes": [
+      "Expanded “AI” in plain words and clarified how an agent works toward a goal."
+    ]
+  },
+  "after_review": [
+    "Could an AI agent take on that task you keep postponing?",
+    "Give one a goal, and it'll work through several steps.",
+    "It uses what it finds to choose its next step.",
+    "With your permission and suitable tools, it can gather information or act in connected apps.",
+    "But it can't go beyond its access, and it can make mistakes.",
+    "Check important results and actions before you rely on its work."
+  ],
+  "final": [
+    "Could an AI agent take on that task you keep postponing?",
+    "An AI agent—an artificial intelligence helper—tackles goals in steps.",
+    "It uses what it finds to choose its next step.",
+    "With your permission and suitable tools, it can gather information or act in connected apps.",
+    "But it can't go beyond its access, and it can make mistakes.",
+    "Check important results and actions before you rely on its work."
+  ],
+  "code": {
+    "words": 68,
+    "target_words": 69,
+    "part_words": [
+      11,
+      9,
+      10,
+      15,
+      12,
+      11
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 4,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "suitable tools"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“that task you keep postponing” -> The hook is relatable but too vague to show what an agent could do for the viewer.",
+      "“an artificial intelligence helper” -> Adds little to the clearer explanation that follows.",
+      "“it can't go beyond its access” -> Accurate, but abstract for a viewer hearing it once."
+    ],
+    "missing": [],
+    "better_hook": "An AI agent can work through a task, not just answer a question.",
+    "verdict": "Accurate, focused, and ready for a 30-second read, but a more concrete hook and plainer wording would make it stronger."
+  }
+}

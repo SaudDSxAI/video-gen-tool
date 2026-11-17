@@ -1,0 +1,160 @@
+{
+  "id": "wifi",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0895,
+  "request": "How does Wi-Fi send data through the air?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How does Wi-Fi send data through the air?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the question approachable without jargon.",
+      "Thirty seconds gives the explanation room to breathe.",
+      "Nova’s bright voice keeps it engaging.",
+      "The upbeat track fits a lively tech explainer."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Wi-Fi sends data by encoding digital bits onto radio waves. A transmitting antenna radiates those waves, and a receiving antenna picks them up so the device can decode the bits.",
+      "key_facts": [
+        "A device organizes the data it wants to send into packets of digital bits.",
+        "Modulation encodes those bits by changing properties of a radio signal, such as its phase and amplitude.",
+        "The transmitting antenna radiates the signal as electromagnetic waves; the receiving antenna converts the waves back into an electrical signal.",
+        "The receiver demodulates and decodes that signal to recover the packet. Wi-Fi can detect a damaged packet and request that it be sent again."
+      ],
+      "misconceptions": [
+        "Wi-Fi sends data as sound through the air.",
+        "Bits travel through the air as tiny physical objects.",
+        "Wi-Fi and the internet are the same thing."
+      ],
+      "must_keep": [
+        "Wi-Fi uses radio waves, a form of electromagnetic wave.",
+        "Data is encoded by changing a radio signal and decoded by a receiver.",
+        "Antennas transmit and receive the signal."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "How can Wi-Fi send data on invisible radio waves? Radio waves are electromagnetic waves.",
+    "It packs digital bits into packets, small bundles of data.",
+    "It changes a wave's strength and timing to encode those bits.",
+    "One antenna sends it; another receives it as an electrical signal.",
+    "The receiver decodes the packet, like reading signals from a flashlight.",
+    "Damaged packets can be resent, so missing data gets another chance."
+  ],
+  "plan_obj": {
+    "title": "How Wi-Fi Sends Data",
+    "parts": [
+      {
+        "voice_text": "How does your photo cross a room without wires?",
+        "image_prompt": "A phone sending gentle radio ripples across a room. Plain background, flat ink illustration with thick outlines."
+      },
+      {
+        "voice_text": "Wi-Fi uses radio waves: electromagnetic waves, not sound.",
+        "image_prompt": "A single radio ripple traveling through open space. Plain background, flat ink illustration with thick outlines."
+      },
+      {
+        "voice_text": "A phone splits your photo into packets: bundles of bits, or ones and zeros.",
+        "image_prompt": "A phone showing a photo beside small bundles of ones and zeros. Plain background, flat ink illustration with thick outlines."
+      },
+      {
+        "voice_text": "It changes a radio signal's strength and timing to carry bits.",
+        "image_prompt": "A phone sending a radio ripple with changing height and shifted peaks. Plain background, flat ink illustration with thick outlines."
+      },
+      {
+        "voice_text": "One antenna sends the waves. Another turns them into an electrical signal.",
+        "image_prompt": "Two simple antennas facing each other with one radio ripple between them. Plain background, flat ink illustration with thick outlines."
+      },
+      {
+        "voice_text": "The receiver decodes bits, asking for damaged packets to be resent before rebuilding your photo.",
+        "image_prompt": "A receiving phone with a photo forming on its screen and one damaged bundle returning to be resent. Plain background, flat ink illustration with thick outlines and no text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes and a matte paper feel. Each image has a plain background and one clear action.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Kept the photo as one familiar example throughout.",
+      "Clarified that radio waves are electromagnetic waves, not sound.",
+      "Made the receiving and resend steps explicit."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The final line implied a damaged packet always reaches its destination. Changed it to explain that damaged packets can be sent again before the photo is rebuilt.",
+      "Simplified the hook and explained bits as ones and zeros while staying within the word budget."
+    ]
+  },
+  "after_review": [
+    "How can Wi-Fi carry your photo through the air? It uses radio waves.",
+    "These are electromagnetic waves, energy traveling through space, not sound.",
+    "Your phone divides the photo into packets, small bundles of digital bits.",
+    "It changes a radio signal's strength and timing to carry those bits.",
+    "One antenna sends the waves. Another turns them into an electrical signal.",
+    "The receiver decodes packets and requests damaged ones again, so your photo arrives."
+  ],
+  "final": [
+    "How does your photo cross a room without wires?",
+    "Wi-Fi uses radio waves: electromagnetic waves, not sound.",
+    "A phone splits your photo into packets: bundles of bits, or ones and zeros.",
+    "It changes a radio signal's strength and timing to carry bits.",
+    "One antenna sends the waves. Another turns them into an electrical signal.",
+    "The receiver decodes bits, asking for damaged packets to be resent before rebuilding your photo."
+  ],
+  "code": {
+    "words": 69,
+    "target_words": 69,
+    "part_words": [
+      9,
+      8,
+      14,
+      11,
+      12,
+      15
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 5,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [
+      "electromagnetic waves"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“strength and timing” -> “Timing” is vague; it does not clearly tell a listener what changes about the wave."
+    ],
+    "missing": [],
+    "better_hook": "Your phone can send a photo across a room by changing radio waves.",
+    "verdict": "A focused, accurate script with a strong payoff; one unexplained term and one vague phrase keep it from being publish-ready unchanged."
+  }
+}

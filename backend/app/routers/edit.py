@@ -1,0 +1,496 @@
+"""
+Studio page of one video (CapCut-style editor).
+
+A video that can be edited by scene has  videos/<video>/edit/scenes.json :
+  {"remotion": {"entry": "src/x_entry.ts", "comp": "X", "fps": 30, "width": 1080, "height": 1920},
+   "scenes": [{"id": "s01", "title": "Hook", "from": 0, "to": 120, "voice": "...", "notes": "..."}]}
+Scene clips are rendered (by Claude in the Claude desktop app, through the studio MCP on this Mac) into edit/clips/<id>.mp4 and
+joined into edit/preview.mp4. The editing itself (tracks, clips, volumes, imports) lives in edit/timeline.json (v2, see
+app/services/timeline_v2.py); Export builds the final video from it with ffmpeg (studio_mcp/render_runner.py --export).
+Commands typed in the app go into the shared queue folder edit_queue/ (one JSON file per command).
+"""
+import asyncio
+import json
+import os
+import shutil
+import subprocess
+import time
+import uuid
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel
+
+from app.deps import get_current_user
+from app.models.user import User
+from app.services import timeline_v2 as tlv2
+from app.services import video_library as lib
+
+router = APIRouter(prefix="/edit", tags=["edit"])
+FILES_BASE = "/video-files"
+QUEUE = lib.PROJECT_ROOT / "edit_queue"
+STUDIO_PUBLIC = lib.PROJECT_ROOT / "studio" / "public"
+_ENV = {**os.environ, "PATH": os.environ.get("PATH", "") + ":/opt/homebrew/bin:/usr/local/bin"}
+
+
+def _read(p: Path, default=None):
+    try:
+        return json.loads(p.read_text())
+    except Exception:  # noqa: BLE001
+        return default
+
+
+def _write(p: Path, data) -> None:
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=1))
+    tmp.replace(p)
+
+
+def _video_dir(path: str) -> Path:
+    try:
+        p = lib.safe_path(path)
+    except PermissionError:
+        raise HTTPException(400, "That path is outside the videos folder.")
+    if not (p / lib.MANIFEST).exists():
+        raise HTTPException(404, "No video folder there.")
+    return p
+
+
+def _rel(p: Path) -> str:
+    return str(p.relative_to(lib.videos_root().resolve()))
+
+
+def _commands(rel: str) -> list[dict]:
+    if not QUEUE.exists():
+        return []
+    out = [c for c in (_read(f) for f in QUEUE.glob("*.json") if not f.name.startswith("_"))
+           if c and c.get("id") and c.get("video") == rel]
+    out.sort(key=lambda c: c.get("created", 0))
+    return out[-60:]
+
+
+def _listener() -> dict | None:
+    hb = _read(QUEUE / "_listening.json")
+    if hb and time.time() - hb.get("at", 0) < 25:
+        return hb
+    return None
+
+
+def _total(cfg: dict) -> float:
+    fps = (cfg.get("remotion") or {}).get("fps", 30)
+    sc = cfg.get("scenes") or []
+    return (sc[-1]["to"] + 1) / fps if sc else 0.0
+
+
+def _unique(folder: Path, name: str) -> Path:
+    dest = folder / name
+    i = 1
+    while dest.exists():
+        dest = folder / f"{Path(name).stem}-{i}{Path(name).suffix}"
+        i += 1
+    return dest
+
+
+@router.get("")
+async def edit_state(path: str, user: User = Depends(get_current_user)):
+    """Everything the Studio page shows for one video."""
+    d = _video_dir(path)
+    rel = _rel(d.resolve())
+
+    def build():
+        e = d / "edit"
+        e.mkdir(exist_ok=True)
+        cfg = _read(e / "scenes.json", {}) or {}
+        fps = (cfg.get("remotion") or {}).get("fps", 30)
+        renders = _read(e / "renders.json", {}) or {}
+        scenes = []
+        for s in cfg.get("scenes", []):
+            clip = e / "clips" / f"{s['id']}.mp4"
+            r = renders.get(s["id"], {})
+            th = e / "thumbs" / f"{s['id']}.jpg"
+            scenes.append({**s, "start_s": s["from"] / fps, "end_s": (s["to"] + 1) / fps,
+                           "thumb": f"{rel}/edit/thumbs/{s['id']}.jpg" if th.exists() else None,
+                           "thumb_v": int(th.stat().st_mtime) if th.exists() else 0,
+                           "clip": f"{rel}/edit/clips/{s['id']}.mp4" if clip.exists() else None,
+                           "clip_mtime": clip.stat().st_mtime if clip.exists() else None,
+                           "render": r})
+        prev = e / "preview.mp4"
+        manifest = _read(d / lib.MANIFEST, {}) or {}
+        full = lib.latest_upload(lib.VideoFolder(d))
+        imports = []
+        if (e / "imports").exists():
+            for p in sorted((e / "imports").iterdir(), key=lambda p: p.stat().st_mtime):
+                m = tlv2.media_of(p.name)
+                if p.is_file() and m:
+                    imports.append({"src": f"edit/imports/{p.name}", "name": p.name, "media": m, "bytes": p.stat().st_size})
+        return {
+            "path": rel, "title": manifest.get("title") or d.name, "channel": manifest.get("channel"),
+            "has_scenes": bool(scenes), "fps": fps, "remotion": cfg.get("remotion"),
+            "scenes": scenes,
+            "preview": f"{rel}/edit/preview.mp4" if prev.exists() else None,
+            "preview_mtime": prev.stat().st_mtime if prev.exists() else None,
+            "full_render": _rel(full.resolve()) if full else None,
+            "map": _read(e / "map.json", {}) or {},
+            "wave": _read(e / "wave.json"),
+            "timeline": tlv2.load(d, cfg, _total(cfg), STUDIO_PUBLIC),
+            "final": _read(e / "full_render.json"),
+            "frames": {**(_read(e / "frames.json", {}) or {}), "url": f"{rel}/edit/frames.jpg",
+                       "v": int((e / "frames.jpg").stat().st_mtime)} if (e / "frames.jpg").exists() else None,
+            "progress": _read(e / "progress.json", {"steps": []}) or {"steps": []},
+            "commands": _commands(rel), "listening": _listener(),
+            "imports": imports,
+            "files_base": FILES_BASE,
+        }
+    return await asyncio.to_thread(build)
+
+
+@router.post("/import")
+async def import_file(path: str = Form(...), file: UploadFile = File(...), user: User = Depends(get_current_user)):
+    """A file Saud adds with Import (or drops on the Studio page). Saved under edit/imports/ (never overwrites)."""
+    d = _video_dir(path)
+    folder = d / "edit" / "imports"
+    folder.mkdir(parents=True, exist_ok=True)
+    name = Path(file.filename or "import").name
+    media = tlv2.media_of(name)
+    if not media:
+        raise HTTPException(400, "Only video, picture or sound files can be imported.")
+    dest = _unique(folder, name)
+    data = await file.read()
+    await asyncio.to_thread(dest.write_bytes, data)
+    dur = await asyncio.to_thread(tlv2.probe_dur, dest) if media != "image" else None
+    return {"src": f"edit/imports/{dest.name}", "name": dest.name, "media": media, "bytes": len(data), "dur": dur}
+
+
+_lib_cache: dict = {"at": 0.0, "items": []}
+
+
+@router.get("/library")
+async def sound_library(user: User = Depends(get_current_user)):
+    """Every sound file already used in any video (studio/public), one entry per distinct file -- the Audio tab."""
+    if time.time() - _lib_cache["at"] < 300 and _lib_cache["items"]:
+        return _lib_cache["items"]
+
+    def build():
+        seen, items = set(), []
+        for p in sorted(STUDIO_PUBLIC.rglob("*")):
+            if not p.is_file() or tlv2.media_of(p.name) != "audio":
+                continue
+            key = (p.name.lower(), p.stat().st_size)
+            if key in seen:
+                continue
+            seen.add(key)
+            relp = str(p.relative_to(STUDIO_PUBLIC))
+            low = relp.lower()
+            kind = "music" if ("music" in low or "bed" in low or "song" in low) else "voice" if "voice" in low else "effect"
+            items.append({"file": relp, "name": p.stem.replace("_", " "), "kind": kind, "bytes": p.stat().st_size})
+        return items
+    items = await asyncio.to_thread(build)
+    _lib_cache.update(at=time.time(), items=items)
+    return items
+
+
+class LibraryUseIn(BaseModel):
+    path: str
+    file: str
+
+
+@router.post("/library/use")
+async def library_use(body: LibraryUseIn, user: User = Depends(get_current_user)):
+    """Copy a sound from the library into this video's edit/imports (so the video folder has everything it uses)."""
+    d = _video_dir(body.path)
+    src = (STUDIO_PUBLIC / body.file).resolve()
+    if STUDIO_PUBLIC.resolve() not in src.parents or not src.is_file():
+        raise HTTPException(404, "No such sound.")
+    folder = d / "edit" / "imports"
+    folder.mkdir(parents=True, exist_ok=True)
+
+    def run():
+        same = folder / src.name
+        if same.exists() and same.stat().st_size == src.stat().st_size:
+            dest = same
+        else:
+            dest = _unique(folder, src.name)
+            shutil.copyfile(src, dest)
+        return {"src": f"edit/imports/{dest.name}", "name": dest.name, "media": "audio", "dur": tlv2.probe_dur(dest)}
+    return await asyncio.to_thread(run)
+
+
+class FreezeIn(BaseModel):
+    path: str
+    src: str
+    at: float
+
+
+@router.post("/freeze")
+async def freeze_frame(body: FreezeIn, user: User = Depends(get_current_user)):
+    """Freeze frame: one still picture of a video clip at a source time, saved in edit/imports/."""
+    d = _video_dir(body.path)
+    e = d / "edit"
+    if body.src == "@render":
+        f = e / "render_full.mp4" if (e / "render_full.mp4").exists() else e / "preview.mp4"
+    else:
+        f = (d / body.src).resolve()
+        if d.resolve() not in f.parents:
+            raise HTTPException(400, "Bad file.")
+    if not f.exists():
+        raise HTTPException(404, "That video file is missing.")
+    folder = e / "imports"
+    folder.mkdir(parents=True, exist_ok=True)
+    dest = _unique(folder, f"freeze_{int(time.time())}.png")
+
+    def run():
+        return subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0.0, body.at):.3f}", "-i", str(f), "-frames:v", "1", str(dest)],
+                              capture_output=True, text=True, env=_ENV)
+    r = await asyncio.to_thread(run)
+    if r.returncode != 0 or not dest.exists():
+        raise HTTPException(500, "Could not take the frame: " + (r.stderr or "")[-200:])
+    return {"src": f"edit/imports/{dest.name}", "name": dest.name, "media": "image"}
+
+
+class CommandIn(BaseModel):
+    path: str
+    text: str
+    scene: str | None = None
+    at_s: float | None = None
+
+
+@router.post("/commands")
+async def add_command(body: CommandIn, user: User = Depends(get_current_user)):
+    """A change request typed in the app. The Claude session picks it up from edit_queue/."""
+    if not body.text.strip():
+        raise HTTPException(400, "Type what should change.")
+    d = _video_dir(body.path)
+    QUEUE.mkdir(exist_ok=True)
+    cid = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
+    cmd = {"id": cid, "video": _rel(d.resolve()), "scene": body.scene, "at_s": body.at_s, "text": body.text.strip(),
+           "status": "pending", "created": time.time(), "updates": []}
+    await asyncio.to_thread(_write, QUEUE / f"{cid}.json", cmd)
+    return cmd
+
+
+@router.post("/commands/{cid}/cancel")
+async def cancel_command(cid: str, user: User = Depends(get_current_user)):
+    f = QUEUE / f"{Path(cid).name}.json"
+    c = _read(f)
+    if not c:
+        raise HTTPException(404, "No such command.")
+    if c.get("status") == "pending":
+        c["status"] = "cancelled"
+        _write(f, c)
+    return c
+
+
+class NewVideoIn(BaseModel):
+    channel: str
+    idea: str
+    title: str | None = None
+
+
+@router.post("/new")
+async def new_video(body: NewVideoIn, user: User = Depends(get_current_user)):
+    """New video from an idea: makes its folder, writes the idea into plan.md and hands it to Claude,
+    who splits it into scenes (the Studio page shows them as they appear)."""
+    idea = body.idea.strip()
+    if len(idea) < 5:
+        raise HTTPException(400, "Write your idea in a sentence or two.")
+    if body.channel not in lib.CHANNEL_DIRS:
+        raise HTTPException(400, "Pick a channel.")
+    words = [w for w in idea.replace("\n", " ").split() if w]
+    title = (body.title or " ".join(words[:8])).strip().rstrip(".,!?")
+
+    def make():
+        v = lib.ensure_video(title, channel=body.channel)
+        plan = v.path / "plan.md"
+        if not plan.exists():
+            plan.write_text(f"# {title}\n\nChannel: {body.channel}\nCreated in the Studio app: {time.strftime('%Y-%m-%d %H:%M')}\n\n## Idea (Saud)\n{idea}\n")
+        (v.path / "edit").mkdir(exist_ok=True)
+        return v.path
+
+    path = await asyncio.to_thread(make)
+    rel = _rel(path.resolve())
+    QUEUE.mkdir(exist_ok=True)
+    cid = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
+    await asyncio.to_thread(_write, QUEUE / f"{cid}.json", {
+        "id": cid, "video": rel, "scene": None, "at_s": None, "kind": "new_video",
+        "text": f"New video idea: {idea}", "status": "pending", "created": time.time(), "updates": []})
+    return {"path": rel, "title": title}
+
+
+_kw_cache: dict = {"at": 0.0, "data": {}}
+
+
+@router.get("/keywords")
+async def keywords(user: User = Depends(get_current_user)):
+    """Background words for the Videos page search: each video's plan and script (first part only)."""
+    if time.time() - _kw_cache["at"] < 120:
+        return _kw_cache["data"]
+
+    def build():
+        out = {}
+        root = lib.videos_root().resolve()
+        for v in lib.iter_videos():
+            texts = []
+            m = _read(v.path / lib.MANIFEST, {}) or {}
+            texts += [str(a) for a in m.get("aliases", []) or []]
+            for f in [v.path / "plan.md", *sorted(v.path.glob("v*_script.md"))[-1:]]:
+                try:
+                    texts.append(f.read_text(errors="ignore")[:2500])
+                except OSError:
+                    pass
+            out[str(v.path.resolve().relative_to(root))] = " ".join(texts)
+        return out
+    data = await asyncio.to_thread(build)
+    _kw_cache.update(at=time.time(), data=data)
+    return data
+
+
+class TimelineIn(BaseModel):
+    path: str
+    timeline: dict
+    rev: int | None = None
+
+
+@router.put("/timeline")
+async def save_timeline(body: TimelineIn, user: User = Depends(get_current_user)):
+    """Saves the Studio edits (edit/timeline.json, v2). `rev` must match the saved one, so an old browser tab
+    can never overwrite newer edits (it gets 409 and reloads instead)."""
+    d = _video_dir(body.path)
+    f = d / "edit" / "timeline.json"
+    cur = _read(f, {}) or {}
+    cur_rev = int(cur.get("rev") or 0)
+    if body.rev is not None and body.rev != cur_rev:
+        raise HTTPException(409, "This video was changed in another window. Reloaded the newest version.")
+    tl = {**body.timeline, "v": 2, "rev": cur_rev + 1}
+    _write(f, tl)
+    return {"saved": True, "rev": tl["rev"]}
+
+
+class PathIn(BaseModel):
+    path: str
+
+
+class ExportIn(BaseModel):
+    path: str
+    height: int | None = None      # export height in pixels (e.g. 1920); width follows the project ratio
+    fps: int | None = None
+    quality: str | None = None     # "recommended" | "high"
+
+
+@router.post("/final")
+async def start_final(body: ExportIn, user: User = Depends(get_current_user)):
+    """The Export button: builds the final video from edit/timeline.json (render_runner.py --export) and files it
+    as the next version (video.py file + finish)."""
+    d = _video_dir(body.path)
+    rel = _rel(d.resolve())
+    e = d / "edit"
+    _write(e / "export_options.json", {"height": body.height, "fps": body.fps, "quality": body.quality or "recommended"})
+    _write(e / "full_render.json", {"state": "queued", "at": time.time()})
+    rq = QUEUE / "render_requests"
+    rq.mkdir(parents=True, exist_ok=True)
+    _write(rq / f"{time.strftime('%Y%m%d-%H%M%S')}-export.json", {"video": rel, "export": True, "created": time.time()})
+    return {"queued": True}
+
+
+# ---------------------------------------------------------------- clip tools (reverse, extract audio, loudness, voice effects)
+FX = {
+    "enhance": "highpass=f=80,lowpass=f=14000,acompressor=threshold=0.1:ratio=3:attack=5:release=100,equalizer=f=3000:t=q:w=1:g=3",
+    "denoise": "afftdn=nf=-25",
+    "deep": "asetrate=44100*0.8,aresample=44100,atempo=1.25",
+    "high": "asetrate=44100*1.2,aresample=44100,atempo=0.83333",
+    "chipmunk": "asetrate=44100*1.5,aresample=44100,atempo=0.66667",
+    "robot": "afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75",
+    "echo": "aecho=0.8:0.85:120|240:0.5|0.3",
+    "radio": "highpass=f=500,lowpass=f=3500,acompressor",
+    "megaphone": "highpass=f=700,lowpass=f=3000,volume=2,acrusher=bits=8:mix=0.2",
+    "telephone": "highpass=f=300,lowpass=f=3400",
+    "cave": "aecho=0.8:0.9:500|1000:0.4|0.25",
+}
+
+
+class OpIn(BaseModel):
+    path: str
+    op: str                        # reverse | extract | normalize | audiofx
+    src: str
+    inp: float = 0.0               # seconds into the source
+    length: float | None = None    # seconds of source used by the clip
+    fx: list[str] = []
+
+
+def _source(d: Path, src: str) -> Path:
+    e = d / "edit"
+    if src == "@render":
+        f = e / "render_full.mp4" if (e / "render_full.mp4").exists() and (not (e / "preview.mp4").exists() or (e / "render_full.mp4").stat().st_mtime >= (e / "preview.mp4").stat().st_mtime) else e / "preview.mp4"
+    else:
+        f = (d / src).resolve()
+        if d.resolve() not in f.parents:
+            raise HTTPException(400, "Bad file.")
+    if not f.exists():
+        raise HTTPException(404, "That file is missing.")
+    return f
+
+
+def _ff(args: list[str]) -> subprocess.CompletedProcess:
+    return subprocess.run(["ffmpeg", "-v", "error", "-y", *args], capture_output=True, text=True, env=_ENV)
+
+
+@router.post("/op")
+async def clip_op(body: OpIn, user: User = Depends(get_current_user)):
+    """Tools on one clip. New files go to edit/processed/ (the original is never changed)."""
+    d = _video_dir(body.path)
+    src = _source(d, body.src)
+    out = d / "edit" / "processed"
+    out.mkdir(parents=True, exist_ok=True)
+    cut = ["-ss", f"{max(0.0, body.inp):.3f}"] + (["-t", f"{body.length:.3f}"] if body.length else [])
+    tag = f"{Path(body.src).stem.replace('@', '')}_{int(body.inp * 1000)}_{int((body.length or 0) * 1000)}"
+
+    def run():
+        if body.op == "reverse":
+            dest = out / f"rev_{tag}.mp4"
+            has_a = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(src)],
+                                        capture_output=True, text=True, env=_ENV).stdout.strip())
+            r = _ff([*cut, "-i", str(src), "-vf", "reverse", *(["-af", "areverse", "-c:a", "aac"] if has_a else ["-an"]),
+                     "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p", str(dest)])
+        elif body.op == "extract":
+            dest = out / f"audio_{tag}.m4a"
+            r = _ff([*cut, "-i", str(src), "-vn", "-c:a", "aac", "-b:a", "192k", str(dest)])
+        elif body.op == "normalize":
+            r = subprocess.run(["ffmpeg", "-hide_banner", *cut, "-i", str(src), "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                               capture_output=True, text=True, env=_ENV)
+            txt = r.stderr
+            try:
+                j = json.loads(txt[txt.rindex("{"): txt.rindex("}") + 1])
+                return {"gain_db": round(-14.0 - float(j["input_i"]), 2)}
+            except Exception:  # noqa: BLE001
+                raise HTTPException(500, "Could not measure the loudness.")
+        elif body.op == "audiofx":
+            chain = [FX[f] for f in body.fx if f in FX]
+            if not chain:
+                return {"src": body.src}
+            dest = out / f"fx_{Path(body.src).stem}_{'-'.join(f for f in body.fx if f in FX)}.wav"
+            r = _ff(["-i", str(src), "-af", "aresample=44100," + ",".join(chain), str(dest)])
+        else:
+            raise HTTPException(400, "Unknown tool.")
+        if r.returncode != 0 or not dest.exists():
+            raise HTTPException(500, "ffmpeg failed: " + (r.stderr or "")[-300:])
+        return {"src": str(dest.relative_to(d)), "dur": tlv2.probe_dur(dest)}
+    return await asyncio.to_thread(run)
+
+
+@router.post("/record")
+async def record_voice(path: str = Form(...), file: UploadFile = File(...), user: User = Depends(get_current_user)):
+    """Record voiceover: the browser's recording, turned into an .m4a in edit/imports/."""
+    d = _video_dir(path)
+    folder = d / "edit" / "imports"
+    folder.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    raw = folder / f".voiceover_{stamp}.webm"
+    raw.write_bytes(await file.read())
+    dest = _unique(folder, f"voiceover_{stamp}.m4a")
+
+    def run():
+        r = _ff(["-i", str(raw), "-vn", "-c:a", "aac", "-b:a", "192k", str(dest)])
+        raw.unlink(missing_ok=True)
+        if r.returncode != 0 or not dest.exists():
+            raise HTTPException(500, "Could not save the recording: " + (r.stderr or "")[-200:])
+        return {"src": f"edit/imports/{dest.name}", "name": dest.name, "media": "audio", "dur": tlv2.probe_dur(dest)}
+    return await asyncio.to_thread(run)

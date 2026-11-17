@@ -1,0 +1,165 @@
+{
+  "id": "ssd_hdd",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0662,
+  "request": "SSD vs hard drive, explain like I'm 10.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "SSD vs hard drive, explained like I'm 10",
+    "seconds": 30,
+    "parts": 6,
+    "style": "kid",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "The kid style keeps the comparison easy to understand.",
+      "Thirty seconds gives both options room without dragging.",
+      "Coral's bright voice suits a simple, energetic explanation.",
+      "The upbeat music fits the lively tone."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Both an SSD and a hard drive store your files even when the power is off. A hard drive stores them magnetically on spinning disks, while an SSD stores them electronically in memory chips; SSDs are usually faster, but hard drives usually cost less for the same amount of storage.",
+      "key_facts": [
+        "Both are storage devices: they keep files when the computer is turned off.",
+        "A hard drive, or HDD, spins magnetic disks while a moving part reads and writes the data.",
+        "An SSD uses flash memory chips to hold data as electrical charges, with no moving parts.",
+        "SSDs usually find and load data faster because they do not have to move a part into place.",
+        "Hard drives usually cost less for the same amount of storage."
+      ],
+      "misconceptions": [
+        "An SSD loses all its files when you turn off the power.",
+        "A hard drive and an SSD store data in the same way.",
+        "Every SSD is faster than every hard drive at every task.",
+        "SSDs cannot wear out or fail."
+      ],
+      "must_keep": [
+        "Both keep files when the power is off.",
+        "Hard drives use spinning magnetic disks; SSDs use flash memory chips without moving parts.",
+        "SSDs are usually faster, while hard drives usually cost less for the same storage."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Why do SSDs and hard drives work so differently? Both keep files when the power is off.",
+    "A hard drive spins magnetic disks. A moving part reads and saves files on them.",
+    "An SSD uses flash memory chips. Electrical charges hold files without moving parts.",
+    "Without that moving part, SSDs usually load files faster. Hard drives usually cost less for the same space.",
+    "For example, a game may load faster from an SSD.",
+    "Pick speed with an SSD, or cheaper space with a hard drive."
+  ],
+  "plan_obj": {
+    "title": "SSD or Hard Drive?",
+    "parts": [
+      {
+        "voice_text": "An SSD and a hard drive both store your files. They keep them when the power is off.",
+        "image_prompt": "A large SSD and hard drive beside a computer with a dark screen. Simple, friendly shapes with rounded edges, dark outlines and no small details. Use the ocean_sun palette."
+      },
+      {
+        "voice_text": "A hard drive spins magnetic disks. A moving part reads and saves files on them.",
+        "image_prompt": "A large cutaway hard drive with one spinning disk and one arm reaching over it. Simple, friendly shapes with rounded edges and dark outlines. Use the ocean_sun palette."
+      },
+      {
+        "voice_text": "An SSD uses flash memory chips to store files as electrical charges. It has no moving parts.",
+        "image_prompt": "A large cutaway SSD showing a few fixed memory chips. Small dots inside one chip suggest stored electrical charges. Simple, friendly shapes with rounded edges and dark outlines. Use the ocean_sun palette."
+      },
+      {
+        "voice_text": "SSDs usually load files faster because no part must move into place. Hard drives usually cost less for the same storage.",
+        "image_prompt": "An SSD and a hard drive beside equal stacks of file shapes. A short path leads from the SSD to its stack, and a small coin sits beside the hard drive. Simple rounded shapes and dark outlines. Use the ocean_sun palette."
+      },
+      {
+        "voice_text": "For example, a game may load faster from an SSD.",
+        "image_prompt": "A large SSD connected to a simple game screen by a short, clear path. Friendly rounded shapes with dark outlines and no small details. Use the ocean_sun palette."
+      },
+      {
+        "voice_text": "The choice is usually faster chips or cheaper spinning disks.",
+        "image_prompt": "A large SSD and a large hard drive side by side as two clear choices. Simple rounded shapes, dark outlines and no small details. Use the ocean_sun palette."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, rounded shapes and a matte paper feel. Each picture has one big, clear subject and very few details.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Opened by explaining what both devices do.",
+      "Clarified how flash memory stores files and why SSDs are usually faster.",
+      "Simplified the pictures and made the ending a short summary."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": []
+  },
+  "after_review": [
+    "An SSD and a hard drive both store your files. They keep them when the power is off.",
+    "A hard drive spins magnetic disks. A moving part reads and saves files on them.",
+    "An SSD uses flash memory chips to store files as electrical charges. It has no moving parts.",
+    "SSDs usually load files faster because no part must move into place. Hard drives usually cost less for the same storage.",
+    "For example, a game may load faster from an SSD.",
+    "The choice is usually faster chips or cheaper spinning disks."
+  ],
+  "final": [
+    "An SSD and a hard drive both store your files. They keep them when the power is off.",
+    "A hard drive spins magnetic disks. A moving part reads and saves files on them.",
+    "An SSD uses flash memory chips to store files as electrical charges. It has no moving parts.",
+    "SSDs usually load files faster because no part must move into place. Hard drives usually cost less for the same storage.",
+    "For example, a game may load faster from an SSD.",
+    "The choice is usually faster chips or cheaper spinning disks."
+  ],
+  "code": {
+    "words": 91,
+    "target_words": 75,
+    "part_words": [
+      18,
+      15,
+      17,
+      21,
+      10,
+      10
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 91 words, target about 75 (30s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 4,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "flash memory chips",
+      "electrical charges"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "An SSD uses flash memory chips to store files as electrical charges. -> This is accurate, but too technical for the requested 10-year-old explanation.",
+      "For example, a game may load faster from an SSD. -> The example returns to speed after the script has moved on to cost."
+    ],
+    "missing": [
+      "A kid-friendly explanation of how an SSD's chips keep files."
+    ],
+    "better_hook": "Why might a game load faster on an SSD than on a hard drive?",
+    "verdict": "Accurate and focused, but the opening needs more pull and the SSD explanation needs simpler language."
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "id": "blockchain",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0737,
+  "request": "Blockchain in 30 seconds, no hype.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Blockchain in 30 seconds, no hype",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "sage",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m1",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style keeps the explanation clear and free of hype.",
+      "Thirty seconds fits the requested length, with six pictures to pace it.",
+      "Sage gives the voiceover a steady, approachable sound.",
+      "The calm piano supports the no-hype tone without competing with the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "A blockchain is a shared digital ledger whose records are grouped into blocks linked by cryptographic hashes. Network rules determine which new blocks are accepted; the links make changes to past records detectable, but do not guarantee that the recorded information is true.",
+      "key_facts": [
+        "A ledger is a record of entries; a blockchain groups those entries into an ordered sequence of blocks.",
+        "Each block refers to the previous block using a cryptographic hash, a digital fingerprint that changes if the referenced data changes.",
+        "Participants follow validation and consensus rules to decide which new blocks become part of the shared ledger.",
+        "Changing an earlier block breaks its links to later blocks, making tampering detectable; how hard it is to rewrite the ledger depends on the network."
+      ],
+      "misconceptions": [
+        "Records on a blockchain can never be changed.",
+        "Putting information on a blockchain proves it was true in the first place.",
+        "Every blockchain is public or has no organization controlling it."
+      ],
+      "must_keep": [
+        "Blocks are linked by cryptographic hashes.",
+        "Agreed rules determine which blocks are accepted.",
+        "Tampering is detectable, not impossible."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "What makes changes to a blockchain's past easy to spot?",
+    "A blockchain is a shared digital record with entries grouped into blocks.",
+    "Cryptographic hashes, digital fingerprints, link each block to the previous one.",
+    "Changing an old block breaks links; agreed rules decide which blocks join.",
+    "Imagine a shared notebook whose later pages refer to earlier pages.",
+    "Broken links expose tampering, but the recorded entries might still be false."
+  ],
+  "plan_obj": {
+    "title": "Blockchain Without Hype",
+    "parts": [
+      {
+        "voice_text": "What happens if someone secretly changes an old blockchain entry?",
+        "image_prompt": "An entry being altered inside an older digital record block, with later blocks linked beside it. Clean plain background, flat editorial ink illustration."
+      },
+      {
+        "voice_text": "A blockchain is a shared ledger, a record of entries in ordered blocks.",
+        "image_prompt": "A tablet showing three ordered groups of simple entry marks, on a clean plain background. Flat editorial ink illustration."
+      },
+      {
+        "voice_text": "Each block points back through a cryptographic hash, a digital fingerprint.",
+        "image_prompt": "Two digital record blocks joined by a matching fingerprint pattern, on a clean plain background. Flat editorial ink illustration."
+      },
+      {
+        "voice_text": "That fingerprint changes if the earlier block's contents change.",
+        "image_prompt": "An altered entry in an earlier digital block makes its fingerprint pattern differ from the one on the next block. Clean plain background, flat editorial ink illustration."
+      },
+      {
+        "voice_text": "Participants follow agreed rules to decide which new blocks join the ledger.",
+        "image_prompt": "Several people compare a waiting digital record block against a shared checklist beside an ordered chain of blocks. Clean plain background, flat editorial ink illustration."
+      },
+      {
+        "voice_text": "Broken links expose tampering, but cannot prove the original entries were true.",
+        "image_prompt": "Two record blocks with a broken join and simple entry marks still visible inside, on a clean plain background. Flat editorial ink illustration."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, flat fills, simple shapes and a matte paper feel. Each picture has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Moved the notebook comparison after the definition and clarified how blocks link.",
+      "Made clear that tampering is detectable, while recorded entries may be false."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The opening was a broad question; made it a concrete case of a changed entry.",
+      "The notebook analogy repeated the explanation of blocks; replaced it with how the fingerprint changes.",
+      "The rules seemed to accept all new blocks; clarified that they determine which blocks join the ledger."
+    ]
+  },
+  "after_review": [
+    "Can a blockchain reveal changes to its past?",
+    "A blockchain is a shared digital ledger, a record of entries in blocks.",
+    "Imagine a shared notebook with entries grouped on numbered pages.",
+    "Each block links backward using a cryptographic hash, a digital fingerprint.",
+    "Changing an earlier block changes its fingerprint; agreed rules accept new blocks.",
+    "Broken links expose tampering, but cannot prove the original entries were true."
+  ],
+  "final": [
+    "What happens if someone secretly changes an old blockchain entry?",
+    "A blockchain is a shared ledger, a record of entries in ordered blocks.",
+    "Each block points back through a cryptographic hash, a digital fingerprint.",
+    "That fingerprint changes if the earlier block's contents change.",
+    "Participants follow agreed rules to decide which new blocks join the ledger.",
+    "Broken links expose tampering, but cannot prove the original entries were true."
+  ],
+  "code": {
+    "words": 67,
+    "target_words": 69,
+    "part_words": [
+      10,
+      13,
+      11,
+      9,
+      12,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 5,
+      "ending": 5,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "\"That fingerprint changes if the earlier block's contents change\" -> A newly calculated fingerprint changes; the fingerprint already stored in the next block does not. That mismatch is what reveals the edit.",
+      "\"Broken links expose tampering\" -> True when the links remain broken, but an attacker may try to rewrite later blocks too. How difficult that is depends on the network."
+    ],
+    "missing": [],
+    "better_hook": "Change an old blockchain record, and the next block can expose it.",
+    "verdict": "A tight, unhyped explanation that needs a more precise account of how changed records are detected."
+  }
+}

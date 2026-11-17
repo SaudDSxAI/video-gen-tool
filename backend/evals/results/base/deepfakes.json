@@ -1,0 +1,147 @@
+{
+  "id": "deepfakes",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0774,
+  "request": "Myth buster video on deepfakes: can you always spot them?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Deepfake myth buster: Can you always spot them?",
+    "seconds": 20,
+    "parts": 4,
+    "style": "myth",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "The myth-buster style fits the question without assuming the answer.",
+      "Twenty seconds keeps this single idea focused.",
+      "Nova’s energetic delivery gives the question a lively hook.",
+      "The upbeat music fits the pace and stays quiet beneath the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "No. Deepfakes can be convincing enough that people cannot reliably spot them by looking or listening alone; checking the source and seeking independent confirmation is more dependable than hunting for visual or audio glitches.",
+      "key_facts": [
+        "A deepfake is AI-generated or AI-altered image, video, or audio that convincingly imitates a real person’s appearance or voice.",
+        "Visible or audible flaws can be clues, but a deepfake may have no obvious flaws, and genuine recordings can have odd-looking or odd-sounding artifacts too.",
+        "Verification means checking where the media came from and whether independent, trustworthy sources confirm what it appears to show or say.",
+        "AI detection tools can help assess media, but they can make mistakes and cannot guarantee a correct verdict."
+      ],
+      "misconceptions": [
+        "You can always identify a deepfake by looking closely at faces, hands, or lip movements.",
+        "If a clip looks and sounds natural, it must be real.",
+        "A glitch proves a clip is a deepfake.",
+        "An AI detector’s result is definitive proof."
+      ],
+      "must_keep": [
+        "You cannot always spot a deepfake by sight or sound.",
+        "Check the source and seek independent confirmation rather than relying on a single telltale sign."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Most people think they can always spot a deepfake by looking or listening. Not quite.",
+    "A deepfake uses AI to imitate someone's face or voice. It may have no obvious flaws.",
+    "Glitches can appear in real recordings too, and AI detectors can make mistakes.",
+    "For a suspicious clip, check its source and independent trustworthy reports. No single clue settles it."
+  ],
+  "plan_obj": {
+    "title": "Can You Always Spot a Deepfake?",
+    "parts": [
+      {
+        "voice_text": "Think you can always spot a deepfake by sight or sound? You can’t.",
+        "image_prompt": "A person studies a video frame and an audio waveform through a magnifying glass, expecting an obvious flaw. Simple flat editorial illustration with clear shapes and no text."
+      },
+      {
+        "voice_text": "Deepfakes are images, video, or audio made or altered with artificial intelligence to imitate a real person.",
+        "image_prompt": "A person's face and voice waveform beside convincing artificial versions of both. Simple flat editorial illustration with clear shapes and no text."
+      },
+      {
+        "voice_text": "Glitches can be clues, but genuine recordings have them too. Deepfakes may have no obvious flaws, and detectors can be wrong.",
+        "image_prompt": "A genuine recording with a small visual glitch beside a smooth-looking deepfake. An automated detector shows an uncertain result. Simple flat editorial illustration with clear shapes and no text."
+      },
+      {
+        "voice_text": "Instead, check where a clip came from and whether independent, trustworthy sources confirm what it shows or says.",
+        "image_prompt": "A person traces a clip back to its source and compares it with two independent, trustworthy reports. The paths are distinct and easy to follow. Simple flat editorial illustration with no text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, simple shapes and a matte paper feel. Each picture contrasts the tempting shortcut with a clearer way to judge the media.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Defined deepfakes and made the myth and reality explicit.",
+      "Clarified that glitches and detection tools cannot settle authenticity.",
+      "Added a brief everyday example and matched each picture to its narration."
+    ],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "Removed the unsupported claim about what most people think.",
+      "Moved the verification advice to the ending so it finishes with an actionable takeaway rather than repeating the opening. Updated the image prompt to match."
+    ]
+  },
+  "after_review": [
+    "Most people think they can always spot a deepfake. Not quite right.",
+    "Deepfakes are images, video, or audio made or altered with artificial intelligence to imitate a real person.",
+    "Glitches can be clues, but genuine recordings have them too. Deepfakes may look flawless, and detectors can be wrong.",
+    "For a viral clip, check its source and independent trustworthy reports. Sight or sound cannot always identify deepfakes."
+  ],
+  "final": [
+    "Think you can always spot a deepfake by sight or sound? You can’t.",
+    "Deepfakes are images, video, or audio made or altered with artificial intelligence to imitate a real person.",
+    "Glitches can be clues, but genuine recordings have them too. Deepfakes may have no obvious flaws, and detectors can be wrong.",
+    "Instead, check where a clip came from and whether independent, trustworthy sources confirm what it shows or says."
+  ],
+  "code": {
+    "words": 69,
+    "target_words": 50,
+    "part_words": [
+      13,
+      17,
+      21,
+      18
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 69 words, target about 50 (20s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 5,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "detectors"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“Deepfakes may have no obvious flaws, and detectors can be wrong.” -> The switch to detection tools is abrupt, and “detectors” is not identified as AI tools.",
+      "“Think you can always spot a deepfake by sight or sound?” through “what it shows or says.” -> About 69 words is likely too fast for a 20-second voiceover."
+    ],
+    "missing": [],
+    "better_hook": "A flawless-looking video could still be a deepfake.",
+    "verdict": "Accurate and well focused, but trim it for the runtime and clarify what “detectors” means."
+  }
+}

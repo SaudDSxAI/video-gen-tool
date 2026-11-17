@@ -1,0 +1,164 @@
+{
+  "id": "algorithms_feed",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0768,
+  "request": "Storytelling style: how the social media feed algorithm decides what you see.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How the social media feed algorithm decides what you see",
+    "seconds": 30,
+    "parts": 6,
+    "style": "story",
+    "image_quality": "medium",
+    "voice": "fable",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A mini story makes the feed algorithm easier to follow.",
+      "Thirty seconds gives the idea room without dragging.",
+      "Fable suits a lively storytelling voice.",
+      "The upbeat track supports that energy while staying quiet behind the narration."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "A social media feed typically selects eligible posts and ranks them using predictions about which ones you are likely to find relevant or engage with. Those predictions draw on signals such as your past activity, your connections, and information about each post; the exact rules vary by platform.",
+      "key_facts": [
+        "Candidate selection narrows the available posts to ones the feed could show you, such as posts from accounts you follow or recommended accounts.",
+        "Signals are clues used to evaluate those posts, including your past interactions, your connections, and features of the posts.",
+        "Ranking models use those signals to predict your likely response to each post and order the posts accordingly.",
+        "Your actions provide new signals, so what you watch, skip, follow, or interact with can affect later recommendations."
+      ],
+      "misconceptions": [
+        "The feed simply shows every post from accounts you follow in time order.",
+        "One action, such as a like, determines the whole feed.",
+        "The algorithm knows what you want with certainty rather than making predictions.",
+        "All social media platforms use the same signals and ranking rules."
+      ],
+      "must_keep": [
+        "The feed both selects possible posts and ranks them.",
+        "Ranking relies on predictions drawn from multiple signals, including user activity.",
+        "The exact rules vary by platform."
+      ],
+      "uncertain": [
+        "The precise signals, their relative importance, and ranking objectives for any particular platform can change and may not be publicly disclosed."
+      ],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Why did your social media feed put this post first?",
+    "At breakfast, you scroll past a crowded feed. What gets through?",
+    "First, it selects possible posts from followed or recommended accounts.",
+    "Then it ranks them, predicting your response from past activity, connections, and post details.",
+    "Rules vary by platform. Skip one post, and that action can affect later recommendations.",
+    "So that breakfast post was selected and ranked, not placed there by certainty."
+  ],
+  "plan_obj": {
+    "title": "Why That Post Comes First",
+    "parts": [
+      {
+        "voice_text": "Why did your social media feed put this post first?",
+        "image_prompt": "Flat editorial ink illustration. Close view over the shoulder of a simple stylised person at a breakfast table, looking at a phone feed with one picture card prominent above others. Thick dark outlines, flat fills, matte paper texture, warm morning light, navy and peach with a coral accent. No readable text."
+      },
+      {
+        "voice_text": "At breakfast, you face a crowded feed. What gets through?",
+        "image_prompt": "Flat editorial ink illustration. Wide view of the same person at the same breakfast table, phone in hand. Many picture cards crowd around the phone, with only a few fitting on its screen. Thick dark outlines, flat fills, matte paper texture, soft morning light, peach and sunny yellow against navy. No readable text."
+      },
+      {
+        "voice_text": "First, it selects possible posts from followed or recommended accounts.",
+        "image_prompt": "Flat editorial ink illustration. Side view of the same breakfast table and person holding the phone. Picture cards from followed and recommended accounts flow into a smaller group of possible posts on the screen. Thick dark outlines, flat fills, matte paper texture, coral and navy with soft peach. No readable text."
+      },
+      {
+        "voice_text": "Then it ranks them, predicting your response from past activity, connections, and post details.",
+        "image_prompt": "Flat editorial ink illustration. Tight angled view of the phone beside the same person's breakfast plate. Visual clues representing past activity, connections and post details feed into an ordered stack of picture cards. Thick dark outlines, flat fills, matte paper texture, crisp morning light, navy with coral and yellow accents. No readable text."
+      },
+      {
+        "voice_text": "Rules vary by platform. Skipping that post adds a clue that can shape later recommendations.",
+        "image_prompt": "Flat editorial ink illustration. Medium side view of the same person at the breakfast table swiping a picture card upward on the phone. The swipe leads to a later group of recommended cards. Two faint phone screens nearby show different card orders to suggest varying platform rules. Thick dark outlines, flat fills, matte paper texture, coral and yellow accents against navy. No readable text."
+      },
+      {
+        "voice_text": "So that breakfast post made the cut, then topped the ranking based on a prediction, not certainty.",
+        "image_prompt": "Flat editorial ink illustration. Front view of the same person at the breakfast table, looking at the phone. The opening picture card sits at the top of an ordered stack, with a path from possible posts and several visual clues behind it. Thick dark outlines, flat fills, matte paper texture, gentle morning light, balanced navy, peach and coral. No readable text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, minimal faces and a matte paper feel. The same person scrolls at a breakfast table throughout, while each picture shows a different step in the feed’s decision.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Smoothed the breakfast transition and clarified the matching picture.",
+      "Made the skipped post a new clue for later recommendations.",
+      "Clarified that the top post reflects a prediction, not certainty."
+    ],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "The ending implied that predictions determine which posts are eligible. Changed it to distinguish selection from prediction-based ranking."
+    ]
+  },
+  "after_review": [
+    "Why did your social media feed put this post first?",
+    "At breakfast, you face a crowded feed. What gets through?",
+    "First, it selects possible posts from followed or recommended accounts.",
+    "Then it ranks them, predicting your response from past activity, connections, and post details.",
+    "Rules vary by platform. Skipping that post adds a clue that can shape later recommendations.",
+    "So that breakfast post was selected and ranked by prediction, not certainty."
+  ],
+  "final": [
+    "Why did your social media feed put this post first?",
+    "At breakfast, you face a crowded feed. What gets through?",
+    "First, it selects possible posts from followed or recommended accounts.",
+    "Then it ranks them, predicting your response from past activity, connections, and post details.",
+    "Rules vary by platform. Skipping that post adds a clue that can shape later recommendations.",
+    "So that breakfast post made the cut, then topped the ranking based on a prediction, not certainty."
+  ],
+  "code": {
+    "words": 76,
+    "target_words": 75,
+    "part_words": [
+      10,
+      10,
+      10,
+      14,
+      15,
+      17
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 4,
+      "density": 4
+    },
+    "filler": [
+      "What gets through?"
+    ],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“At breakfast, you face a crowded feed” -> Breakfast sets a scene, but nothing in the story depends on it.",
+      "“that breakfast post” -> This could sound like a post about breakfast, rather than a post seen at breakfast.",
+      "“connections” -> Too vague for a listener hearing the explanation once; say whose connections matter."
+    ],
+    "missing": [],
+    "better_hook": "Your feed picks possible posts, then guesses which one you’ll care about most.",
+    "verdict": "Accurate and easy to follow, but the breakfast framing needs a more purposeful story payoff."
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "id": "cloud",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0898,
+  "request": "What is 'the cloud' actually? Where do my photos go?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What is the cloud, and where do my photos go?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes an unfamiliar tech term approachable.",
+      "Thirty seconds leaves room to answer both questions without rushing.",
+      "Nova keeps the explanation lively and clear.",
+      "The upbeat track suits a friendly tech explainer."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "The cloud is computing and storage provided by remote computers, usually in data centers, that you access over the internet. When you upload or sync a photo, a copy of its data goes to your provider’s physical storage; whether it also stays on your device depends on the service and your settings.",
+      "key_facts": [
+        "Cloud storage means storing data on remote servers—computers you access over a network rather than own or keep at home.",
+        "Uploading sends a photo’s data over the internet to the provider, which stores it on physical hardware in a data center.",
+        "Your account lets you access stored photos from connected devices; the photos are not floating in a separate, nonphysical place.",
+        "Syncing and backing up are different: syncing can carry changes, including deletions, across devices, while backup is intended to preserve a recoverable copy."
+      ],
+      "misconceptions": [
+        "The cloud is a literal cloud or a place without physical computers.",
+        "A photo in the cloud must be stored in just one specific location.",
+        "Uploading a photo always removes it from your phone.",
+        "A synced photo is automatically protected from accidental deletion."
+      ],
+      "must_keep": [
+        "Cloud photos are stored on physical, remote computers.",
+        "A photo reaches cloud storage by being uploaded over the internet.",
+        "Whether a photo remains on a device or survives deletion depends on the service and settings."
+      ],
+      "uncertain": [
+        "The exact data-center location, number of copies, and deletion or recovery rules vary by provider, service, and settings."
+      ],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "errors": [
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "draft": [
+    "Cloud photos sit on real computers, not in the sky.",
+    "The cloud uses distant computers for storage and work over the internet.",
+    "Uploading sends your photo to those computers in a storage building.",
+    "Your account opens it on another device, like a tablet.",
+    "Syncing shares changes, even deletions. Backup keeps a copy for recovery.",
+    "Your service and settings decide what stays on your phone or survives deletion."
+  ],
+  "plan_obj": {
+    "title": "Where Cloud Photos Go",
+    "parts": [
+      {
+        "voice_text": "Cloud photos sit on real computers, not in the sky.",
+        "image_prompt": "One physical computer beside a printed photo on a plain background. Flat colors and thick outlines."
+      },
+      {
+        "voice_text": "Distant computers also do work for you over the internet.",
+        "image_prompt": "A phone connected by a line to a distant computer in a building. Plain background, flat colors and thick outlines."
+      },
+      {
+        "voice_text": "Uploading sends photos over the internet to a data center, a building of computers.",
+        "image_prompt": "A phone sending one photo toward a building with a visible computer. Plain background, flat colors and thick outlines."
+      },
+      {
+        "voice_text": "Your account lets connected devices access those stored photos.",
+        "image_prompt": "A tablet showing a signed-in account and stored photo. Plain background, flat colors and thick outlines."
+      },
+      {
+        "voice_text": "Syncing spreads changes, including deletions, across devices; backup aims to save recoverable copies.",
+        "image_prompt": "A phone with its photo disappearing beside a physical storage device holding a copy. Plain background, flat colors and thick outlines."
+      },
+      {
+        "voice_text": "Check your service's settings for what stays on your phone or survives deletion.",
+        "image_prompt": "A phone showing a photo beside one simple settings switch. Plain background, flat colors and thick outlines."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes and a matte paper feel. Each image has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Explained data centers and access in plain language.",
+      "Clarified that syncing can spread deletions while backup can preserve a copy.",
+      "Made the ending a practical reminder to check service settings."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The second part repeated the hook; changed it to explain that distant computers also do work over the internet.",
+      "Clarified that an account can provide access from connected devices, not just a tablet.",
+      "Clarified that syncing can spread deletions across devices, while backup aims to preserve a recoverable copy.",
+      "Reworded the ending to make the practical takeaway clearer."
+    ]
+  },
+  "after_review": [
+    "Cloud photos sit on real computers, not in the sky.",
+    "The cloud uses distant computers for storage and other work.",
+    "Uploading sends photos over the internet to a data center, a building of computers.",
+    "Your account works like a key to stored photos from your tablet.",
+    "Syncing can spread deletions. Backup can preserve a copy for recovery.",
+    "Check service settings for what stays on your phone and survives deletion."
+  ],
+  "final": [
+    "Cloud photos sit on real computers, not in the sky.",
+    "Distant computers also do work for you over the internet.",
+    "Uploading sends photos over the internet to a data center, a building of computers.",
+    "Your account lets connected devices access those stored photos.",
+    "Syncing spreads changes, including deletions, across devices; backup aims to save recoverable copies.",
+    "Check your service's settings for what stays on your phone or survives deletion."
+  ],
+  "code": {
+    "words": 69,
+    "target_words": 69,
+    "part_words": [
+      10,
+      10,
+      14,
+      9,
+      13,
+      13
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 4,
+      "focus": 4,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "\"Distant computers also do work for you over the internet.\" -> Vague, and it interrupts the explanation of where photos go.",
+      "\"Syncing spreads changes, including deletions, across devices\" -> Sounds inevitable; syncing can spread deletions, depending on the service and settings."
+    ],
+    "missing": [],
+    "better_hook": "Your photos don't float in a cloud—they travel to computers you don't own.",
+    "verdict": "A clear, useful answer that needs a smoother route to the photo explanation and a more careful line about syncing."
+  }
+}

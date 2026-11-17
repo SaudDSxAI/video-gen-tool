@@ -1,0 +1,172 @@
+{
+  "id": "rag",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0922,
+  "request": "Make a short on what RAG (retrieval-augmented generation) is and why a plain LLM is not enough.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What RAG (retrieval-augmented generation) is and why a plain LLM is not enough",
+    "seconds": 30,
+    "parts": 6,
+    "style": "teacher",
+    "image_quality": "medium",
+    "voice": "sage",
+    "voice_energy": "normal",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A friendly teaching style makes the term approachable.",
+      "Thirty seconds gives room to explain RAG and the limitation of a plain LLM.",
+      "Sage’s steady voice suits a clear explanation.",
+      "The upbeat track adds energy without overpowering the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "RAG (retrieval-augmented generation) is a way to help a language model answer a question by first retrieving relevant information from an external source and then giving that information to the model as context. A plain LLM can answer many questions, but it may lack access to current or private information and can give convincing answers that are wrong.",
+      "key_facts": [
+        "Retrieval means finding information relevant to the user’s question in a collection of external content.",
+        "Augmented means the retrieved information is added to the model’s prompt as context; it does not automatically retrain the model.",
+        "Generation means the language model writes an answer using the question and the provided context.",
+        "A plain LLM relies on its prompt and learned patterns, so it may not have the specific information needed for a reliable answer."
+      ],
+      "misconceptions": [
+        "A plain LLM is never useful without RAG.",
+        "RAG permanently teaches the model everything it retrieves.",
+        "Retrieving a document guarantees that the answer is accurate.",
+        "RAG always has access to the latest information; that depends on its sources."
+      ],
+      "must_keep": [
+        "RAG retrieves relevant external information before the model generates an answer.",
+        "A plain LLM may lack the specific, current, or private information a question requires.",
+        "RAG can improve grounding but does not guarantee a correct answer."
+      ],
+      "uncertain": [],
+      "examples": [
+        "A RAG system could retrieve the latest company policy before answering an employee’s question about it."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Why might a plain language model need RAG? It may lack specific, current, or private information.",
+    "Here is the simple version. RAG means retrieval augmented generation, using outside information before answering.",
+    "Retrieval finds relevant material. Augmented means adding it to the question, not retraining the model.",
+    "Generation means writing an answer from both. This is easier than it sounds.",
+    "Think of it like checking a company policy before replying. That still cannot guarantee accuracy.",
+    "A plain model relies on learned patterns and your question. RAG gives it relevant context, not guaranteed truth."
+  ],
+  "plan_obj": {
+    "title": "Why a Plain Language Model May Need RAG",
+    "parts": [
+      {
+        "voice_text": "Why might a plain model miss facts you need? Its prompt and learned patterns may lack specific, current, or private information.",
+        "image_prompt": "A language model screen receives a question, but a needed document is absent. Clean background, soft even lighting, deep teal and off-white with a tangerine accent. Flat editorial ink illustration with thick dark outlines and matte paper texture. No text."
+      },
+      {
+        "voice_text": "Retrieval-augmented generation, or RAG, gives a language model relevant outside information to use when answering.",
+        "image_prompt": "A question leads to a collection of documents, then to a language model producing an answer. Clear left-to-right arrangement, clean background, mint and deep teal with tangerine accents. Flat editorial ink illustration with thick dark outlines and matte paper texture. No text."
+      },
+      {
+        "voice_text": "Retrieval finds relevant material in an external collection.",
+        "image_prompt": "One relevant page is selected from a tidy collection of documents. Simple composition, clean background, tangerine and off-white against deep teal. Flat editorial ink illustration with thick dark outlines and matte paper texture. No text."
+      },
+      {
+        "voice_text": "Augmented means adding it to the model's prompt as context, not retraining it. Generation means the model writes an answer using the question and that context.",
+        "image_prompt": "A selected page joins a question in a prompt panel. The unchanged language model receives both and produces an answer. Clean background, deep teal and mint with off-white space. Flat editorial ink illustration with thick dark outlines and matte paper texture. No text."
+      },
+      {
+        "voice_text": "For example, RAG could retrieve company policy before answering an employee's question about it.",
+        "image_prompt": "A language model receives an employee's question alongside a retrieved company policy document before producing an answer. Clean background, soft warm lighting, off-white and tangerine with deep teal outlines. Flat editorial ink illustration with matte paper texture. No text."
+      },
+      {
+        "voice_text": "RAG can ground an answer in relevant information, but it cannot guarantee that answer is correct.",
+        "image_prompt": "A retrieved document sits beside a model's answer, with a small visual gap showing that the document does not prove the whole answer. Balanced composition, clean background, deep teal, mint, tangerine and off-white. Flat editorial ink illustration with thick dark outlines and matte paper texture. No text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple forms, and a matte paper feel. Each clean composition shows one step in the same explanatory sequence.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified that retrieval uses an external collection and adds context without retraining.",
+      "Made the plain model's limitation and RAG's lack of a guarantee explicit.",
+      "Aligned each picture with its narration and removed requests for visible text."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "The overview repeated the retrieval definition; revised it to explain RAG’s overall role.",
+      "Clarified that the language model writes the answer during generation.",
+      "Replaced the vague company-policy analogy and unsupported closing remark with a RAG example, and updated its image prompt."
+    ]
+  },
+  "after_review": [
+    "Why might a plain model miss facts you need? Its prompt and learned patterns may lack specific, current, or private information.",
+    "Here is the simple version. Retrieval augmented generation, or RAG, finds outside information before answering.",
+    "Retrieval finds relevant material in an external collection.",
+    "Augmented means adding it to the model's prompt as context, not retraining it. Generation writes an answer using the question and context.",
+    "Think of it like checking company policy before answering an employee. This is easier than it sounds.",
+    "RAG can ground an answer in relevant information, but it cannot guarantee that answer is correct."
+  ],
+  "final": [
+    "Why might a plain model miss facts you need? Its prompt and learned patterns may lack specific, current, or private information.",
+    "Retrieval-augmented generation, or RAG, gives a language model relevant outside information to use when answering.",
+    "Retrieval finds relevant material in an external collection.",
+    "Augmented means adding it to the model's prompt as context, not retraining it. Generation means the model writes an answer using the question and that context.",
+    "For example, RAG could retrieve company policy before answering an employee's question about it.",
+    "RAG can ground an answer in relevant information, but it cannot guarantee that answer is correct."
+  ],
+  "code": {
+    "words": 100,
+    "target_words": 75,
+    "part_words": [
+      21,
+      15,
+      8,
+      26,
+      14,
+      16
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 100 words, target about 75 (30s)",
+      "Uneven parts: words per part [21, 15, 8, 26, 14, 16]"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 4,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "prompt",
+      "context",
+      "ground an answer"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"Why might a plain model miss facts you need?\" -> The question is abstract, and 'model' is unclear before the viewer knows this is about AI.",
+      "\"Its prompt and learned patterns may lack specific, current, or private information.\" -> 'Learned patterns' is hard to grasp on first hearing.",
+      "\"RAG can ground an answer in relevant information\" -> 'Ground' obscures the takeaway.",
+      "\"Why might a plain model miss facts you need?\" through \"correct.\" -> At about 100 words, the script will likely exceed 30 seconds at a comfortable speaking pace."
+    ],
+    "missing": [],
+    "better_hook": "An AI can sound certain even when it lacks the facts.",
+    "verdict": "Accurate and well structured, but it needs plainer language and a tighter cut for 30 seconds."
+  }
+}

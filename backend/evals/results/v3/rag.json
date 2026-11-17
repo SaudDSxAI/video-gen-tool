@@ -1,0 +1,167 @@
+{
+  "id": "rag",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0701,
+  "request": "Make a short on what RAG (retrieval-augmented generation) is and why a plain LLM is not enough.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What RAG (retrieval-augmented generation) is and why a plain LLM is not enough",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the term approachable without jargon.",
+      "Thirty seconds gives room for both what RAG is and why a plain LLM is not enough.",
+      "Nova’s energetic delivery should keep the explanation lively.",
+      "The upbeat music fits a short tech explainer and will stay quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Retrieval-augmented generation (RAG) lets a language model look up relevant information and use it as context when generating an answer. A plain LLM relies on what it learned during training and what is already in its prompt, so it may lack current or private information and can give an unsupported answer; RAG helps with those tasks but does not guarantee accuracy.",
+      "key_facts": [
+        "Retrieval means finding relevant passages in a source, such as a collection of documents, in response to a question.",
+        "Augmented generation means giving those passages to the LLM as context so it can use them when composing its answer.",
+        "A plain LLM does not automatically look up information; without a retrieval step, it depends on its training and the context supplied in its prompt.",
+        "RAG does not change the model's learned weights. Its answer can still be wrong if the retrieved material is wrong, incomplete, or misused."
+      ],
+      "misconceptions": [
+        "A plain LLM has no knowledge at all.",
+        "RAG retrains the LLM each time it retrieves a document.",
+        "Anything an LLM says after retrieval is automatically correct or supported by the source.",
+        "Every question needs RAG."
+      ],
+      "must_keep": [
+        "RAG retrieves relevant information and supplies it as context for generation.",
+        "A plain LLM cannot automatically access current or private sources, but RAG can be connected to them.",
+        "Retrieval can improve an answer without guaranteeing its accuracy."
+      ],
+      "uncertain": [],
+      "examples": [
+        "A RAG system could consult a company's latest policy documents before answering a question about them."
+      ],
+      "owner_points": []
+    }
+  },
+  "errors": [
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "draft": [
+    "RAG can check sources a plain language model cannot reach.",
+    "Retrieval-augmented generation finds relevant passages and gives them to the model.",
+    "A plain model uses its training and the details you give it.",
+    "It cannot automatically reach current or private sources, but RAG can.",
+    "Like checking a handbook, RAG could consult a company's latest policy.",
+    "That can improve answers, but wrong passages can still mislead it."
+  ],
+  "plan_obj": {
+    "title": "Why RAG Looks Things Up",
+    "parts": [
+      {
+        "voice_text": "An AI answer can sound certain without checking sources.",
+        "image_prompt": "A computer beside an untouched document folder. Flat editorial ink illustration on a clean, plain background. No text."
+      },
+      {
+        "voice_text": "RAG, short for retrieval-augmented generation, lets an answer-writing AI look up information.",
+        "image_prompt": "A computer beside an open folder with one page visible. Simple flat illustration on a clean, plain background. No text."
+      },
+      {
+        "voice_text": "It finds useful passages and supplies them when the AI writes its answer.",
+        "image_prompt": "One selected page moving from a folder toward a computer as it produces an answer. Simple flat illustration on a clean, plain background. No text."
+      },
+      {
+        "voice_text": "Without lookup, AI relies on what it learned and what you provide.",
+        "image_prompt": "A computer receiving a question card while a document folder stays closed. Simple flat illustration on a clean, plain background. No text."
+      },
+      {
+        "voice_text": "Unlike plain AI, RAG can consult current or private documents.",
+        "image_prompt": "Two computers: one connected to a private document folder and a recent page, the other disconnected. Simple flat illustration on a clean, plain background. No text."
+      },
+      {
+        "voice_text": "A source can be wrong; check it before trusting a confident answer.",
+        "image_prompt": "A hand checking a page beside a computer. Simple flat illustration on a clean, plain background. No text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills and a matte paper feel. Each scene is simple and calm, with a clear technology-related subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified how retrieved passages reach the model and what it uses without lookup.",
+      "Made the opening and ending more direct, while keeping the accuracy warning.",
+      "Simplified picture ideas to match their lines and the picture brief."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "Clarified that RAG supplies retrieved passages when the AI writes its answer.",
+      "Replaced the handbook example with the distinction between RAG and plain AI: access to current or private documents.",
+      "Made the ending acknowledge that a source can be wrong and pay off the opening warning."
+    ]
+  },
+  "after_review": [
+    "Answers can sound sure without checking a single source.",
+    "Retrieval augmented generation lets language models, tools that write answers, check sources.",
+    "It finds relevant passages and gives them to the model.",
+    "Without lookup, models rely on what they learned and what you provide.",
+    "Like checking a handbook, it can consult current or private company policies.",
+    "Wrong passages can still mislead, so check sources before trusting answers."
+  ],
+  "final": [
+    "An AI answer can sound certain without checking sources.",
+    "RAG, short for retrieval-augmented generation, lets an answer-writing AI look up information.",
+    "It finds useful passages and supplies them when the AI writes its answer.",
+    "Without lookup, AI relies on what it learned and what you provide.",
+    "Unlike plain AI, RAG can consult current or private documents.",
+    "A source can be wrong; check it before trusting a confident answer."
+  ],
+  "code": {
+    "words": 68,
+    "target_words": 69,
+    "part_words": [
+      9,
+      12,
+      13,
+      12,
+      10,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“Unlike plain AI, RAG can consult current or private documents.” -> RAG can consult those documents only if it is connected to them; it is not a separate kind of AI.",
+      "“A source can be wrong; check it before trusting a confident answer.” -> Even a correct source does not guarantee a correct answer: the AI can misunderstand or misuse it."
+    ],
+    "missing": [],
+    "better_hook": "Why can AI sound sure while giving you an outdated answer?",
+    "verdict": "A clear, focused explanation that needs a more precise claim about document access and a stronger final takeaway."
+  }
+}

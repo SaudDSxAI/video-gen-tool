@@ -1,0 +1,132 @@
+{
+  "id": "cookies",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0312,
+  "request": "Explain browser cookies: what they are and why websites ask you to accept them.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What browser cookies are and why websites ask you to accept them",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes an unfamiliar term easy to understand.",
+      "Thirty seconds gives both questions room without dragging.",
+      "Coral keeps the explanation warm and lively.",
+      "The upbeat music suits a quick tech explainer."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": null
+  },
+  "draft": [
+    "Browser cookies can remember you after you leave a website.",
+    "They are small pieces of information websites save in your browser.",
+    "Your browser sends them back when you visit again.",
+    "Like coat check tickets, they help websites recognize returning visitors.",
+    "For example, one can keep you signed in.",
+    "Some track you for ads, so websites ask permission. You can refuse those cookies."
+  ],
+  "plan_obj": {
+    "title": "Why Websites Ask About Cookies",
+    "parts": [
+      {
+        "voice_text": "Browser cookies can remember you after you leave a website.",
+        "image_prompt": "A closed laptop with a small paper ticket tucked beside it, shown from above on a plain background. Flat editorial ink illustration, thick dark outlines, matte paper feel, quiet lighting."
+      },
+      {
+        "voice_text": "They are small pieces of information websites save in your browser.",
+        "image_prompt": "A simple browser window on a laptop with one small blank card resting inside it. Straight-on view, plain background, flat ink illustration with thick outlines and matte texture."
+      },
+      {
+        "voice_text": "Your browser sends them back when you visit again.",
+        "image_prompt": "A laptop displaying a simple browser window, with one blank card moving toward a second plain window beside it. Side view, clean background, flat editorial ink and matte texture."
+      },
+      {
+        "voice_text": "Like coat check tickets, they help websites recognize returning visitors.",
+        "image_prompt": "A single numbered-looking coat check ticket with no visible writing held beside a matching plain tag. Close-up on a blank background, flat ink illustration, thick outlines, soft lighting."
+      },
+      {
+        "voice_text": "For example, one can keep you signed in.",
+        "image_prompt": "A simple browser window showing a blank account silhouette already open, with one small blank card beside it. Three-quarter view, plain background, flat editorial ink, thick outlines."
+      },
+      {
+        "voice_text": "Some track you for ads, so websites ask permission. You can refuse those cookies.",
+        "image_prompt": "A simple browser window with a blank permission panel and two distinct unmarked buttons, one being pressed by a fingertip. Close-up, clean background, flat editorial ink, thick outlines, matte paper feel."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, simple shapes and a matte paper feel. Each image has a clean background and shows one clear moment.",
+    "unsure_claims": [],
+    "review_notes": [],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "The final check could not run."
+    ]
+  },
+  "after_review": [
+    "Browser cookies can remember you after you leave a website.",
+    "They are small pieces of information websites save in your browser.",
+    "Your browser sends them back when you visit again.",
+    "Like coat check tickets, they help websites recognize returning visitors.",
+    "For example, one can keep you signed in.",
+    "Some track you for ads, so websites ask permission. You can refuse those cookies."
+  ],
+  "final": [
+    "Browser cookies can remember you after you leave a website.",
+    "They are small pieces of information websites save in your browser.",
+    "Your browser sends them back when you visit again.",
+    "Like coat check tickets, they help websites recognize returning visitors.",
+    "For example, one can keep you signed in.",
+    "Some track you for ads, so websites ask permission. You can refuse those cookies."
+  ],
+  "code": {
+    "words": 62,
+    "target_words": 69,
+    "part_words": [
+      10,
+      11,
+      9,
+      10,
+      8,
+      14
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 5,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "\"Some track you for ads, so websites ask permission.\" -> This makes ad tracking sound like the sole reason for cookie prompts. Sites may also ask about other optional cookies, depending on privacy rules."
+    ],
+    "missing": [],
+    "better_hook": "That “accept cookies” button may let a website track you for ads.",
+    "verdict": "Clear and concise, but the explanation of why sites ask permission is a little too narrow."
+  }
+}

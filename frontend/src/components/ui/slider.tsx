@@ -13,9 +13,14 @@ const Slider = React.forwardRef<
     {...props}
   >
     <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-bg-subtle">
-      <SliderPrimitive.Range className="absolute h-full bg-accent" />
+      <SliderPrimitive.Range className="absolute h-full bg-text" />
     </SliderPrimitive.Track>
-    <SliderPrimitive.Thumb className="block h-4 w-4 rounded-full border-2 border-accent bg-bg-elevated shadow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40" />
+    {(props.value ?? props.defaultValue ?? [0]).map((_, i) => (
+      <SliderPrimitive.Thumb
+        key={i}
+        className="block h-4 w-4 rounded-full border-2 border-accent bg-bg-elevated shadow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+      />
+    ))}
   </SliderPrimitive.Root>
 ));
 Slider.displayName = SliderPrimitive.Root.displayName;

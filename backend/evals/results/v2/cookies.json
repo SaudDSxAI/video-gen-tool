@@ -1,0 +1,163 @@
+{
+  "id": "cookies",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0886,
+  "request": "Explain browser cookies: what they are and why websites ask you to accept them.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What browser cookies are and why websites ask you to accept them",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes this everyday web question easy to follow.",
+      "Thirty seconds gives both questions room without dragging.",
+      "Coral keeps the explanation warm and lively.",
+      "The upbeat music fits the energetic voice and stays quiet behind it."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Browser cookies are small pieces of data that a website asks your browser to store and send back on later visits, helping the site recognize your browser or remember information. Websites ask you to accept cookies because some uses, especially analytics and advertising, require consent under privacy rules in many places; cookies needed to provide a service you request may not.",
+      "key_facts": [
+        "A cookie is a small piece of data stored by your browser for a website.",
+        "Your browser can send that cookie back on later requests, letting the site recognize the same browser or remember information such as a login session.",
+        "Cookies can also help measure visits or track browsing for advertising, which raises privacy concerns.",
+        "Cookie notices ask for consent to uses that require it under applicable rules; consent is not necessarily required for cookies essential to a service you request."
+      ],
+      "misconceptions": [
+        "All cookies are viruses or programs.",
+        "Every cookie directly contains your name or other personal details.",
+        "You must accept every cookie to use a website.",
+        "Every cookie requires consent everywhere."
+      ],
+      "must_keep": [
+        "Cookies are data stored by the browser and sent back to the relevant website.",
+        "Websites ask for consent mainly because some cookie uses affect privacy and are regulated.",
+        "Distinguish cookies needed for a requested service from optional uses such as analytics or advertising."
+      ],
+      "uncertain": [
+        "The precise consent requirements and options available depend on the jurisdiction and the website's specific practices."
+      ],
+      "examples": [
+        "A site may use a cookie to keep you signed in."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Why do browser cookies need your permission?",
+    "A cookie is small data your browser stores for a website.",
+    "Your browser returns it later, like a claim ticket, so the site recognizes your browser.",
+    "Others measure visits or track browsing for ads, affecting your privacy.",
+    "Privacy rules can require permission for those uses, so websites ask.",
+    "A cookie keeping you signed in may not need permission for that service."
+  ],
+  "plan_obj": {
+    "title": "Why Websites Ask About Cookies",
+    "parts": [
+      {
+        "voice_text": "Why does a website ask before tracking your visits?",
+        "image_prompt": "A website window asking a browser window for a choice, with two blank buttons and a small data slip. Plain background, flat editorial ink illustration, thick dark outlines, matte paper feel, ocean turquoise and sand. No text."
+      },
+      {
+        "voice_text": "A cookie is small data your browser stores for a website.",
+        "image_prompt": "A browser window holding one small data slip. Plain background, flat editorial ink illustration, thick dark outlines, matte paper feel, sand and deep indigo-black. No text."
+      },
+      {
+        "voice_text": "Your browser sends it back to that website on later visits.",
+        "image_prompt": "A browser window handing a small data slip back to a website window. Plain background, flat editorial ink illustration, thick dark outlines, matte paper feel, ocean turquoise and bright orange. No text."
+      },
+      {
+        "voice_text": "Sites recognize your browser; other cookies measure visits or track browsing for ads.",
+        "image_prompt": "A website window beside a small data slip, visit marks, and one blank ad tile. Plain background, flat editorial ink illustration, thick dark outlines, matte paper feel, deep indigo-black and sand. No text."
+      },
+      {
+        "voice_text": "Privacy rules in many places require consent for some cookie uses.",
+        "image_prompt": "A website window with two blank choice buttons. Plain background, flat editorial ink illustration, thick dark outlines, matte paper feel, ocean turquoise and sand. No text."
+      },
+      {
+        "voice_text": "Cookies for ads may need consent; cookies keeping you signed in may not.",
+        "image_prompt": "Two small data slips: one beside a blank ad tile, the other beside an open account door. Plain background, flat editorial ink illustration, thick dark outlines, matte paper feel, sand and ocean turquoise. No text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes and a matte paper feel. Each image has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Replaced the opening with a topic-focused hook.",
+      "Clarified that browsers store cookies and send them back to the relevant website.",
+      "Distinguished privacy-sensitive uses from a cookie needed to stay signed in.",
+      "Simplified the pictures to match each line and the picture brief."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "Sharpened the opening into a question about why a site asks before tracking visits.",
+      "Clarified that the browser sends cookies back to the relevant website and that some cookies measure visits or track browsing for ads.",
+      "Replaced the caveat-only ending with a clear contrast between cookies for ads and cookies that keep you signed in."
+    ]
+  },
+  "after_review": [
+    "Browser cookies can remember your browser or track your visits.",
+    "A cookie is small data stored by your browser for a website.",
+    "Your browser returns it to that site like a claim ticket.",
+    "The site recognizes your browser. Others measure visits or track browsing for ads.",
+    "Privacy rules may require consent for those uses, so websites ask.",
+    "A cookie keeping you signed in may not need consent."
+  ],
+  "final": [
+    "Why does a website ask before tracking your visits?",
+    "A cookie is small data your browser stores for a website.",
+    "Your browser sends it back to that website on later visits.",
+    "Sites recognize your browser; other cookies measure visits or track browsing for ads.",
+    "Privacy rules in many places require consent for some cookie uses.",
+    "Cookies for ads may need consent; cookies keeping you signed in may not."
+  ],
+  "code": {
+    "words": 68,
+    "target_words": 69,
+    "part_words": [
+      9,
+      11,
+      11,
+      13,
+      11,
+      13
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 5,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 5,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [],
+    "missing": [],
+    "better_hook": "A cookie pop-up doesn’t mean you must accept every cookie.",
+    "verdict": "Clear, accurate, and well paced; a more immediate opening would make it stronger."
+  }
+}

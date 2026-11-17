@@ -1,6 +1,9 @@
 import asyncio
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,11 +16,40 @@ from app.schemas import (
     VoicePresetCreate, VoicePresetOut, VoiceoverCreate, VoiceoverOut, VoiceoverUpdate,
 )
 from app.services import storage
-from app.services.audio_merge import merge_parts
+from app.services import styles, voice_energy
+from app.services.audio_merge import change_speed, merge_parts, wav_to_mp3
 from app.services.openai_client import AVAILABLE_VOICES, build_tts_instructions, generate_speech
 from app.services.pricing import estimate_tts_cost
 
 router = APIRouter(prefix="/voice", tags=["voice"])
+
+
+class VoiceSampleRequest(BaseModel):
+    voice: str = "alloy"
+    energy: Literal["calm", "normal", "energetic", "hyper"] | None = None
+    speed: float | None = Field(default=None, ge=0.8, le=1.5)
+    style: str | None = None
+    custom: str | None = Field(default=None, max_length=500)
+
+
+SAMPLE_TEXT = ("Did you know your phone guesses the next word before you type it? "
+               "It is not magic. It is just patterns, and it is simpler than you think.")
+
+
+@router.post("/sample")
+async def voice_sample(payload: VoiceSampleRequest, api_key: str = Depends(get_openai_api_key), user: User = Depends(get_current_user)):
+    """A few seconds of sample speech with the chosen voice, energy and speed, so you can hear it before making a video."""
+    if payload.voice not in AVAILABLE_VOICES:
+        raise HTTPException(400, "Unknown voice.")
+    energy = voice_energy.resolve_energy(payload.style, payload.energy)
+    speed = voice_energy.resolve_speed(payload.style, payload.speed)
+    instructions = voice_energy.compose_instructions(styles.style_voice(payload.style), payload.custom, energy)
+    try:
+        wav = await generate_speech(api_key, SAMPLE_TEXT, payload.voice, instructions)
+        audio = await asyncio.to_thread(lambda: wav_to_mp3(change_speed(wav, speed)))
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(502, "The sample couldn't be made. Please try again.") from exc
+    return Response(content=audio, media_type="audio/mpeg")
 
 
 @router.get("/voices")

@@ -1,0 +1,168 @@
+{
+  "id": "gpu_vs_cpu",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0774,
+  "request": "GPU vs CPU: why AI needs GPUs.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "GPU vs CPU: Why AI Needs GPUs",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the comparison easy to follow without jargon.",
+      "Thirty seconds gives the topic room without dragging.",
+      "Nova’s energetic delivery keeps the explanation lively.",
+      "The upbeat music suits a short tech explainer and stays quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "AI does not always need a GPU. GPUs are especially useful for training and running large neural networks because they can perform many of the networks’ arithmetic operations in parallel, often much faster than a CPU.",
+      "key_facts": [
+        "A CPU is a general-purpose processor designed to handle a wide variety of tasks, including control and decision-making.",
+        "A GPU is designed to perform many similar calculations at once, giving it high throughput for suitable workloads.",
+        "Neural networks rely heavily on matrix operations—calculations on large grids of numbers—that can often be split into parallel work.",
+        "The speed advantage depends on the task: small models or operations that cannot be parallelized well may run effectively on a CPU."
+      ],
+      "misconceptions": [
+        "All AI requires a GPU.",
+        "A GPU is faster than a CPU at every kind of task.",
+        "CPUs cannot do parallel calculations.",
+        "GPUs are the only specialized hardware that can accelerate AI."
+      ],
+      "must_keep": [
+        "Neural-network calculations often contain substantial parallel work.",
+        "GPUs can process many similar calculations at once; CPUs remain useful for general-purpose work.",
+        "A GPU is helpful for many AI workloads, not a requirement for all AI."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Does AI always need a GPU instead of a CPU? No.",
+    "A CPU handles varied jobs, including decisions about what happens next.",
+    "A GPU does many similar calculations at once.",
+    "Neural networks use matrix operations, math on grids of numbers. Many of those calculations can run at the same time.",
+    "Imagine several people each working on a different part of one number grid.",
+    "That often makes GPUs faster for large neural networks. Small jobs can work well on CPUs, so GPUs are not always needed."
+  ],
+  "plan_obj": {
+    "title": "Does AI Need a GPU?",
+    "parts": [
+      {
+        "voice_text": "AI does not always need a GPU instead of a CPU.",
+        "image_prompt": "Two computer chips side by side on a plain background, neither shown as the only choice. Flat editorial ink illustration, thick dark outlines, matte paper texture. Centered close view, soft off-white lighting, deep teal and mint with small tangerine accents. No text or labels."
+      },
+      {
+        "voice_text": "A CPU handles varied jobs, including decisions about what happens next.",
+        "image_prompt": "One computer chip with a few distinct work areas and a path turning toward one of two routes. Flat editorial ink illustration with thick dark outlines and matte paper texture. Slight overhead view on a plain mint background, calm lighting, deep teal and off-white. No text or labels."
+      },
+      {
+        "voice_text": "A GPU does many similar calculations at once.",
+        "image_prompt": "One computer chip filled with an orderly pattern of matching small work areas, all active together. Flat editorial ink illustration with thick dark outlines and matte paper texture. Tight angled view on a plain tangerine background, even lighting, deep teal and off-white details. No text or labels."
+      },
+      {
+        "voice_text": "Neural networks rely heavily on matrix operations: calculations on large grids of numbers that can often be split into parallel work.",
+        "image_prompt": "One blank grid with several separate areas highlighted at once. Flat editorial ink illustration with thick dark outlines and matte paper texture. Direct overhead view on a plain off-white background, gentle lighting, mint and deep teal fills. No numbers, text or labels."
+      },
+      {
+        "voice_text": "Imagine two people filling different squares on one puzzle page.",
+        "image_prompt": "Two simple people working on different squares of one blank puzzle page. Flat editorial ink illustration with thick dark outlines and matte paper texture. Overhead view on a plain mint background, warm lighting, tangerine and deep teal accents. No text or labels."
+      },
+      {
+        "voice_text": "That often makes GPUs faster for training and running large neural networks. Small models can run well on CPUs, so GPUs are not always needed.",
+        "image_prompt": "One computer chip with a few distinct work areas beside a small blank grid. Flat editorial ink illustration with thick dark outlines and matte paper texture. Centered close view on a plain off-white background, soft lighting, deep teal, mint and tangerine. No numbers, text or labels."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, simple shapes and a matte paper feel. Each picture has one clear subject on a plain background, with a different viewpoint and mood.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the opening a direct answer.",
+      "Explained neural networks and matrix operations in plain language.",
+      "Used a familiar puzzle comparison.",
+      "Simplified the pictures to match their lines and the object limit."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "The fact sheet does not establish the claim that neural networks learn patterns; replaced it with the relevant explanation of matrix operations and parallel work.",
+      "“Small jobs” was broader than the fact sheet supports; changed it to “small models” and clarified when GPUs often help."
+    ]
+  },
+  "after_review": [
+    "AI does not always need a GPU instead of a CPU.",
+    "A CPU handles varied jobs, including decisions about what happens next.",
+    "A GPU does many similar calculations at once.",
+    "Neural networks are AI systems that learn patterns. Their matrix operations calculate with number grids, often at the same time.",
+    "Imagine two people filling different squares on one puzzle page.",
+    "That often makes GPUs faster for large neural networks. Small jobs can work well on CPUs, so GPUs are not always needed."
+  ],
+  "final": [
+    "AI does not always need a GPU instead of a CPU.",
+    "A CPU handles varied jobs, including decisions about what happens next.",
+    "A GPU does many similar calculations at once.",
+    "Neural networks rely heavily on matrix operations: calculations on large grids of numbers that can often be split into parallel work.",
+    "Imagine two people filling different squares on one puzzle page.",
+    "That often makes GPUs faster for training and running large neural networks. Small models can run well on CPUs, so GPUs are not always needed."
+  ],
+  "code": {
+    "words": 86,
+    "target_words": 75,
+    "part_words": [
+      11,
+      11,
+      8,
+      21,
+      10,
+      25
+    ],
+    "filler": [],
+    "issues": [
+      "Uneven parts: words per part [11, 11, 8, 21, 10, 25]"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 3,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 5,
+      "density": 3
+    },
+    "filler": [],
+    "jargon": [
+      "neural networks",
+      "training"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"AI does not always need a GPU instead of a CPU.\" -> Awkward opening that frames CPUs and GPUs as an either-or choice and delays the reason GPUs help.",
+      "\"Neural networks rely heavily on matrix operations: calculations on large grids of numbers that can often be split into parallel work.\" -> Too much to absorb in one hearing; 'parallel work' makes the explanation harder rather than plainer.",
+      "\"Imagine two people filling different squares on one puzzle page.\" -> The puzzle analogy does not clearly connect to calculations on numbers.",
+      "\"Small models can run well on CPUs, so GPUs are not always needed.\" -> Accurate caveat, but it largely repeats the opening instead of delivering a stronger payoff."
+    ],
+    "missing": [],
+    "better_hook": "Why do big AI models run faster on GPUs?",
+    "verdict": "The core explanation is accurate and on topic, but the slow hook and dense middle need a clearer, more listenable rewrite."
+  }
+}

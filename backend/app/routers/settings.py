@@ -14,4 +14,8 @@ async def get_settings_(user: User = Depends(get_current_user)):
     """Reports whether the server has an OpenAI key configured. There's
     nothing to update here -- the key itself lives only in the backend's
     OPENAI_API_KEY environment variable."""
-    return SettingsOut(has_api_key=bool(settings.OPENAI_API_KEY))
+    return SettingsOut(
+        has_api_key=bool(settings.OPENAI_API_KEY),
+        has_elevenlabs_key=bool(settings.ELEVENLABS_API_KEY),
+        storage="s3" if settings.uses_s3 else "local",
+    )

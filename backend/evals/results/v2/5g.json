@@ -1,0 +1,185 @@
+{
+  "id": "5g",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.1131,
+  "request": "45 second video: how is 5G different from 4G, really?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How is 5G different from 4G, really?",
+    "seconds": 45,
+    "parts": 9,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the comparison easy to follow without jargon.",
+      "45 seconds gives the question room to breathe, with nine pictures to keep it moving.",
+      "Nova brings an energetic, approachable voice.",
+      "The upbeat track fits the tech topic while staying quiet beneath the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "5G is a newer generation of mobile networks, built around a new radio standard called 5G NR rather than 4G LTE. It can offer higher capacity, faster data and lower latency, but the difference you actually notice depends on how the network is deployed.",
+      "key_facts": [
+        "5G NR (New Radio) is the radio standard that distinguishes 5G from 4G LTE.",
+        "5G can use wider radio channels and improved antenna techniques to carry more data, especially in busy areas.",
+        "5G can run on low, mid or high frequency bands; higher frequencies can offer more capacity but generally cover shorter distances.",
+        "Some 5G networks still rely on parts of a 4G network. Standalone 5G uses a 5G core and can support additional capabilities, including lower latency."
+      ],
+      "misconceptions": [
+        "5G always means dramatically faster downloads than 4G.",
+        "All 5G uses millimeter-wave frequencies or requires a new frequency band.",
+        "Every 5G connection has the low latency or other capabilities of standalone 5G.",
+        "Beamforming and multiple antennas are exclusive to 5G; 4G also uses them."
+      ],
+      "must_keep": [
+        "5G NR is the defining radio change from 4G LTE.",
+        "Real-world speed and latency depend on spectrum and network deployment.",
+        "Not all 5G networks are standalone."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Why does five G sometimes feel like four G?",
+    "Five G uses Five G New Radio, a newer way phones connect to towers.",
+    "Four G uses a different radio standard called Four G L T E.",
+    "Wider radio channels and improved antennas let five G carry more data.",
+    "Like a wider road, it can handle more traffic at once.",
+    "Five G uses low, middle, and high radio frequencies.",
+    "Higher frequencies can carry more but usually reach less far.",
+    "Some five G uses four G's center; independent five G can reduce delay.",
+    "Your speed and delay depend on frequency and how the network is built."
+  ],
+  "plan_obj": {
+    "title": "Why Five G Can Feel Like Four G",
+    "parts": [
+      {
+        "voice_text": "Why does five G sometimes feel like four G?",
+        "image_prompt": "A smartphone in one hand on a plain background, flat editorial ink illustration, turquoise and indigo."
+      },
+      {
+        "voice_text": "Five G New Radio changes how phones connect to towers.",
+        "image_prompt": "A phone sending radio waves to a cell tower on a plain background, flat editorial ink illustration, turquoise and sand."
+      },
+      {
+        "voice_text": "Compared with four G LTE, the older system, it can use wider radio channels.",
+        "image_prompt": "Two phones sending narrow and wide radio waves toward separate towers, plain background, flat editorial ink illustration, indigo and orange."
+      },
+      {
+        "voice_text": "Wider channels carry more information at once, especially when many people connect.",
+        "image_prompt": "Many cars moving along a wide road against a plain background, flat editorial ink illustration, sand and turquoise."
+      },
+      {
+        "voice_text": "Improved antenna methods can also help carry more in crowded places.",
+        "image_prompt": "A cell tower with several antenna panels above a crowd using phones, plain background, flat editorial ink illustration, turquoise and orange."
+      },
+      {
+        "voice_text": "Five G can use low, middle, or high radio frequencies.",
+        "image_prompt": "A cell tower emitting three distinct sets of radio waves on a plain background, flat editorial ink illustration, turquoise and indigo."
+      },
+      {
+        "voice_text": "Higher ones can carry more information, but signals travel less far.",
+        "image_prompt": "A tower with strong short-reaching waves beside another with longer-reaching waves, plain background, flat editorial ink illustration, turquoise and indigo."
+      },
+      {
+        "voice_text": "Some five G needs four G's network; independent five G can reduce delay.",
+        "image_prompt": "One phone connected through a shared network and another through a separate network, plain background, flat editorial ink illustration, turquoise and sand."
+      },
+      {
+        "voice_text": "The five G label alone promises neither faster downloads nor less delay.",
+        "image_prompt": "A smartphone showing a five G signal symbol beside an uncertain download indicator, plain background, flat editorial ink illustration, indigo and turquoise."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, and a matte paper feel. Each image has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified the defining radio change and why some networks still rely on four G.",
+      "Qualified speed, range, and delay claims.",
+      "Simplified picture prompts to match their lines."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The draft repeated the phone-to-tower distinction. I made the contrast with 4G LTE more specific.",
+      "The video example interrupted the explanation of capacity. I replaced it with a direct explanation of wider radio channels.",
+      "The ending was abstract. I made it a concrete takeaway about what the 5G label cannot guarantee."
+    ]
+  },
+  "after_review": [
+    "Why does five G sometimes feel like four G?",
+    "Five G uses Five G New Radio, a newer way phones reach towers.",
+    "Four G L T E connects phones to towers differently.",
+    "For example, a video may load faster on five G.",
+    "Wider radio channels work like wider roads, carrying more traffic.",
+    "Improved antenna methods also help carry more in busy places.",
+    "Five G uses many frequencies. Higher ones carry more but reach less far.",
+    "Some five G relies on four G's network. Independent five G may cut delay.",
+    "Five G speed and delay depend on frequency and how networks are built."
+  ],
+  "final": [
+    "Why does five G sometimes feel like four G?",
+    "Five G New Radio changes how phones connect to towers.",
+    "Compared with four G LTE, the older system, it can use wider radio channels.",
+    "Wider channels carry more information at once, especially when many people connect.",
+    "Improved antenna methods can also help carry more in crowded places.",
+    "Five G can use low, middle, or high radio frequencies.",
+    "Higher ones can carry more information, but signals travel less far.",
+    "Some five G needs four G's network; independent five G can reduce delay.",
+    "The five G label alone promises neither faster downloads nor less delay."
+  ],
+  "code": {
+    "words": 102,
+    "target_words": 103,
+    "part_words": [
+      9,
+      10,
+      14,
+      12,
+      11,
+      10,
+      11,
+      13,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“Higher ones can carry more information” -> Higher frequency alone does not mean more capacity; the available channel width and network setup matter too.",
+      "“The five G label alone promises neither faster downloads nor less delay” -> The takeaway is correct, but it does not explicitly connect the viewer’s experience to the frequency used and whether the network relies on 4G."
+    ],
+    "missing": [],
+    "better_hook": "Your phone says 5G—so why does it feel like 4G?",
+    "verdict": "A tight, mostly clear explanation that needs one sharper link between how 5G is built and what viewers actually notice."
+  }
+}

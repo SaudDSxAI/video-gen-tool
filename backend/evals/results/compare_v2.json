@@ -1,0 +1,97 @@
+[
+ {
+  "id": "pasted_script",
+  "secs": 40,
+  "cost": 0.0224,
+  "words": 121,
+  "title": "How AI Uses Water",
+  "parts": [
+   "Google says one AI question uses about five drops of water.",
+   "But the data centers answering millions of them can use up to five million gallons a day.",
+   "That is roughly what a town of ten thousand to fifty thousand people uses.",
+   "AI chips get extremely hot, and many data centers cool them with water.",
+   "Much of that water evaporates into the air, so it does not go back to the local supply.",
+   "And Google's five drops counts only cooling water, not the water used to make the electricity.",
+   "Newer designs use closed loops that cool chips without evaporating water.",
+   "So for one person, AI's water use is tiny.",
+   "For the town next to the data center, it can be huge."
+  ],
+  "images": [
+   "Striking extreme close-up of a single AI chip with five tiny water drops suspended directly above it, sharply silhouetted against a plain ba",
+   "A small windowless data center beside an enormous open water tank, with a single thick pipe connecting them; the tank dwarfs the building.",
+   "A compact town represented as one simple clustered silhouette of homes beside the same enormous water tank, suggesting an entire town's dail",
+   "Close-up of a hot chip with orange heat ripples, pressed against a cooling plate carrying a visible stream of water through it.",
+   "A shallow cooling basin with water visibly turning into a large rising vapor plume, leaving the basin nearly empty.",
+   "Five tiny drops beside a small chip on one side, and a much larger water-fed power station on the other; clearly separate the cooling water ",
+   "A chip enclosed by one continuous sealed cooling tube, with water visible inside the tube and no escaping drops or vapor.",
+   "A single simple stylised person with a minimal face holding a tiny water drop on an outstretched fingertip, emphasizing how small the indivi",
+   "A small town silhouette beside a towering data center whose thick intake pipe reaches into the town's nearly empty reservoir; the data cente"
+  ]
+ },
+ {
+  "id": "research_notes",
+  "secs": 50,
+  "cost": 0.0276,
+  "words": 127,
+  "title": "Why AI's Water Use Depends on Where",
+  "parts": [
+   "A large data center can use one to five million gallons daily.",
+   "That's similar to a town of ten thousand to fifty thousand people.",
+   "These centers hold thousands of computers that run artificial intelligence.",
+   "Those computers turn electricity into heat. Many centers spray warm water inside cooling towers.",
+   "Some water evaporates, carrying that heat away.",
+   "That water is then lost to the local area. One prompt uses a tiny amount of water.",
+   "But cooling isn't the whole story.",
+   "Power plants can also use water to make the electricity.",
+   "In dry places like Arizona, data centers pressure local water supplies.",
+   "Microsoft has designed new centers that reuse cooling water without evaporation.",
+   "One prompt is tiny, but scale and location decide whether the water use becomes a real problem."
+  ],
+  "images": [
+   "Striking extreme close-up of a massive water intake pipe swallowing a thick rushing stream, with a much smaller data center building attache",
+   "A compact town silhouette beside a large water reservoir, with a broad supply pipe connecting them; treat the town as one simple unified sha",
+   "A tall open server cabinet packed from top to bottom with closely stacked computer units, looming in a low-angle view against a blank backgr",
+   "A single cooling tower in simple cutaway, with warm water spraying inside and a hot server cabinet beside it; a few bold heat ripples rise f",
+   "Close-up of the mouth of a cooling tower, with water droplets turning into a large rising vapor plume that escapes into the open air.",
+   "A tiny water drop beside a small laptop with a blank screen, contrasted with a very large escaping vapor plume above a shallow local reservo",
+   "A cooling tower with a thick electrical cable emerging from behind it and ending in an oversized power plug in the foreground, revealing ano",
+   "A power plant beside a reservoir, joined by a large water intake pipe; emphasize the pipe drawing water into the plant rather than smoke.",
+   "A large data center beside a nearly empty local reservoir in cracked desert ground; the shallow remaining water is dwarfed by the building.",
+   "A single new data center in cutaway with a continuous sealed cooling pipe looping through its server cabinet and back into a small water tan",
+   "One minuscule water drop on the left, contrasted with an enormous data center on the right beside a nearly drained desert reservoir; make th"
+  ]
+ },
+ {
+  "id": "topic_only",
+  "secs": 49,
+  "cost": 0.0231,
+  "words": 124,
+  "title": "How GPS Finds You",
+  "parts": [
+   "GPS satellites don't track your phone. Your phone calculates where it is.",
+   "That lets a map show which street you're walking along.",
+   "Satellites send radio signals with their location and the time sent.",
+   "Your phone measures how long those signals took to arrive.",
+   "It's like judging distance by how long an echo takes.",
+   "The radio signals travel at the speed of light.",
+   "Using that speed and travel time, your phone calculates each satellite's distance.",
+   "It combines those distances to work out your location, including your height.",
+   "Normally, it needs signals from at least four satellites. That's because your phone's clock isn't perfectly accurate.",
+   "Those signals let it calculate your position and correct its clock error.",
+   "GPS itself can do this without an internet connection."
+  ],
+  "images": [
+   "Striking extreme close-up of a phone with a simple street map and one bright location dot on its screen; a tiny satellite above sends radio ",
+   "Overhead view of a single phone displaying a simple street bend, with a walking shoe beside it; the location dot sits precisely on that stre",
+   "One large satellite broadcasting outward radio ripples, with a small blank clock face and a miniature globe attached to its body to suggest ",
+   "A phone receiving a radio ripple, beside a mechanical stopwatch with a blank dial; the stopwatch hand is caught mid-sweep.",
+   "A simple stylised person with a minimal face cups their hands and calls toward a cliff; curved sound ripples bounce off the rock and return.",
+   "A satellite sends a tight radio wave alongside a beam from a flashlight, both racing across the same clean stretch of empty space.",
+   "A phone and a satellite at opposite ends of the picture, with a taut measuring tape stretched between them; the tape has simple tick marks b",
+   "A phone standing on the crest of a tall, simple hill; its screen shows a matching hill contour with a bright dot at the summit, making both ",
+   "A phone receives four separate radio wavefronts from four different directions; beside it, a blank clock has a visibly crooked minute hand, ",
+   "Close-up of a phone showing one crisp location dot on a minimal map, beside a blank clock whose hands are now straight and neatly aligned; i",
+   "A phone displaying a clear location dot on a simple map while an unplugged internet router sits beside it; a tiny satellite above still send"
+  ]
+ }
+]

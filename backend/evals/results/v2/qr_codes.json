@@ -1,0 +1,159 @@
+{
+  "id": "qr_codes",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0795,
+  "request": "How does a QR code store information?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How does a QR code store information?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the question approachable without jargon.",
+      "Thirty seconds gives the explanation room to breathe, with six pictures to keep it moving.",
+      "Nova’s bright voice keeps the video engaging.",
+      "The upbeat music fits a short technology explainer."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "A QR code stores information as a pattern of dark and light squares that represent encoded bits. A scanner uses the code’s positioning patterns to read those bits and error-correction data to recover information even if part of the code is damaged.",
+      "key_facts": [
+        "The small dark and light squares, called modules, form a grid that represents bits—the 0s and 1s of digital data.",
+        "The information is encoded into bits using a specified mode, such as a mode for text or numbers.",
+        "Error-correction data adds redundancy, allowing a scanner to recover the information from some damaged or obscured codes.",
+        "Distinctive positioning patterns help a scanner find the grid and determine how to read it."
+      ],
+      "misconceptions": [
+        "A QR code is always a link to a website.",
+        "Each square directly stands for one letter.",
+        "A QR code can be read no matter how much of it is damaged."
+      ],
+      "must_keep": [
+        "The grid represents encoded bits, not letters drawn directly as squares.",
+        "Positioning patterns guide the scanner, and error-correction data helps it recover damaged information."
+      ],
+      "uncertain": [],
+      "examples": [
+        "The encoded information might be a web address or a short piece of text."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "How can a QR code hold words without drawing letters?",
+    "Quick response codes arrange dark and light squares into a grid of bits.",
+    "A mode, a chosen rule, turns text into bits, digital zeros and ones.",
+    "Corner patterns guide a scanner to find and read the grid.",
+    "Extra error-correction bits help recover information if some squares are damaged.",
+    "A partly smudged code can still reveal its message."
+  ],
+  "plan_obj": {
+    "title": "How a QR Code Stores Information",
+    "parts": [
+      {
+        "voice_text": "How can a QR code hold words without drawing letters?",
+        "image_prompt": "A single QR code on a plain background, shown close up. Its square grid and corner patterns are clear. Flat editorial ink illustration with thick dark outlines and matte paper texture."
+      },
+      {
+        "voice_text": "Dark and light squares form a grid of bits: zeros and ones.",
+        "image_prompt": "One enlarged QR code grid with clearly visible dark and light squares. Straight-on view, plain background, flat ink illustration."
+      },
+      {
+        "voice_text": "A chosen rule turns text or numbers into those bits.",
+        "image_prompt": "A card with text and numbers beside one QR code, showing information becoming a square grid. Clean background, flat editorial ink illustration."
+      },
+      {
+        "voice_text": "Those bits can store a web address; no square directly stands for a letter.",
+        "image_prompt": "A single card bearing a QR code and a small drawing of a globe, with no text. Plain background, flat ink illustration."
+      },
+      {
+        "voice_text": "Corner patterns guide a scanner to find and read the grid.",
+        "image_prompt": "A handheld scanner aimed at one QR code. Its three large corner patterns are clearly visible. Plain background, flat ink illustration."
+      },
+      {
+        "voice_text": "Error-correction bits act as backups, helping recover information from some damaged squares.",
+        "image_prompt": "One QR code with a small smudge over part of its grid. Its corner patterns remain visible. Plain background, flat ink illustration."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple forms and a matte paper feel. Each image isolates one clear idea on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified that squares represent coded bits rather than letters.",
+      "Added one web address example after the core answer.",
+      "Kept the roles of corner patterns and error correction distinct.",
+      "Matched each picture to its narration."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "Moved the web-address example after the explanation of how information becomes bits.",
+      "Clarified that a square does not directly stand for a letter.",
+      "Made the ending a concrete takeaway while keeping the limit on how much damage a code can tolerate."
+    ]
+  },
+  "after_review": [
+    "How can a QR code hold words without drawing letters?",
+    "Dark and light squares form a grid of bits, coded zeros and ones.",
+    "Those bits can represent a web address, not letters drawn in squares.",
+    "A chosen rule turns text or numbers into those bits.",
+    "Corner patterns guide a scanner to find and read the grid.",
+    "Extra error-correction bits help recover information when some squares are damaged."
+  ],
+  "final": [
+    "How can a QR code hold words without drawing letters?",
+    "Dark and light squares form a grid of bits: zeros and ones.",
+    "A chosen rule turns text or numbers into those bits.",
+    "Those bits can store a web address; no square directly stands for a letter.",
+    "Corner patterns guide a scanner to find and read the grid.",
+    "Error-correction bits act as backups, helping recover information from some damaged squares."
+  ],
+  "code": {
+    "words": 69,
+    "target_words": 69,
+    "part_words": [
+      10,
+      12,
+      10,
+      14,
+      11,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 5,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 4,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [],
+    "missing": [],
+    "better_hook": "A QR code stores words as 0s and 1s, not tiny letters.",
+    "verdict": "Clear and accurate for 30 seconds; a sharper opening and a final line that ties back to how the squares store information would make it stronger."
+  }
+}

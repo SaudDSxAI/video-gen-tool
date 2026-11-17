@@ -1,0 +1,163 @@
+{
+  "id": "cloud",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0808,
+  "request": "What is 'the cloud' actually? Where do my photos go?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What is the cloud, and where do my photos go?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes an unfamiliar term easy to understand. Thirty seconds leaves room for both questions without dragging. Nova’s bright voice keeps the explanation engaging. The upbeat music fits the accessible tech topic."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "The cloud is computing and storage on internet-connected servers rather than a place in the sky. If you upload or sync your photos, digital copies go to physical storage in data centers; whether they also stay on your device depends on your settings.",
+      "key_facts": [
+        "Cloud storage means storing data on remote servers that you access over the internet.",
+        "A photo reaches cloud storage only when an app or device uploads it, either automatically or at your request.",
+        "The uploaded photo is stored as digital data on physical drives in a data center.",
+        "Syncing and backup are different: a sync service may mirror deletions across devices, while a backup is intended to preserve a recoverable copy."
+      ],
+      "misconceptions": [
+        "Photos in the cloud have no physical location.",
+        "Every photo on a phone is automatically in the cloud.",
+        "Uploading a photo always removes it from the phone.",
+        "Deleting a photo on one device can never delete its cloud copy."
+      ],
+      "must_keep": [
+        "The cloud uses real, physical servers and storage.",
+        "Photos must be uploaded to get there.",
+        "Whether photos remain on a device or are deleted elsewhere depends on the service and settings."
+      ],
+      "uncertain": [
+        "The exact data-center location, number of stored copies, and deletion behavior vary by service and settings."
+      ],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "The cloud sounds distant, but it is storage on computers connected to the internet.",
+    "Think of keeping a spare photo in a box at another house.",
+    "Your photo gets there only when your phone or app uploads it. This may happen automatically or when you ask.",
+    "That upload stores a digital copy on a physical drive in a data center.",
+    "Syncing may copy deletions across devices. A backup is meant to keep a recoverable copy.",
+    "Whether photos stay on your phone depends on your service and settings. Check before deleting one you want to keep."
+  ],
+  "plan_obj": {
+    "title": "Where Your Cloud Photos Go",
+    "parts": [
+      {
+        "voice_text": "The cloud uses servers, real computers that store photos and do other work. You reach them over the internet.",
+        "image_prompt": "A single physical server on a clean, plain background. Front view, thick dark ink outlines, flat colour fills, soft even lighting, calm turquoise and sand palette."
+      },
+      {
+        "voice_text": "Think of storing a photo in a box at another house: the storage is elsewhere, but still real.",
+        "image_prompt": "A small photograph resting inside an open storage box on a plain background. Close view from slightly above, thick dark outlines, flat fills, warm sand and orange palette, gentle lighting."
+      },
+      {
+        "voice_text": "A copy gets there only when your phone or app uploads it. This may happen automatically or when you ask.",
+        "image_prompt": "A phone showing a photo beside a single server with a matching photo visible in an open drive tray. Plain background, flat editorial ink style, indigo and turquoise palette, even lighting."
+      },
+      {
+        "voice_text": "That upload stores a digital copy on a physical drive in a data center.",
+        "image_prompt": "A close view of one storage drive seated inside a server cabinet, with a small photo shape on the drive. Plain background, low camera angle, thick ink outlines, flat fills, deep indigo and sand palette, soft lighting."
+      },
+      {
+        "voice_text": "Syncing keeps photos matched, so deletions may spread. A backup is meant to keep a copy you can recover.",
+        "image_prompt": "Two phones with empty photo screens beside one storage drive showing a photo shape. Plain background, overhead view, thick dark outlines, flat turquoise and orange fills, even lighting."
+      },
+      {
+        "voice_text": "Whether photos stay on your phone depends on your service and settings. Check before deleting one you want to keep.",
+        "image_prompt": "A phone showing a photo beside a simple settings switch, on a clean, plain background. Tight close-up, slightly angled view, thick ink outlines, flat sand and indigo fills, gentle lighting."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, simple shapes, and a matte paper feel. Each picture has a plain background and focuses on one clear action or object.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified that cloud servers are real computers reached over the internet.",
+      "Clarified that an uploaded photo is a copy and revised its picture.",
+      "Explained why syncing may spread deletions and how backup differs."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The “spare photo” analogy could suggest that a cloud copy is always safe from deletion. Changed it to emphasize remote, physical storage without implying a backup."
+    ]
+  },
+  "after_review": [
+    "The cloud uses servers, real computers that store photos and do other work. You reach them over the internet.",
+    "Think of keeping a spare photo in a box at another house.",
+    "A copy gets there only when your phone or app uploads it. This may happen automatically or when you ask.",
+    "That upload stores a digital copy on a physical drive in a data center.",
+    "Syncing keeps photos matched, so deletions may spread. A backup is meant to keep a copy you can recover.",
+    "Whether photos stay on your phone depends on your service and settings. Check before deleting one you want to keep."
+  ],
+  "final": [
+    "The cloud uses servers, real computers that store photos and do other work. You reach them over the internet.",
+    "Think of storing a photo in a box at another house: the storage is elsewhere, but still real.",
+    "A copy gets there only when your phone or app uploads it. This may happen automatically or when you ask.",
+    "That upload stores a digital copy on a physical drive in a data center.",
+    "Syncing keeps photos matched, so deletions may spread. A backup is meant to keep a copy you can recover.",
+    "Whether photos stay on your phone depends on your service and settings. Check before deleting one you want to keep."
+  ],
+  "code": {
+    "words": 110,
+    "target_words": 75,
+    "part_words": [
+      19,
+      18,
+      20,
+      14,
+      19,
+      20
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 110 words, target about 75 (30s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 3
+    },
+    "filler": [],
+    "jargon": [
+      "data center"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "The full script -> About 110 words is too much for a clear 30-second read.",
+      "Think of storing a photo in a box at another house: the storage is elsewhere, but still real. -> Repeats the point that storage is physical and uses time the script needs elsewhere.",
+      "Syncing keeps photos matched, so deletions may spread. -> 'Spread' is vague; say a deletion may also remove the synced copy."
+    ],
+    "missing": [],
+    "better_hook": "Your cloud photos don’t float in the sky—they’re stored on real drives.",
+    "verdict": "Accurate and complete, but it needs a sharper opening and substantial trimming to fit 30 seconds."
+  }
+}

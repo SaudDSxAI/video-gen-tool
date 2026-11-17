@@ -1,0 +1,162 @@
+{
+  "id": "blockchain",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0727,
+  "request": "Blockchain in 30 seconds, no hype.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Blockchain in 30 seconds, no hype",
+    "seconds": 30,
+    "parts": 6,
+    "style": "formal",
+    "image_quality": "medium",
+    "voice": "sage",
+    "voice_energy": "normal",
+    "voice_speed": 1.0,
+    "music_id": "m1",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A clear, matter-of-fact style fits the request for no hype.",
+      "Thirty seconds gives the topic a quick introduction, with six pictures to keep it moving.",
+      "Sage provides a steady voice without sounding dramatic.",
+      "The calm music fits the restrained tone and will stay quiet behind the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "A blockchain is a shared record of transactions or other data, grouped into blocks that are cryptographically linked in order. Participants use agreed rules to validate and add blocks, making past changes detectable and difficult to accept without controlling the process.",
+      "key_facts": [
+        "A block is a batch of records added to an ordered ledger.",
+        "Each block contains a cryptographic hash—a digital fingerprint—of the previous block, linking them together.",
+        "Participants follow consensus rules to agree which new blocks are valid and in what order they are added.",
+        "Changing an older record breaks the hash links; making that change stick requires the network to accept a rewritten history."
+      ],
+      "misconceptions": [
+        "Blockchain and Bitcoin are the same thing.",
+        "Blockchain records cannot ever be changed.",
+        "A blockchain guarantees that information entered into it is true.",
+        "Every blockchain is open to anyone and has no controlling organization."
+      ],
+      "must_keep": [
+        "Blocks are linked by cryptographic hashes.",
+        "Agreed rules determine which blocks are added.",
+        "Past changes are detectable and difficult to make stick, not impossible."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "errors": [
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "draft": [
+    "Blockchain helps participants maintain a shared history of records.",
+    "It groups records into ordered batches called blocks.",
+    "Each block contains a cryptographic hash, a digital fingerprint of its predecessor.",
+    "Agreed rules determine which new blocks participants accept and add.",
+    "Altering an older record breaks the fingerprint links, revealing the change.",
+    "Making it stick requires acceptance of rewritten history, difficult but not impossible."
+  ],
+  "plan_obj": {
+    "title": "Blockchain Without Hype",
+    "parts": [
+      {
+        "voice_text": "Who notices when someone quietly edits an old blockchain record?",
+        "image_prompt": "Two office colleagues compare connected batches of record cards and spot one subtle mismatch. Clean professional workspace, restrained colors, no visible text."
+      },
+      {
+        "voice_text": "A blockchain groups shared records into ordered batches called blocks.",
+        "image_prompt": "Blank record cards gathered into three rectangular batches arranged in a clear sequence on a clean desk. Restrained professional style, no visible text."
+      },
+      {
+        "voice_text": "Each block holds a cryptographic hash, the previous block's digital fingerprint.",
+        "image_prompt": "A neat diagram of two blocks. An abstract fingerprint pattern from the first appears inside the second. Pale background, restrained colors, no text."
+      },
+      {
+        "voice_text": "Participants follow agreed rules to choose valid blocks and their order.",
+        "image_prompt": "Several office computers check a proposed block before placing it in an existing sequence. Orderly professional diagram, no visible text."
+      },
+      {
+        "voice_text": "Changing an older record breaks those fingerprint links, exposing the change.",
+        "image_prompt": "A record card in an earlier block has changed. Its fingerprint pattern visibly differs from the pattern held in the next block. Clean diagram, no text."
+      },
+      {
+        "voice_text": "Rewriting history only sticks if participants accept it—difficult, but not impossible.",
+        "image_prompt": "Several computers compare a proposed replacement sequence with the sequence they already share. The replacement remains separate while they check it. Restrained professional diagram, no text."
+      }
+    ],
+    "visual_style": "Clean, professional flat editorial ink illustrations with thick outlines, flat fills and a matte paper feel. Each image presents one orderly workplace view or simple diagram without decorative elements.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Strengthened the opening and clarified how blocks link and changes are accepted."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The opening was abstract; changed it to a concrete question about an edited blockchain record.",
+      "The agreed rules also determine block order; added that point.",
+      "The ending was awkward; made the difficulty and limit clearer."
+    ]
+  },
+  "after_review": [
+    "Shared records matter when unnoticed changes could cause disputes.",
+    "A blockchain groups shared records into ordered batches called blocks.",
+    "Each block holds a cryptographic hash, the previous block's digital fingerprint.",
+    "Participants follow agreed rules to decide which blocks join the record.",
+    "Changing an older record breaks those fingerprint links, exposing the change.",
+    "An old change sticks only if participants accept rewritten history, difficult but possible."
+  ],
+  "final": [
+    "Who notices when someone quietly edits an old blockchain record?",
+    "A blockchain groups shared records into ordered batches called blocks.",
+    "Each block holds a cryptographic hash, the previous block's digital fingerprint.",
+    "Participants follow agreed rules to choose valid blocks and their order.",
+    "Changing an older record breaks those fingerprint links, exposing the change.",
+    "Rewriting history only sticks if participants accept it—difficult, but not impossible."
+  ],
+  "code": {
+    "words": 64,
+    "target_words": 69,
+    "part_words": [
+      10,
+      10,
+      11,
+      11,
+      11,
+      11
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 5,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“Who notices when someone quietly edits an old blockchain record?” -> The script explains what reveals an edit, but never answers who notices it."
+    ],
+    "missing": [],
+    "better_hook": "What gives away a secret edit to a blockchain?",
+    "verdict": "A concise, accurate 30-second explanation; the opening question just needs to match the answer more closely."
+  }
+}

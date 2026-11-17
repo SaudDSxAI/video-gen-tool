@@ -1,0 +1,265 @@
+{
+  "id": "chat_fact_fix",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.08,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "make a video on what an operating system does"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: *what an operating system does*.\n\n→ How long should the video be?"
+    },
+    {
+      "role": "owner",
+      "text": "hook: your phone is running a manager you never see"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted the *hook*.\n\n→ How long should the video be?"
+    },
+    {
+      "role": "owner",
+      "text": "also mention that Android is based on the Linux kernel"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: mention that *Android is based on the Linux kernel*.\n\n→ How long should the video be?"
+    },
+    {
+      "role": "owner",
+      "text": "45 seconds, friendly teacher style, captions on"
+    },
+    {
+      "role": "assistant",
+      "text": "Sorry, I couldn't think that through just now. Please send that again."
+    }
+  ],
+  "decisions": {
+    "topic": "what an operating system does",
+    "hook": "Your phone is running a manager you never see",
+    "facts": "Android is based on the Linux kernel"
+  },
+  "msg": 4,
+  "replies": [
+    {
+      "owner": "make a video on what an operating system does",
+      "reply": "Noted: *what an operating system does*.\n\n→ How long should the video be?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "what an operating system does"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → what an operating system does"
+      ]
+    },
+    {
+      "owner": "hook: your phone is running a manager you never see",
+      "reply": "Noted the *hook*.\n\n→ How long should the video be?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "hook",
+          "value": "Your phone is running a manager you never see"
+        }
+      ],
+      "notes": [
+        "• *Added:* Hook → Your phone is running a manager you never see"
+      ]
+    },
+    {
+      "owner": "also mention that Android is based on the Linux kernel",
+      "reply": "Noted: mention that *Android is based on the Linux kernel*.\n\n→ How long should the video be?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "facts",
+          "value": "Android is based on the Linux kernel"
+        }
+      ],
+      "notes": [
+        "• *Added:* Facts to use → Android is based on the Linux kernel"
+      ]
+    },
+    {
+      "owner": "45 seconds, friendly teacher style, captions on",
+      "reply": "Sorry, I couldn't think that through just now. Please send that again.",
+      "ops": [],
+      "notes": []
+    }
+  ],
+  "errors": [
+    "plan: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: what an operating system does\n- Hook: Your phone is running a manager you never see\n- Facts to use: Android is based on the Linux kernel\n\nThe planning conversation (follow what the owner agreed to):\nOwner: make a video on what an operating system does\nOwner: hook: your phone is running a manager you never see\nOwner: also mention that Android is based on the Linux kernel\nOwner: 45 seconds, friendly teacher style, captions on",
+  "brief": "- Topic: what an operating system does\n- Hook: Your phone is running a manager you never see\n- Facts to use: Android is based on the Linux kernel",
+  "owner_points": [
+    "Your phone is running a manager you never see",
+    "Android is based on the Linux kernel"
+  ],
+  "vplan": {
+    "topic": "what an operating system does",
+    "seconds": 45,
+    "parts": 9,
+    "style": "teacher",
+    "image_quality": "medium",
+    "voice": "sage",
+    "voice_energy": "normal",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": true,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "Friendly teacher matches the requested approachable explanation.",
+      "The requested 45 seconds gives the hook and Android fact room to breathe across nine scenes.",
+      "Sage at a normal pace keeps the teaching clear.",
+      "The upbeat music choice adds energy beneath the voice."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: what an operating system does\n- Hook: Your phone is running a manager you never see\n- Facts to use: Android is based on the Linux kernel",
+    "facts": null
+  },
+  "locked": [
+    "topic"
+  ],
+  "draft": [
+    "Your phone is running a manager you never see.",
+    "That manager is the operating system, coordinating apps and phone parts.",
+    "Think of it like a manager sharing a workspace among workers.",
+    "It lets apps take turns using the chip that runs instructions.",
+    "It gives running apps space for what they need.",
+    "When you tap a photo, it sends that touch to the right app.",
+    "That app then asks the system to display your photo.",
+    "Android is based on the Linux kernel, its core for managing phone hardware.",
+    "That unseen coordination turns your taps into actions on the screen."
+  ],
+  "plan_obj": {
+    "title": "What an Operating System Does",
+    "parts": [
+      {
+        "voice_text": "Your phone is running a manager you never see.",
+        "image_prompt": "A phone with several app shapes on its screen and a small hub visible beneath them. Clean background."
+      },
+      {
+        "voice_text": "That manager is the operating system, coordinating apps and phone parts.",
+        "image_prompt": "A phone cutaway showing one central layer connecting apps to the screen, touch sensor and chip. Clean background."
+      },
+      {
+        "voice_text": "Several apps can stay open, though you see only one.",
+        "image_prompt": "A phone showing one app on screen, with other open apps tucked behind it. Clean background."
+      },
+      {
+        "voice_text": "It shares the chip's time among apps that need it.",
+        "image_prompt": "Inside a phone, several open apps share time on the chip. Clean background."
+      },
+      {
+        "voice_text": "It keeps separate working spaces for apps while they run.",
+        "image_prompt": "Inside a phone, running apps have separate, neatly bounded work areas. Clean background."
+      },
+      {
+        "voice_text": "When you tap a photo, it sends that touch to the right app.",
+        "image_prompt": "A finger taps a photo on a phone, with a clear path from the touch point to the photo app. Clean background."
+      },
+      {
+        "voice_text": "The app then asks the system to show your photo.",
+        "image_prompt": "A photo app sends a picture through the operating system to the phone screen, where it appears. Clean background."
+      },
+      {
+        "voice_text": "Android is based on the Linux kernel, its core for managing phone parts.",
+        "image_prompt": "A phone cutaway showing Android above the Linux kernel, with the kernel connected to the chip, screen and touch sensor. No labels or text. Clean background."
+      },
+      {
+        "voice_text": "Your photo appears because that unseen manager connects taps, apps, and screens.",
+        "image_prompt": "A finger taps a photo on a phone, and the photo appears on screen. A small cutaway shows the operating system beneath. Clean background."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, and a matte paper feel. Each picture isolates one step on a clean background while varying the viewpoint and composition.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the separate working spaces clearer.",
+      "Replaced a technical word in the kernel explanation.",
+      "Made the ending a concrete payoff and aligned the pictures with their lines."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "- Topic: what an operating system does\n- Hook: Your phone is running a manager you never see\n- Facts to use: Android is based on the Linux kernel",
+    "audit_notes": [
+      "The workspace analogy repeated the manager idea; replaced it with what happens when several apps are open.",
+      "The chip sentence implied apps always use it one at a time; changed it to describe sharing the chip's time.",
+      "The ending repeated the opening without finishing the photo example; changed it to connect the tap, app, and screen."
+    ]
+  },
+  "after_review": [
+    "Your phone is running a manager you never see.",
+    "That manager is the operating system, coordinating apps and phone parts.",
+    "Think of it like a manager sharing a workspace among workers.",
+    "It lets apps take turns using the chip that runs instructions.",
+    "It also keeps separate working spaces for apps while they run.",
+    "When you tap a photo, it sends that touch to the right app.",
+    "That app then asks the system to display your photo.",
+    "Android is based on the Linux kernel, its core for managing phone parts.",
+    "That unseen manager keeps your phone working when you open a photo."
+  ],
+  "final": [
+    "Your phone is running a manager you never see.",
+    "That manager is the operating system, coordinating apps and phone parts.",
+    "Several apps can stay open, though you see only one.",
+    "It shares the chip's time among apps that need it.",
+    "It keeps separate working spaces for apps while they run.",
+    "When you tap a photo, it sends that touch to the right app.",
+    "The app then asks the system to show your photo.",
+    "Android is based on the Linux kernel, its core for managing phone parts.",
+    "Your photo appears because that unseen manager connects taps, apps, and screens."
+  ],
+  "code": {
+    "words": 98,
+    "target_words": 103,
+    "part_words": [
+      9,
+      11,
+      10,
+      10,
+      10,
+      13,
+      10,
+      13,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "Linux"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"though you see only one\" -> Not always true; phones can show two apps at once.",
+      "\"separate working spaces\" -> Too abstract on first hearing; say what keeping apps separate does for the user."
+    ],
+    "missing": [],
+    "better_hook": "Your phone is running a manager you never see—and every tap depends on it.",
+    "verdict": "A focused, friendly explanation that meets the brief, but one overgeneralization and one vague phrase keep it from being ready unchanged."
+  }
+}

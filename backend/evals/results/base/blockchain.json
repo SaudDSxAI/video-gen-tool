@@ -1,0 +1,160 @@
+{
+  "id": "blockchain",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0603,
+  "request": "Blockchain in 30 seconds, no hype.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Blockchain in 30 seconds, no hype",
+    "seconds": 30,
+    "parts": 6,
+    "style": "formal",
+    "image_quality": "medium",
+    "voice": "sage",
+    "voice_energy": "normal",
+    "voice_speed": 1.0,
+    "music_id": "m1",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A formal style keeps the explanation grounded and free of hype.",
+      "Thirty seconds matches the requested length, with six pictures to keep it moving.",
+      "Sage gives the voiceover a steady, clear tone.",
+      "The calm music supports that tone without competing with the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "A blockchain is a shared digital ledger that groups records into blocks and links each block to the previous one using cryptographic hashes. Participants follow agreed rules to add blocks, making past records difficult to change without detection; it does not make the records automatically true.",
+      "key_facts": [
+        "A ledger is a record of transactions or other entries; a blockchain groups new entries into blocks.",
+        "Each block contains a cryptographic hash—a short digital fingerprint—of the previous block, linking them in order.",
+        "Copies of the ledger are held by multiple participants, who use consensus rules to agree on which new blocks to accept.",
+        "Changing an older block breaks the hash links; whether a change can be made to stick depends on the network’s rules and control."
+      ],
+      "misconceptions": [
+        "Blockchain records cannot ever be changed.",
+        "Anything recorded on a blockchain must be true.",
+        "Every blockchain is fully decentralized or requires a cryptocurrency.",
+        "A blockchain removes the need to trust anyone or anything."
+      ],
+      "must_keep": [
+        "Blocks of records are linked by cryptographic hashes.",
+        "Participants use shared rules to agree on additions.",
+        "Tamper-evident does not mean infallible or absolutely unchangeable."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Blockchain matters when several participants need to maintain a shared digital record.",
+    "A ledger records entries, and a blockchain groups new entries into blocks.",
+    "Each block holds a cryptographic hash, a short digital fingerprint of the previous block.",
+    "Participants hold copies and use shared rules to agree on new blocks.",
+    "Changing an older block breaks these links, though network control can determine whether changes persist.",
+    "Entries themselves can be false. Blockchain makes alterations detectable, not recorded information automatically reliable."
+  ],
+  "plan_obj": {
+    "title": "Blockchain Without Hype",
+    "parts": [
+      {
+        "voice_text": "Blockchain matters when several participants need to maintain a shared digital record.",
+        "image_prompt": "Three workplace computers arranged around one shared digital ledger diagram, viewed from above. Each screen shows the same orderly sequence of blank record shapes. Flat editorial ink illustration, thick dark outlines, restrained flat fills, matte paper texture, calm office lighting."
+      },
+      {
+        "voice_text": "A ledger records entries, and a blockchain groups new entries into blocks.",
+        "image_prompt": "Close view of a computer screen showing small blank entry shapes collected inside one outlined block. A few new entries sit beside the block, ready to join it. Flat editorial ink illustration, thick dark outlines, restrained flat fills, matte paper texture, even desk lighting."
+      },
+      {
+        "voice_text": "Each block holds a cryptographic hash, a short digital fingerprint of the previous block.",
+        "image_prompt": "A neat horizontal diagram of two record blocks on a screen. A small distinctive pattern in the first block is copied into a dedicated compartment of the second, with one clear arrow showing the link. Flat editorial ink illustration, thick dark outlines, restrained flat fills, matte paper texture, focused lighting."
+      },
+      {
+        "voice_text": "Participants hold copies and use shared rules to agree on new blocks.",
+        "image_prompt": "Wide view of several office devices, each displaying the same chain of outlined blocks. A proposed new block appears at the end of each chain, with matching approval marks beside it. Flat editorial ink illustration, thick dark outlines, restrained flat fills, matte paper texture, balanced workplace lighting."
+      },
+      {
+        "voice_text": "Changing an older block breaks these links, though network control can determine whether changes persist.",
+        "image_prompt": "Angled close view of a chain of record blocks on a monitor. One older block has a changed internal pattern, and the pattern in the following block visibly no longer matches it. Flat editorial ink illustration, thick dark outlines, restrained flat fills, matte paper texture, subdued lighting."
+      },
+      {
+        "voice_text": "Entries themselves can be false. Hash links can reveal tampering, but they cannot guarantee the entries are true.",
+        "image_prompt": "A tidy workplace screen shows an intact chain of linked record blocks beside a separate source document with a visibly misplaced mark. The chain remains orderly while the source document is set apart for checking. Flat editorial ink illustration, thick dark outlines, restrained flat fills, matte paper texture, neutral lighting."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills and a matte paper feel. Each image is orderly and professional, using a workplace device or a simple diagram.",
+    "unsure_claims": [],
+    "review_notes": [],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The ending implied that alterations are always detectable despite the limit just mentioned. Qualified that claim and kept the distinction between tampering and truth."
+    ]
+  },
+  "after_review": [
+    "Blockchain matters when several participants need to maintain a shared digital record.",
+    "A ledger records entries, and a blockchain groups new entries into blocks.",
+    "Each block holds a cryptographic hash, a short digital fingerprint of the previous block.",
+    "Participants hold copies and use shared rules to agree on new blocks.",
+    "Changing an older block breaks these links, though network control can determine whether changes persist.",
+    "Entries themselves can be false. Blockchain makes alterations detectable, not recorded information automatically reliable."
+  ],
+  "final": [
+    "Blockchain matters when several participants need to maintain a shared digital record.",
+    "A ledger records entries, and a blockchain groups new entries into blocks.",
+    "Each block holds a cryptographic hash, a short digital fingerprint of the previous block.",
+    "Participants hold copies and use shared rules to agree on new blocks.",
+    "Changing an older block breaks these links, though network control can determine whether changes persist.",
+    "Entries themselves can be false. Hash links can reveal tampering, but they cannot guarantee the entries are true."
+  ],
+  "code": {
+    "words": 83,
+    "target_words": 75,
+    "part_words": [
+      12,
+      12,
+      14,
+      12,
+      15,
+      18
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 4,
+      "density": 3
+    },
+    "filler": [],
+    "jargon": [
+      "network control"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“Blockchain matters when several participants need to maintain a shared digital record.” -> Accurate, but too abstract to hook a fast-scrolling viewer.",
+      "“A ledger records entries” -> Does not say what an entry might be, so the definition adds little.",
+      "“network control can determine whether changes persist” -> Too vague to understand on first hearing; say that the participants’ rules determine which version they accept.",
+      "“Entries themselves can be false. Hash links can reveal tampering, but they cannot guarantee the entries are true.” -> The final sentence repeats the warning instead of building to a stronger payoff.",
+      "The 83-word script -> Likely needs a brisk delivery to fit 30 seconds, especially with unfamiliar terms."
+    ],
+    "missing": [],
+    "better_hook": "What makes a blockchain’s past hard to change without anyone noticing?",
+    "verdict": "Accurate and hype-free, but its abstract opening and repeated ending make it less engaging than it could be."
+  }
+}

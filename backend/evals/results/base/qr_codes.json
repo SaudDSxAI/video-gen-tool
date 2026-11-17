@@ -1,0 +1,166 @@
+{
+  "id": "qr_codes",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0757,
+  "request": "How does a QR code store information?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How does a QR code store information?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the explanation easy to follow.",
+      "Thirty seconds gives the question enough room without dragging, with six pictures to pace it.",
+      "Nova’s energetic delivery keeps the explanation lively.",
+      "The upbeat music fits the tech topic and stays quiet beneath the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "A QR code stores information as a pattern of light and dark squares called modules. A scanner locates the grid, reads the encoded data and error-correction information, then decodes it into text or other data.",
+      "key_facts": [
+        "The information is converted into bits and arranged in a square grid of light and dark modules.",
+        "Distinctive finder and alignment patterns help a scanner locate and read the grid correctly.",
+        "Some modules hold error-correction data, which can help recover information if part of the code is damaged.",
+        "The scanner separates the data from the other patterns and decodes it according to the code’s encoding mode."
+      ],
+      "misconceptions": [
+        "Every square represents a letter or a piece of the message.",
+        "Every square stores message data; some serve positioning and error correction.",
+        "Error correction means a QR code remains readable no matter how much is damaged."
+      ],
+      "must_keep": [
+        "Information is encoded in a grid of light and dark modules.",
+        "Not all modules are message data: positioning patterns and error-correction data also matter."
+      ],
+      "uncertain": [],
+      "examples": [
+        "A QR code can contain a website address as text."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "How does a QR code store information? It turns information into bits, tiny pieces of data.",
+    "Those bits make a grid of light and dark squares called modules.",
+    "Like finding a page's edges, a scanner uses finder and alignment patterns to locate the grid.",
+    "Some modules hold error-correction data, helping recover bits when part is damaged.",
+    "Then the scanner separates the message bits and finds the encoding mode, the rule for reading them.",
+    "The scanner follows that rule to turn the message bits into text or other data."
+  ],
+  "plan_obj": {
+    "title": "How a QR Code Stores Information",
+    "parts": [
+      {
+        "voice_text": "A QR code stores information in a grid of light and dark squares called modules.",
+        "image_prompt": "A single QR code card on a plain background, shown close up. Its light and dark squares are clear, with the larger corner patterns intact. Thick dark outlines and soft, even lighting."
+      },
+      {
+        "voice_text": "First, the information is converted into bits and arranged across that grid.",
+        "image_prompt": "One QR code card viewed from above on a plain background. The square grid is crisp and easy to see. No writing or labels."
+      },
+      {
+        "voice_text": "Like finding a page's edges, a scanner uses finder and alignment patterns to locate the grid.",
+        "image_prompt": "A phone camera aimed at one QR code card against a plain background. The code's large corner patterns and smaller alignment pattern are visible. Simple shapes and soft lighting."
+      },
+      {
+        "voice_text": "Some squares hold error-correction data, helping recover information if the code is damaged.",
+        "image_prompt": "One QR code card with a small scuff across part of its grid. Most of the code remains intact. Plain background and clear, dark outlines."
+      },
+      {
+        "voice_text": "The scanner separates message bits from other patterns. Encoding mode tells it how to read those bits.",
+        "image_prompt": "A close view of one QR code grid on a plain background. A few groups of squares have subtle different shading, while the corner patterns remain distinct. No labels or extra marks."
+      },
+      {
+        "voice_text": "Finally, the scanner decodes the message bits into text or other data.",
+        "image_prompt": "A phone scanning a QR code card on a plain background. Its screen shows a simple block of decoded text with no readable words. Soft lighting and clear outlines."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills and a matte paper feel. Each image has one clear subject on a plain background, with a different viewpoint and colour balance.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Put the core answer first and moved the website example after it.",
+      "Clarified that positioning patterns and error-correction data are not message bits.",
+      "Explained encoding mode plainly and added why the decoded information is useful.",
+      "Simplified the pictures to match each spoken part."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The website-address example appeared before the core answer was complete; replaced it with the general conversion to bits.",
+      "The ending introduced an unsupported use case; replaced it with the decoding step and updated the image prompt."
+    ]
+  },
+  "after_review": [
+    "A QR code stores information in a grid of light and dark squares called modules.",
+    "A website address, for example, becomes bits, tiny pieces of information arranged in that grid.",
+    "Like finding a page's edges, a scanner uses finder and alignment patterns to locate the grid.",
+    "Some squares hold error-correction data, helping recover information if the code is damaged.",
+    "The scanner separates message bits from other patterns. Encoding mode tells it how to read those bits.",
+    "It decodes the bits into text or other data. You can use that information without typing it."
+  ],
+  "final": [
+    "A QR code stores information in a grid of light and dark squares called modules.",
+    "First, the information is converted into bits and arranged across that grid.",
+    "Like finding a page's edges, a scanner uses finder and alignment patterns to locate the grid.",
+    "Some squares hold error-correction data, helping recover information if the code is damaged.",
+    "The scanner separates message bits from other patterns. Encoding mode tells it how to read those bits.",
+    "Finally, the scanner decodes the message bits into text or other data."
+  ],
+  "code": {
+    "words": 85,
+    "target_words": 75,
+    "part_words": [
+      15,
+      12,
+      16,
+      13,
+      17,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 2,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 5,
+      "density": 3
+    },
+    "filler": [],
+    "jargon": [
+      "bits",
+      "finder and alignment patterns",
+      "encoding mode"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"the information is converted into bits and arranged across that grid\" -> It never clearly connects those bits to the light and dark squares.",
+      "\"Like finding a page's edges\" -> The analogy does not make the scanner's positioning patterns easier to picture.",
+      "\"Encoding mode tells it how to read those bits. Finally, the scanner decodes the message bits\" -> These lines repeat the reading step instead of ending with a sharper takeaway."
+    ],
+    "missing": [],
+    "better_hook": "Not every square in a QR code holds your message.",
+    "verdict": "Factually sound and on topic, but too jargon-heavy for a quick listen."
+  }
+}

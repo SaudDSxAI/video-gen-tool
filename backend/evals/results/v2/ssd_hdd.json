@@ -1,0 +1,166 @@
+{
+  "id": "ssd_hdd",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0813,
+  "request": "SSD vs hard drive, explain like I'm 10.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "SSD vs hard drive, explained like I'm 10",
+    "seconds": 30,
+    "parts": 6,
+    "style": "kid",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "The kid style keeps the comparison easy to understand.",
+      "Thirty seconds gives both types of storage room without dragging.",
+      "Coral gives the explanation a bright, friendly voice.",
+      "The upbeat music fits that energy and stays quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "An SSD and a hard drive both store your files even when the computer is off. A hard drive reads data from spinning magnetic disks, while an SSD uses flash memory with no moving parts; SSDs are usually faster, but hard drives typically cost less for the same storage space.",
+      "key_facts": [
+        "Both are storage devices: they keep files when the power is off.",
+        "A hard drive stores data magnetically on spinning disks and uses a moving arm to read and write it.",
+        "An SSD stores data in flash memory chips, with no moving parts needed to read or write it.",
+        "SSDs usually open files and start programs faster because they do not have to move a reading arm into place.",
+        "Hard drives typically cost less per unit of storage; SSDs are generally less vulnerable to damage from bumps."
+      ],
+      "misconceptions": [
+        "An SSD loses your files when you turn off the computer.",
+        "A hard drive and an SSD work the same way inside.",
+        "An SSD cannot fail or lose data.",
+        "Every SSD is faster than every hard drive in every situation."
+      ],
+      "must_keep": [
+        "Hard drives use spinning magnetic disks; SSDs use flash memory with no moving parts.",
+        "Both keep data when the power is off.",
+        "SSDs are usually faster, while hard drives typically cost less for the same capacity."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Why is an SSD often quicker than a hard drive?",
+    "Both keep files when the computer is off.",
+    "Hard drives spin magnetic disks and move an arm to read files.",
+    "SSDs use flash memory, chips holding files without moving parts.",
+    "Without a moving arm, SSDs usually open games faster and resist bumps better.",
+    "Hard drives usually cost less for the same space. Choose speed or savings."
+  ],
+  "plan_obj": {
+    "title": "SSD vs Hard Drive",
+    "parts": [
+      {
+        "voice_text": "Why do some drives open files faster than others?",
+        "image_prompt": "A simple hard drive and SSD side by side, with a disk visible in one and chips in the other. Rounded shapes, plain background, no text."
+      },
+      {
+        "voice_text": "Both keep files even when your computer is off.",
+        "image_prompt": "A switched-off computer beside two simple storage devices, each holding the same file-shaped icon. Rounded shapes, plain background, no text."
+      },
+      {
+        "voice_text": "Hard drives spin magnetic disks. A moving arm reads and writes files.",
+        "image_prompt": "A simple cutaway hard drive with a spinning disk and a moving arm above it. Rounded shapes, no text."
+      },
+      {
+        "voice_text": "An SSD, or solid-state drive, uses flash memory chips that hold files without moving parts.",
+        "image_prompt": "A simple cutaway SSD with a few fixed chips inside. Rounded shapes, plain background, no text."
+      },
+      {
+        "voice_text": "Without a moving arm, SSDs usually open files faster and handle bumps better.",
+        "image_prompt": "An SSD with fixed chips visible inside being gently bumped, beside a screen where a file opens. Rounded shapes, no text."
+      },
+      {
+        "voice_text": "Hard drives usually cost less for equal space. Pick an SSD for speed.",
+        "image_prompt": "A hard drive and SSD holding equal numbers of file-shaped icons. The hard drive has fewer coins beside it; a file opens quickly beside the SSD. Rounded shapes, plain background, no text."
+      }
+    ],
+    "visual_style": "Simple, friendly flat editorial ink illustrations with thick outlines, rounded shapes, flat fills and a matte paper feel. Each picture has one large subject and a distinct camera angle.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Added the moving arm’s writing role and expanded SSD.",
+      "Made the price comparison and pictures clearer."
+    ],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "Replaced the plain comparison question with a sharper hook.",
+      "Explained flash memory in everyday words and changed the games example to files.",
+      "Qualified the price comparison and made the ending a concrete choice."
+    ]
+  },
+  "after_review": [
+    "Why is an SSD often quicker than a hard drive?",
+    "Both keep files even when the computer is off.",
+    "Hard drives spin magnetic disks. A moving arm reads and writes files.",
+    "An SSD, a solid state drive, stores files in flash memory chips without moving parts.",
+    "With no moving arm, SSDs usually open games faster and resist bumps better.",
+    "Hard drives cost less for the same space. Choose speed or save money."
+  ],
+  "final": [
+    "Why do some drives open files faster than others?",
+    "Both keep files even when your computer is off.",
+    "Hard drives spin magnetic disks. A moving arm reads and writes files.",
+    "An SSD, or solid-state drive, uses flash memory chips that hold files without moving parts.",
+    "Without a moving arm, SSDs usually open files faster and handle bumps better.",
+    "Hard drives usually cost less for equal space. Pick an SSD for speed."
+  ],
+  "code": {
+    "words": 71,
+    "target_words": 69,
+    "part_words": [
+      9,
+      9,
+      12,
+      15,
+      13,
+      13
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 4,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "magnetic disks",
+      "solid-state drive",
+      "flash memory chips"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"Why do some drives open files faster than others?\" -> The hook does not name the two drives, so the topic takes a moment to become clear.",
+      "\"Both keep files even when your computer is off.\" -> A listener has not yet been told what “both” refers to.",
+      "\"Hard drives usually cost less for equal space.\" -> “Equal space” could mean physical size rather than the same amount of file storage."
+    ],
+    "missing": [],
+    "better_hook": "Your hard drive spins, but an SSD doesn’t—which opens files faster?",
+    "verdict": "Accurate and tightly focused, but it needs a clearer opening and simpler language for a 10-year-old."
+  }
+}

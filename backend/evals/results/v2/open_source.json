@@ -1,0 +1,160 @@
+{
+  "id": "open_source",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.083,
+  "request": "What does open source mean and why do big companies use it?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What does open source mean, and why do big companies use it?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the meaning of open source easy to grasp.",
+      "Thirty seconds gives room to answer both parts of the question without dragging.",
+      "Nova keeps the explanation lively and approachable.",
+      "The upbeat track suits an accessible tech explainer."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Open source means software whose source code is available under a license that lets people use, inspect, modify, and share it. Big companies use it because they can adapt existing software instead of building everything themselves, and collaborate on tools they all need.",
+      "key_facts": [
+        "Source code is the human-readable instructions used to make software.",
+        "An open-source license grants rights to use, inspect, modify, and redistribute the software, including for commercial purposes.",
+        "License conditions still matter: some require attribution or require modified versions to be shared under the same license.",
+        "Companies can save duplicated development work by using and improving shared software; contributing changes can also reduce the work of maintaining a separate version."
+      ],
+      "misconceptions": [
+        "Code is open source just because anyone can view it online.",
+        "Open source means there are no license conditions.",
+        "Open source cannot be used in commercial products.",
+        "Companies use open source only because it costs nothing."
+      ],
+      "must_keep": [
+        "Open source is defined by license permissions, not merely by visible code.",
+        "Commercial use is allowed, but license conditions still apply.",
+        "Companies benefit from adapting and collaborating on shared software."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Why can companies change open source software others wrote?",
+    "Source code, software's written instructions, comes with a license, a set of rules.",
+    "That license permits using, inspecting, changing, and sharing software commercially.",
+    "Rules may require naming creators or sharing changes under the same license.",
+    "Like a shared recipe, companies adapt existing software instead of starting over.",
+    "Sharing improvements lets companies build together instead of maintaining separate versions."
+  ],
+  "plan_obj": {
+    "title": "Why Companies Use Open Source",
+    "parts": [
+      {
+        "voice_text": "Why can companies change software they did not write?",
+        "image_prompt": "A person changing one part of a simple computer program on a single screen. Clean, plain background. No readable text."
+      },
+      {
+        "voice_text": "Source code is readable instructions for software; a license grants permission under rules.",
+        "image_prompt": "A sheet of paper with neat, unreadable lines beside a simple license sheet. Clean, plain background. No readable text."
+      },
+      {
+        "voice_text": "Open-source licenses let anyone use, read, change, and share software.",
+        "image_prompt": "A recipe card beside a computer showing one simple piece being changed. Clean, plain background. No readable text."
+      },
+      {
+        "voice_text": "Companies can use it in products, but may have to give credit.",
+        "image_prompt": "A plain product box beside a license sheet with an unreadable credit line. Clean, plain background. No readable text."
+      },
+      {
+        "voice_text": "Some licenses require changed versions to keep the same license.",
+        "image_prompt": "Two matching license sheets beside a computer showing one changed piece. Clean, plain background. No readable text."
+      },
+      {
+        "voice_text": "Companies adapt shared software together, reducing repeated work and upkeep of separate versions.",
+        "image_prompt": "Two people working together at one computer, changing a single piece on its screen. Clean, plain background. No readable text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, and a matte paper feel. Each picture has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the license permissions central to the definition.",
+      "Clarified commercial use and possible license conditions.",
+      "Kept the recipe comparison while tightening the explanation."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "The definition did not clearly tie open source to license-granted rights; clarified the license and its permissions.",
+      "The ending implied companies always avoid separate versions; changed it to reducing the work of maintaining them."
+    ]
+  },
+  "after_review": [
+    "Why can companies change software they did not write?",
+    "Open source means readable software instructions, called source code, shared under a license.",
+    "Like a shared recipe, the software can be used, read, changed, and shared.",
+    "The license allows commercial use too, but may require credit.",
+    "Some require changed versions to keep the same license.",
+    "Companies adapt and improve shared software together, avoiding duplicate work and separate versions."
+  ],
+  "final": [
+    "Why can companies change software they did not write?",
+    "Source code is readable instructions for software; a license grants permission under rules.",
+    "Open-source licenses let anyone use, read, change, and share software.",
+    "Companies can use it in products, but may have to give credit.",
+    "Some licenses require changed versions to keep the same license.",
+    "Companies adapt shared software together, reducing repeated work and upkeep of separate versions."
+  ],
+  "code": {
+    "words": 67,
+    "target_words": 69,
+    "part_words": [
+      9,
+      13,
+      10,
+      12,
+      10,
+      13
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 5,
+      "ending": 4,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“Some licenses require changed versions to keep the same license.” -> This can sound as though merely changing code triggers the rule; it generally matters when a changed version is shared.",
+      "“upkeep of separate versions” -> The payoff is useful but abstract for a viewer hearing it once."
+    ],
+    "missing": [],
+    "better_hook": "Why do big companies use software anyone can change?",
+    "verdict": "A tight, focused explanation that needs a more precise license caveat and a simpler final payoff."
+  }
+}

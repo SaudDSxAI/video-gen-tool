@@ -1,0 +1,195 @@
+{
+  "id": "5g",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0984,
+  "request": "45 second video: how is 5G different from 4G, really?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How is 5G different from 4G, really?",
+    "seconds": 45,
+    "parts": 9,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the comparison easy to follow without jargon.",
+      "The requested 45 seconds gives the question room to breathe, with about one picture every five seconds.",
+      "Coral's bright voice keeps the explanation lively.",
+      "The upbeat track fits the tech topic and energetic delivery."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "5G is a newer cellular system than 4G LTE, built around a new radio standard called 5G NR. It can provide more network capacity, faster data and lower delay, but the difference a person notices depends on the spectrum, equipment and network deployment.",
+      "key_facts": [
+        "4G LTE and 5G NR are different radio standards: they define how phones and cell towers exchange data.",
+        "5G can use low-, mid- and high-frequency spectrum. Wider available channels and advanced antenna techniques can let a tower carry more data for more users.",
+        "Higher-frequency signals can offer more bandwidth but generally cover less distance and are blocked more easily. A low-band 5G connection may feel much like 4G.",
+        "5G can reduce latency—the wait before data starts arriving—but its full network capabilities depend in part on whether it uses a standalone 5G core or relies on 4G infrastructure."
+      ],
+      "misconceptions": [
+        "5G is always dramatically faster than 4G.",
+        "All 5G uses short-range millimeter waves.",
+        "5G means zero delay.",
+        "Techniques such as multiple antennas and beamforming are exclusive to 5G."
+      ],
+      "must_keep": [
+        "5G is a new cellular radio standard, not simply a higher frequency.",
+        "Its main potential gains are capacity, speed and lower latency.",
+        "Real-world performance varies by spectrum and deployment."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "What makes five G different from four G? Five G uses a newer radio standard called five G New Radio.",
+    "A radio standard sets the rules for how phones and towers exchange data.",
+    "Five G can use low, middle, or high radio frequencies.",
+    "Wider channels and advanced antennas can help a tower serve more people at once.",
+    "That can mean faster data and less waiting before it arrives.",
+    "But higher frequencies usually reach less far and get blocked more easily.",
+    "A standalone five G core manages connections without relying on four G network equipment.",
+    "For example, low-frequency five G might feel much like four G.",
+    "The gains you notice depend on your network's frequencies and how it is built."
+  ],
+  "plan_obj": {
+    "title": "Five G Versus Four G",
+    "parts": [
+      {
+        "voice_text": "Five G New Radio is a newer cellular radio standard than four G L T E.",
+        "image_prompt": "Two different cell towers side by side on a clean, plain background. Simple flat ink illustration."
+      },
+      {
+        "voice_text": "Radio standards set the rules for how phones and towers exchange data.",
+        "image_prompt": "A phone beside a cell tower on a clean, plain background. Simple flat ink illustration."
+      },
+      {
+        "voice_text": "On a cellular connection, your phone gets data through a tower.",
+        "image_prompt": "A person looking at a phone with a cell tower nearby. Clean, plain background and simple flat ink style. No visible words on the phone."
+      },
+      {
+        "voice_text": "Five G can use low, middle, or high radio frequencies.",
+        "image_prompt": "One cell tower with three distinct antenna panels on a clean, plain background. Simple flat ink illustration."
+      },
+      {
+        "voice_text": "Like a wider road, wider radio channels can carry more data. Advanced antennas help towers serve more people.",
+        "image_prompt": "A cell tower with a large antenna panel and two phones nearby. Clean, plain background and simple flat ink style."
+      },
+      {
+        "voice_text": "This can mean faster downloads. Five G can also reduce latency, the wait before data starts arriving.",
+        "image_prompt": "A person using a phone near a cell tower. Clean, plain background and simple flat ink style. No visible words on the phone."
+      },
+      {
+        "voice_text": "Higher frequencies can offer wider channels but travel less far and get blocked more easily.",
+        "image_prompt": "A cell tower on one side of a solid wall and a phone on the other. Clean, plain background and simple flat ink style."
+      },
+      {
+        "voice_text": "A network core manages connections. A standalone five G core does not rely on four G equipment.",
+        "image_prompt": "A phone beside a cell tower connected to one plain network equipment box. Clean, plain background and simple flat ink style. No labels."
+      },
+      {
+        "voice_text": "Low-frequency five G may feel like four G. What you notice depends on frequency, equipment, and network design.",
+        "image_prompt": "A person using a phone near a cell tower. Clean, plain background and simple flat ink style. No visible words on the phone."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills and a matte paper feel. Each image has one clear subject on a plain background, with a different viewpoint and mood.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Added an everyday example near the opening and explained the radio standard in plain language.",
+      "Clarified how capacity, speed, delay, frequency, and network equipment affect the experience.",
+      "Simplified pictures to match their lines and the picture brief."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The web-page example implied that phones always get data through a tower; limited it to cellular connections.",
+      "The draft linked lower latency directly to wider channels and advanced antennas; presented it as a separate potential benefit of 5G."
+    ]
+  },
+  "after_review": [
+    "Five G New Radio is a newer cellular radio standard than four G L T E.",
+    "Radio standards set the rules for how phones and towers exchange data.",
+    "When you open a web page, your phone gets data through a tower.",
+    "Five G can use low, middle, or high radio frequencies.",
+    "Like a wider road, wider radio channels can carry more data. Advanced antennas help towers serve more people.",
+    "This can mean faster downloads and less waiting before data arrives.",
+    "Higher frequencies can offer wider channels but travel less far and get blocked more easily.",
+    "A network core manages connections. A standalone five G core does not rely on four G equipment.",
+    "Low-frequency five G may feel like four G. What you notice depends on frequency, equipment, and network design."
+  ],
+  "final": [
+    "Five G New Radio is a newer cellular radio standard than four G L T E.",
+    "Radio standards set the rules for how phones and towers exchange data.",
+    "On a cellular connection, your phone gets data through a tower.",
+    "Five G can use low, middle, or high radio frequencies.",
+    "Like a wider road, wider radio channels can carry more data. Advanced antennas help towers serve more people.",
+    "This can mean faster downloads. Five G can also reduce latency, the wait before data starts arriving.",
+    "Higher frequencies can offer wider channels but travel less far and get blocked more easily.",
+    "A network core manages connections. A standalone five G core does not rely on four G equipment.",
+    "Low-frequency five G may feel like four G. What you notice depends on frequency, equipment, and network design."
+  ],
+  "code": {
+    "words": 134,
+    "target_words": 112,
+    "part_words": [
+      16,
+      12,
+      11,
+      10,
+      18,
+      17,
+      15,
+      17,
+      18
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 134 words, target about 112 (45s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 3,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 3,
+      "ending": 4,
+      "owner": 4,
+      "density": 3
+    },
+    "filler": [
+      "On a cellular connection, your phone gets data through a tower."
+    ],
+    "jargon": [
+      "L T E",
+      "radio frequency"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "Five G New Radio is a newer cellular radio standard than four G L T E. -> Accurate, but it opens with names instead of a reason to keep watching.",
+      "A network core manages connections. -> Introduces a new concept without saying how it changes the viewer's experience, and interrupts the high-versus-low-frequency explanation.",
+      "A standalone five G core does not rely on four G equipment. -> Too broad: standalone 5G does not need a 4G core, but 4G equipment may still exist in the network.",
+      "What you notice depends on frequency, equipment, and network design. -> The full script is too wordy to deliver clearly in 45 seconds."
+    ],
+    "missing": [
+      "A version that fits 45 seconds at an easy-to-follow speaking pace."
+    ],
+    "better_hook": "Why can 5G feel just like 4G—even when it can be faster?",
+    "verdict": "The core answer is sound, but the opening, core detour, and rushed runtime need editing."
+  }
+}

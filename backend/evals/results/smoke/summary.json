@@ -1,0 +1,25 @@
+{
+  "overall": 4.06,
+  "by_score": {
+    "hook": 2.5,
+    "clarity": 3.5,
+    "accuracy": 5.0,
+    "focus": 5.0,
+    "flow": 4.5,
+    "ending": 4.0,
+    "owner": 4.5,
+    "density": 3.5
+  },
+  "cases": [
+    [
+      "rag",
+      4.25,
+      2
+    ],
+    [
+      "chat_rag_captions",
+      3.88,
+      1
+    ]
+  ]
+}

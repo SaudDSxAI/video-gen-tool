@@ -1,0 +1,156 @@
+{
+  "id": "api",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0683,
+  "request": "What is an API? Use a simple everyday comparison.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What is an API? Explain it with a simple everyday comparison.",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the everyday comparison easy to follow.",
+      "Thirty seconds gives the explanation room to breathe without dragging.",
+      "Coral brings a bright, approachable voice.",
+      "The upbeat track keeps the background lively without overpowering the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "An API (application programming interface) is a defined way for one piece of software to interact with another, specifying what it can ask for and how. It is like a restaurant menu: you choose an available option and place an order without needing to know how the kitchen prepares it.",
+      "key_facts": [
+        "API stands for application programming interface; an interface is a defined way for software components to interact.",
+        "An API specifies available operations or data and the form a request must take.",
+        "The other software handles the request and often returns a result, without exposing how it works internally."
+      ],
+      "misconceptions": [
+        "An API is always a website or requires the internet.",
+        "An API gives unrestricted access to everything inside a program.",
+        "An API is the entire program rather than a way to interact with it."
+      ],
+      "must_keep": [
+        "An API is a defined interface between software components.",
+        "The restaurant comparison should show available choices, an order, and a result—not imply that users see the kitchen's inner workings."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "How does an API let software work together without showing everything inside?",
+    "API means application programming interface, a set way for software to interact.",
+    "Think of a restaurant menu showing what you can order.",
+    "You pick an available dish and place your order.",
+    "The kitchen handles the order and brings back your food.",
+    "Likewise, an API sets what software can request and how. The other software often responds without revealing how it works inside."
+  ],
+  "plan_obj": {
+    "title": "What Is an API?",
+    "parts": [
+      {
+        "voice_text": "An API is a defined way for pieces of software to interact.",
+        "image_prompt": "Two closed software boxes meeting at one small connection point. Their insides are hidden. Flat ink illustration with thick dark outlines on a plain background."
+      },
+      {
+        "voice_text": "API stands for application programming interface. Think of a restaurant menu.",
+        "image_prompt": "A single open restaurant menu with a few food drawings and no words. Flat ink illustration with thick dark outlines on a plain background."
+      },
+      {
+        "voice_text": "The menu shows which dishes you can order.",
+        "image_prompt": "An open restaurant menu showing a few different dishes as drawings, with no words. Flat ink illustration with thick dark outlines on a plain background."
+      },
+      {
+        "voice_text": "You choose a dish and place your order.",
+        "image_prompt": "A hand passing an order slip through a restaurant serving window. Flat ink illustration with thick dark outlines on a plain background."
+      },
+      {
+        "voice_text": "The kitchen prepares your dish and returns it without showing how.",
+        "image_prompt": "A prepared plate being passed through a serving window, with the kitchen hidden from view. Flat ink illustration with thick dark outlines on a plain background."
+      },
+      {
+        "voice_text": "Likewise, an API sets what software can ask for and how. Other software often returns a result without showing how it works, helping your apps work together.",
+        "image_prompt": "Two closed software boxes connected at a small opening, with one result tile passing between them. Flat ink illustration with thick dark outlines on a plain background."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes and a matte paper feel. Each picture has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Replaced the opening question with a direct definition.",
+      "Made the menu comparison show choices, an order, and a result.",
+      "Added why the interaction matters to the viewer."
+    ],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": []
+  },
+  "after_review": [
+    "An API is a defined way for pieces of software to interact.",
+    "API stands for application programming interface. Think of a restaurant menu.",
+    "The menu shows which dishes you can order.",
+    "You choose a dish and place your order.",
+    "The kitchen prepares your dish and returns it without showing how.",
+    "Likewise, an API sets what software can ask for and how. Other software often returns a result without showing how it works, helping your apps work together."
+  ],
+  "final": [
+    "An API is a defined way for pieces of software to interact.",
+    "API stands for application programming interface. Think of a restaurant menu.",
+    "The menu shows which dishes you can order.",
+    "You choose a dish and place your order.",
+    "The kitchen prepares your dish and returns it without showing how.",
+    "Likewise, an API sets what software can ask for and how. Other software often returns a result without showing how it works, helping your apps work together."
+  ],
+  "code": {
+    "words": 77,
+    "target_words": 75,
+    "part_words": [
+      12,
+      11,
+      8,
+      8,
+      11,
+      27
+    ],
+    "filler": [],
+    "issues": [
+      "Uneven parts: words per part [12, 11, 8, 8, 11, 27]"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“An API is a defined way for pieces of software to interact.” -> Accurate, but too textbook-like to make a fast-scrolling viewer want to stay.",
+      "“Other software often returns a result without showing how it works, helping your apps work together.” -> Repeats the kitchen point and ends with a vague payoff."
+    ],
+    "missing": [],
+    "better_hook": "An API is like a restaurant menu for software: it shows what you can ask for.",
+    "verdict": "Accurate and easy to follow, but it needs a stronger opening and a more memorable final line."
+  }
+}

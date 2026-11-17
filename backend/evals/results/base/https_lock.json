@@ -1,0 +1,152 @@
+{
+  "id": "https_lock",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0633,
+  "request": "What does the lock icon (HTTPS) in the browser really mean?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What does the lock icon (HTTPS) in your browser really mean?",
+    "seconds": 20,
+    "parts": 4,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes a familiar browser icon easy to understand.",
+      "Twenty seconds is enough for one focused question, with four pictures to keep it moving.",
+      "Nova gives the explanation an upbeat, approachable voice.",
+      "The upbeat track fits the energetic delivery and can sit quietly behind it."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "When a browser shows a lock for an HTTPS page, it means the browser has established an encrypted connection to the site and verified a certificate for its domain name. It does not mean the site is honest, safe, or careful with the information you give it.",
+      "key_facts": [
+        "HTTPS is HTTP protected by TLS, a protocol that secures the connection between your browser and the site.",
+        "TLS encrypts data in transit and helps detect changes to it along the way.",
+        "The browser checks a digital certificate to authenticate the domain it connected to; this is not a check of the site's trustworthiness."
+      ],
+      "misconceptions": [
+        "A lock means the website is legitimate or safe to buy from.",
+        "A lock means nobody, including the website, can read information you submit.",
+        "HTTPS hides which website you visit from everyone."
+      ],
+      "must_keep": [
+        "HTTPS protects the connection, not the trustworthiness of the site.",
+        "The certificate check authenticates the domain, not the people or business behind it."
+      ],
+      "uncertain": [
+        "Browser icons and labels vary and can change; some browsers no longer display a traditional lock."
+      ],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "The browser lock means a protected connection, not an honest website. Think of a sealed letter sent to a checked address.",
+    "HTTPS uses TLS, which scrambles data and detects changes on the way.",
+    "Your browser checks a digital certificate to confirm the site's domain name.",
+    "That check confirms the address, not the people behind it or their honesty."
+  ],
+  "plan_obj": {
+    "title": "What the Browser Lock Means",
+    "parts": [
+      {
+        "voice_text": "The lock means a protected connection, not an honest site. Imagine a sealed letter sent to a checked address.",
+        "image_prompt": "A sealed envelope beside a simple browser window with a small lock. Clean plain background, flat turquoise and sand colors, thick dark outlines. No text."
+      },
+      {
+        "voice_text": "HTTPS is HTTP protected by TLS, which secures your connection. It scrambles data and helps catch changes along the way.",
+        "image_prompt": "A sealed envelope with an unbroken seal traveling between a browser window and a site window. Clean plain background, flat indigo and turquoise colors, thick dark outlines. No text."
+      },
+      {
+        "voice_text": "Your browser checks a digital certificate to authenticate the domain name it connected to.",
+        "image_prompt": "A browser window beside a certificate card, with matching simple domain-name shapes on each. Clean plain background, flat sand and indigo colors, thick dark outlines. No text."
+      },
+      {
+        "voice_text": "That authenticates the domain, not the people behind the site or whether the site is safe.",
+        "image_prompt": "A simple site window with a small lock, with one person standing behind it. Clean plain background, flat turquoise and orange colors, thick dark outlines. No text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, and a matte paper feel. Each picture has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Explained HTTPS and TLS in plain language.",
+      "Clarified that the certificate checks the site's address, not its owners or safety.",
+      "Simplified the pictures to match each line."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "Calling the domain name the site's web address could imply the certificate verifies the entire address. Clarified that it authenticates the domain, not the people behind the site."
+    ]
+  },
+  "after_review": [
+    "The lock means a protected connection, not an honest site. Imagine a sealed letter sent to a checked address.",
+    "HTTPS is HTTP protected by TLS, which secures your connection. It scrambles data and helps catch changes along the way.",
+    "Your browser checks a digital certificate for the site's domain name, its web address.",
+    "That checks the address, not the owners or whether the site is safe."
+  ],
+  "final": [
+    "The lock means a protected connection, not an honest site. Imagine a sealed letter sent to a checked address.",
+    "HTTPS is HTTP protected by TLS, which secures your connection. It scrambles data and helps catch changes along the way.",
+    "Your browser checks a digital certificate to authenticate the domain name it connected to.",
+    "That authenticates the domain, not the people behind the site or whether the site is safe."
+  ],
+  "code": {
+    "words": 69,
+    "target_words": 50,
+    "part_words": [
+      19,
+      20,
+      14,
+      16
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 69 words, target about 50 (20s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 2,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 3,
+      "ending": 3,
+      "owner": 5,
+      "density": 3
+    },
+    "filler": [],
+    "jargon": [
+      "HTTP",
+      "TLS",
+      "digital certificate",
+      "authenticate",
+      "domain name"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“HTTPS is HTTP protected by TLS” -> unexplained acronyms make the core explanation hard to follow on first hearing.",
+      "“Your browser checks a digital certificate to authenticate the domain name it connected to” -> accurate, but too technical for a general audience without a plain-language explanation.",
+      "“That authenticates the domain, not the people behind the site or whether the site is safe” -> repeats the opening instead of building to a fresh payoff.",
+      "Entire script -> about 69 words is rushed for 20 seconds, especially with unfamiliar terms."
+    ],
+    "missing": [],
+    "better_hook": "That browser lock can appear on a scam site, too.",
+    "verdict": "The facts are solid, but the script needs plainer language and fewer words to work in 20 seconds."
+  }
+}

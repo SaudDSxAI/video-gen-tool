@@ -1,0 +1,207 @@
+"""Renders scene clips of one video with Remotion (frame ranges), one after another, then joins them
+into edit/preview.mp4.  Started in the background by the MCP tool render_scenes.
+usage: python render_runner.py <video> <scene_id> [<scene_id> ...] [--scale 0.5]"""
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+from common import STUDIO, edit_dir, scenes_cfg, set_render, video_dir, write
+
+
+def base_video(video: str):
+    """The newest full render of this video (used for scenes that have no clip of their own yet)."""
+    d = video_dir(video)
+    cands = [p for p in list(d.glob("v*.mp4")) + list((d / "work").glob("*.mp4")) if p.is_file()]
+    return max(cands, key=lambda p: p.stat().st_mtime) if cands else None
+
+
+def stitch(video: str) -> str | None:
+    """edit/preview.mp4 = every scene in order: its own clip when it has one, else that part of the last full render.
+    Everything is re-encoded to one size so the pieces always join cleanly."""
+    e = edit_dir(video)
+    cfg = scenes_cfg(video)
+    fps = (cfg.get("remotion") or {}).get("fps", 30)
+    base = base_video(video)
+    ins, parts = [], []
+    for s in cfg.get("scenes", []):
+        clip = e / "clips" / f"{s['id']}.mp4"
+        if clip.exists():
+            ins += ["-i", str(clip)]
+        elif base:
+            ins += ["-ss", f"{s['from'] / fps:.3f}", "-t", f"{(s['to'] - s['from'] + 1) / fps:.3f}", "-i", str(base)]
+        else:
+            continue
+        parts.append(len(parts))
+    if not parts:
+        return "no clips and no full render"
+    chains = "".join(f"[{i}:v]scale=540:960,setsar=1,fps={fps}[v{i}];[{i}:a]aresample=48000,aformat=channel_layouts=stereo[a{i}];" for i in parts)
+    cat = "".join(f"[v{i}][a{i}]" for i in parts) + f"concat=n={len(parts)}:v=1:a=1[v][a]"
+    tmp = e / "preview.tmp.mp4"
+    r = subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", chains + cat, "-map", "[v]", "-map", "[a]",
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-c:a", "aac", "-b:a", "128k",
+                        "-movflags", "+faststart", str(tmp)], capture_output=True, text=True)
+    if r.returncode != 0:
+        return r.stderr[-800:]
+    tmp.replace(e / "preview.mp4")
+    make_visuals(video)
+    # one picture per scene (middle frame) for the Studio page
+    (e / "thumbs").mkdir(exist_ok=True)
+    for s in cfg.get("scenes", []):
+        mid = ((s["from"] + s["to"]) / 2) / fps
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{mid:.2f}", "-i", str(e / "preview.mp4"), "-frames:v", "1",
+                        "-vf", "scale=270:-2", "-q:v", "4", str(e / "thumbs" / f"{s['id']}.jpg")], capture_output=True)
+    return None
+
+
+# Started from the Claude desktop app, PATH can be short: add the usual places of node/npx and ffmpeg.
+os.environ["PATH"] = os.environ.get("PATH", "") + ":/usr/local/bin:/opt/homebrew/bin:" + os.path.expanduser("~/.npm-global/bin")
+
+
+def full_render(video: str) -> None:
+    """Final full-quality render with the video's own render.sh (same as running it in Terminal)."""
+    e = edit_dir(video)
+    sh = video_dir(video) / "render.sh"
+    st = e / "full_render.json"
+    if not sh.exists():
+        write(st, {"state": "failed", "error": "this video has no render.sh", "at": time.time()}); return
+    write(st, {"state": "rendering", "started": time.time(), "at": time.time()})
+    t0 = time.time()
+    with open(e / "logs" / "full_render.log", "w") as log:
+        r = subprocess.run(["bash", str(sh)], cwd=str(video_dir(video)), stdout=log, stderr=subprocess.STDOUT)
+    tail = (e / "logs" / "full_render.log").read_text()[-600:]
+    note = None
+    if r.returncode == 0:
+        note = remove_deleted_pieces(video)
+    write(st, {"state": "done" if r.returncode == 0 else "failed", "seconds": round(time.time() - t0), "log": tail,
+               "cut": note, "at": time.time()})
+
+
+def deleted_ranges(video: str):
+    """Ranges NOT covered by any piece of the "video" track on the Studio page -- i.e. cut out of
+    the whole timeline (picture + every sound track together), in source seconds. Saud can split
+    and delete video pieces as freely as sound ones; whatever isn't kept in edit/timeline.json's
+    clips.video is a gap."""
+    from common import read
+    tl = read(edit_dir(video) / "timeline.json", {}) or {}
+    total = tl.get("duration") or 0
+    clips = sorted((tl.get("clips") or {}).get("video") or [], key=lambda c: c["start"])
+    gaps, cur = [], 0.0
+    for c in clips:
+        if c["start"] > cur + 1e-6:
+            gaps.append((cur, c["start"]))
+        cur = max(cur, c["end"])
+    if total and cur < total - 1e-6:
+        gaps.append((cur, total))
+    return [(a, b) for a, b in gaps if b > a]
+
+
+def remove_deleted_pieces(video: str):
+    """Cut the deleted pieces out of the newest upload file. The uncut file is kept in old/."""
+    gone = deleted_ranges(video)
+    if not gone:
+        return None
+    d = video_dir(video)
+    pubs = sorted(d.glob("v*_publish.mp4")) or sorted(d.glob("v*.mp4"))
+    if not pubs:
+        return "no file to cut"
+    src = pubs[-1]
+    (d / "old").mkdir(exist_ok=True)
+    keep_src = d / "old" / (src.stem + "_uncut.mp4")
+    shutil.copyfile(src, keep_src)
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(src)],
+                               capture_output=True, text=True).stdout.strip() or 0)
+    keep, cur = [], 0.0
+    for a, b in gone:
+        if a > cur:
+            keep.append((cur, a))
+        cur = max(cur, b)
+    if cur < dur:
+        keep.append((cur, dur))
+    parts = "".join(f"[0:v]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS[v{i}];[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS[a{i}];" for i, (a, b) in enumerate(keep))
+    cat = "".join(f"[v{i}][a{i}]" for i in range(len(keep))) + f"concat=n={len(keep)}:v=1:a=1[v][a]"
+    tmp = src.with_suffix(".cut.mp4")
+    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(keep_src), "-filter_complex", parts + cat, "-map", "[v]", "-map", "[a]",
+                        "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(tmp)],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        return "cut failed: " + r.stderr[-300:]
+    tmp.replace(src)
+    return f"removed {len(gone)} piece(s), {sum(b - a for a, b in gone):.1f} s"
+
+
+def make_visuals(video: str) -> None:
+    """For the Studio timeline: a film strip (one small frame per second, one wide picture) and the sound wave."""
+    import json, struct
+    e = edit_dir(video)
+    prev = e / "preview.mp4"
+    if not prev.exists():
+        return
+    d = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(prev)],
+                       capture_output=True, text=True).stdout.strip()
+    n_frames = max(1, int(float(d or 1)))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(prev), "-vf", f"fps=1,scale=54:96,tile={n_frames}x1",
+                    "-frames:v", "1", "-q:v", "5", str(e / "strip.jpg")], capture_output=True)
+    # dense frames for zooming in (CapCut style): up to 5 per second, at most 1500 frames, in a grid of 50 columns
+    dur_s = float(d or 1)
+    fps_hi = round(min(5.0, 1500.0 / max(1.0, dur_s)), 3)
+    n_hi = max(1, int(dur_s * fps_hi))
+    cols = 50
+    rows = (n_hi + cols - 1) // cols
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(prev), "-vf", f"fps={fps_hi},scale=54:96,tile={cols}x{rows}",
+                    "-frames:v", "1", "-q:v", "6", str(e / "frames.jpg")], capture_output=True)
+    (e / "frames.json").write_text(json.dumps({"fps": fps_hi, "count": n_hi, "cols": cols, "rows": rows, "w": 54, "h": 96}))
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(prev), "-ac", "1", "-ar", "2000", "-f", "s16le", "-"], capture_output=True)
+    pcm = r.stdout
+    n = len(pcm) // 2
+    if n:
+        vals = struct.unpack(f"<{n}h", pcm[: n * 2])
+        buckets = 800
+        size = max(1, n // buckets)
+        peaks = [round(max(abs(v) for v in vals[i:i + size]) / 32768, 3) for i in range(0, size * buckets, size) if vals[i:i + size]]
+        dur = n / 2000
+        (e / "wave.json").write_text(json.dumps({"duration": dur, "peaks": peaks}))
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    scale = "0.5"
+    if "--scale" in args:
+        i = args.index("--scale"); scale = args[i + 1]; del args[i:i + 2]
+    if args and args[0] == "--full":
+        return full_render(args[1])
+    if args and args[0] == "--export":
+        from exporter import export
+        return export(args[1])
+    video, ids = args[0], args[1:]
+    cfg = scenes_cfg(video)
+    rem = cfg.get("remotion") or {}
+    by_id = {s["id"]: s for s in cfg.get("scenes", [])}
+    e = edit_dir(video)
+    (e / "clips").mkdir(parents=True, exist_ok=True)
+    (e / "logs").mkdir(parents=True, exist_ok=True)
+    npx = shutil.which("npx") or "npx"
+    for sid in ids:
+        s = by_id.get(sid)
+        if not s:
+            set_render(video, sid, state="failed", error="unknown scene"); continue
+        set_render(video, sid, state="rendering", started=time.time())
+        out = e / "clips" / f"{sid}.rendering.mp4"
+        cmd = [npx, "remotion", "render", rem["entry"], rem["comp"], str(out), f"--frames={s['from']}-{s['to']}",
+               f"--scale={scale}", "--codec", "h264", "--crf", "20", "--gl=angle", "--concurrency", "4", "--log=error"]
+        t0 = time.time()
+        with open(e / "logs" / f"{sid}.log", "w") as log:
+            r = subprocess.run(cmd, cwd=STUDIO, stdout=log, stderr=subprocess.STDOUT)
+        if r.returncode == 0 and out.exists():
+            out.replace(e / "clips" / f"{sid}.mp4")
+            set_render(video, sid, state="done", seconds=round(time.time() - t0, 1))
+        else:
+            tail = (e / "logs" / f"{sid}.log").read_text()[-800:]
+            set_render(video, sid, state="failed", error=tail)
+    err = stitch(video)
+    write(e / "preview_status.json", {"at": time.time(), "error": err})
+
+
+if __name__ == "__main__":
+    main()

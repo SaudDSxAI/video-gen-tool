@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 
-# ffmpeg is required to merge the voiceover parts into one audio file.
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
+# ffmpeg builds the videos and merges voiceover parts; the DejaVu font is used for captions.
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

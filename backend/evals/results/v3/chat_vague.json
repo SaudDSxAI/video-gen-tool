@@ -1,0 +1,239 @@
+{
+  "id": "chat_vague",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.0811,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "something about AI agents"
+    },
+    {
+      "role": "assistant",
+      "text": "*AI agents* noted.\n\nWhat part of AI agents do you want the video to cover?"
+    },
+    {
+      "role": "owner",
+      "text": "what do you suggest?"
+    },
+    {
+      "role": "assistant",
+      "text": "Here are two angles for *AI agents*:\n\n• *A)* What AI agents can do for you.\n• *B)* How AI agents are different from chatbots.\n\n→ Which one do you want?"
+    },
+    {
+      "role": "owner",
+      "text": "ok go with the first one"
+    },
+    {
+      "role": "assistant",
+      "text": "*What AI agents can do for you* it is.\n\n→ What should the video say they can do?"
+    }
+  ],
+  "decisions": {
+    "topic": "What AI agents can do for you"
+  },
+  "msg": 3,
+  "replies": [
+    {
+      "owner": "something about AI agents",
+      "reply": "*AI agents* noted.\n\nWhat part of AI agents do you want the video to cover?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "AI agents"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → AI agents"
+      ]
+    },
+    {
+      "owner": "what do you suggest?",
+      "reply": "Here are two angles for *AI agents*:\n\n• *A)* What AI agents can do for you.\n• *B)* How AI agents are different from chatbots.\n\n→ Which one do you want?",
+      "ops": [],
+      "notes": []
+    },
+    {
+      "owner": "ok go with the first one",
+      "reply": "*What AI agents can do for you* it is.\n\n→ What should the video say they can do?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "What AI agents can do for you"
+        }
+      ],
+      "notes": [
+        "• *Changed:* Topic → What AI agents can do for you"
+      ]
+    }
+  ],
+  "errors": [
+    "plan: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "plan: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: What AI agents can do for you\n\nThe planning conversation (follow what the owner agreed to):\nOwner: something about AI agents\nOwner: what do you suggest?\nOwner: ok go with the first one",
+  "brief": "- Topic: What AI agents can do for you",
+  "owner_points": [],
+  "vplan": {
+    "topic": "What AI agents can do for you",
+    "seconds": 30,
+    "parts": 6,
+    "style": "friendly",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A friendly style makes the topic approachable.",
+      "Thirty seconds gives it room without dragging.",
+      "Coral brings a warm, energetic voice.",
+      "The upbeat music suits that energy."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: What AI agents can do for you",
+    "facts": {
+      "core_answer": "AI agents can work toward a goal you set by choosing steps, using tools they are allowed to access, and adjusting based on the results. They can help with multi-step tasks, but their access should be limited and important actions should be reviewed by a person.",
+      "key_facts": [
+        "An AI agent is a system that takes steps toward a goal, rather than only producing a single response.",
+        "It can choose a next step based on the goal and what happened in earlier steps.",
+        "With authorized tools, it can retrieve information or take actions in other software.",
+        "Its abilities depend on its tools and permissions; it can make mistakes, so consequential actions need human oversight."
+      ],
+      "misconceptions": [
+        "Every chatbot is an AI agent.",
+        "An agent can access your accounts or act on your behalf without being given access.",
+        "An agent always completes tasks correctly or knows when its result is wrong.",
+        "Using an agent means you no longer need to review important decisions or actions."
+      ],
+      "must_keep": [
+        "Agents work through steps toward a user-set goal.",
+        "What an agent can do depends on its tools and permissions.",
+        "People should review consequential actions."
+      ],
+      "uncertain": [
+        "Specific features and levels of autonomy vary by product and change quickly."
+      ],
+      "examples": [
+        "An agent with access to your calendar could find available meeting times and draft an invitation.",
+        "An agent with access to documents could gather relevant information and prepare a summary."
+      ],
+      "owner_points": []
+    }
+  },
+  "locked": [
+    "topic"
+  ],
+  "draft": [
+    "AI agents can do more than answer you once.",
+    "Give one a goal, and it works through steps to reach it.",
+    "It chooses its next step based on what happened earlier.",
+    "Your allowed tools decide what information it can find or actions it can take.",
+    "With calendar access, it could find free times and draft an invitation.",
+    "It can make mistakes, so review important actions before they happen."
+  ],
+  "plan_obj": {
+    "title": "What AI Agents Can Do for You",
+    "parts": [
+      {
+        "voice_text": "One request can trigger a whole chain of work.",
+        "image_prompt": "A person at a kitchen table sends one request from a laptop, where it leads to several connected steps. Warm morning light, uncluttered flat editorial illustration. No text."
+      },
+      {
+        "voice_text": "Give an AI agent a goal, and it works through steps toward it.",
+        "image_prompt": "A person at a tidy desk watches a laptop showing a starting point, several connected steps, and a destination. Soft afternoon light, uncluttered flat editorial illustration. No text."
+      },
+      {
+        "voice_text": "It chooses its next step based on what happened earlier.",
+        "image_prompt": "Over a person's shoulder, a laptop shows a completed step leading to a result, then a newly chosen branch. Gentle desk-lamp lighting, uncluttered flat editorial illustration. No text."
+      },
+      {
+        "voice_text": "Its tools and permissions determine what it can find or do in software.",
+        "image_prompt": "A person at a home desk looks at a laptop. A task path connects to two available software windows, while a locked window stays separate. Calm evening light, uncluttered flat editorial illustration. No text."
+      },
+      {
+        "voice_text": "With calendar access, it could find free times and draft an invitation.",
+        "image_prompt": "A laptop on a café table shows open spaces in a calendar connected to an unsent invitation card. Warm window light, uncluttered flat editorial illustration. No text."
+      },
+      {
+        "voice_text": "It can make mistakes, so review important actions before they happen.",
+        "image_prompt": "A person at a home desk calmly checks a pending action on a laptop before confirming it. Warm lamplight, uncluttered flat editorial illustration. No text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills and a matte paper feel. Each scene feels like a warm, uncluttered moment from everyday life.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made clear that agents work toward a goal without guaranteeing success.",
+      "Clarified that tools and permissions limit what an agent can do in software.",
+      "Aligned the pictures with each step and kept the examples everyday and uncluttered."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "- Topic: What AI agents can do for you",
+    "audit_notes": [
+      "The opening was too abstract. Made the hook more concrete and named and explained AI agents in the second sentence."
+    ]
+  },
+  "after_review": [
+    "AI agents can do more than answer you once.",
+    "Give one a goal, and it works through steps toward it.",
+    "It chooses its next step based on what happened earlier.",
+    "Its tools and permissions determine what it can find or do in software.",
+    "With calendar access, it could find free times and draft an invitation.",
+    "It can make mistakes, so review important actions before they happen."
+  ],
+  "final": [
+    "One request can trigger a whole chain of work.",
+    "Give an AI agent a goal, and it works through steps toward it.",
+    "It chooses its next step based on what happened earlier.",
+    "Its tools and permissions determine what it can find or do in software.",
+    "With calendar access, it could find free times and draft an invitation.",
+    "It can make mistakes, so review important actions before they happen."
+  ],
+  "code": {
+    "words": 68,
+    "target_words": 69,
+    "part_words": [
+      9,
+      13,
+      10,
+      13,
+      12,
+      11
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 4,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [
+      "tools"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"One request can trigger a whole chain of work\" -> Accurate, but too abstract to immediately show viewers what an agent can do for them.",
+      "\"review important actions before they happen\" -> You can review or approve a proposed action beforehand, not the action itself."
+    ],
+    "missing": [],
+    "better_hook": "Give an AI agent a goal, and it can handle several steps for you.",
+    "verdict": "A focused, accurate script that needs a more immediate hook and a clearer final instruction."
+  }
+}

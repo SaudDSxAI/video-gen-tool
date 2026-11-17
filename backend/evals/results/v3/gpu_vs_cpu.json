@@ -1,0 +1,140 @@
+{
+  "id": "gpu_vs_cpu",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0497,
+  "request": "GPU vs CPU: why AI needs GPUs.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "GPU vs CPU: Why AI Needs GPUs",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the comparison easy for a general audience to follow.",
+      "Thirty seconds gives the topic room without slowing it down.",
+      "Nova keeps the explanation lively, and the upbeat track suits that energy."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": null
+  },
+  "draft": [
+    "AI's math gives GPUs an edge over CPUs. What makes the difference?",
+    "A CPU, or central processing unit, handles many kinds of instructions.",
+    "A GPU, or graphics processing unit, handles many similar calculations together.",
+    "Artificial intelligence training repeatedly adjusts numbers through many calculations.",
+    "It's like counting coins. Several people can count separate piles at once.",
+    "That shared work is why GPUs often train AI faster than CPUs."
+  ],
+  "plan_obj": {
+    "title": "Why AI Uses GPUs",
+    "parts": [
+      {
+        "voice_text": "Graphics chips often outpace main chips when training artificial intelligence.",
+        "image_prompt": "Two simple computer chips side by side on a plain background, one with a single large work area and one with a grid of small work areas. Flat editorial ink illustration, thick dark outlines, matte paper feel, straight-on view, balanced composition, bright even lighting."
+      },
+      {
+        "voice_text": "A CPU, your computer’s main chip, handles many different jobs.",
+        "image_prompt": "One central processing chip viewed close up at an angle, with a few differently shaped work areas visible inside it. Plain background, flat editorial ink illustration, thick dark outlines, matte paper feel, gentle side lighting."
+      },
+      {
+        "voice_text": "A GPU, a graphics chip, performs many similar calculations at once.",
+        "image_prompt": "One graphics processing chip seen from above, its surface divided into a neat grid of matching small work areas. Plain background, flat editorial ink illustration, thick dark outlines, matte paper feel, crisp overhead lighting."
+      },
+      {
+        "voice_text": "During training, computers repeatedly adjust numbers through many calculations.",
+        "image_prompt": "One computer chip with a small, orderly grid of dots inside it, some dots subtly shifting position along short tracks. Plain background, flat editorial ink illustration, thick dark outlines, matte paper feel, close angled view, soft lighting."
+      },
+      {
+        "voice_text": "It’s like counting coins: several people can count separate piles simultaneously.",
+        "image_prompt": "Several simple stylised people with minimal faces, each counting a separate small pile of coins on a plain surface. Flat editorial ink illustration, thick dark outlines, matte paper feel, wide eye-level view, warm lighting."
+      },
+      {
+        "voice_text": "A GPU trains artificial intelligence faster by tackling those calculations side by side.",
+        "image_prompt": "One graphics processing chip seen from a low angle, its matching work areas active together in a tidy grid. Plain background, flat editorial ink illustration, thick dark outlines, matte paper feel, clear directional lighting."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills and a matte paper feel. Each image has one clear subject on a plain background, with a different angle and composition.",
+    "unsure_claims": [],
+    "review_notes": [],
+    "palette": "cobalt_lemon",
+    "brief": "",
+    "audit_notes": [
+      "The hook was abstract and ended with a broad question; replaced it with a concrete comparison.",
+      "The coin example called separate work “shared work”; the ending now links separate calculations to the speed advantage."
+    ]
+  },
+  "after_review": [
+    "AI's math gives GPUs an edge over CPUs. What makes the difference?",
+    "A CPU, or central processing unit, handles many kinds of instructions.",
+    "A GPU, or graphics processing unit, handles many similar calculations together.",
+    "Artificial intelligence training repeatedly adjusts numbers through many calculations.",
+    "It's like counting coins. Several people can count separate piles at once.",
+    "That shared work is why GPUs often train AI faster than CPUs."
+  ],
+  "final": [
+    "Graphics chips often outpace main chips when training artificial intelligence.",
+    "A CPU, your computer’s main chip, handles many different jobs.",
+    "A GPU, a graphics chip, performs many similar calculations at once.",
+    "During training, computers repeatedly adjust numbers through many calculations.",
+    "It’s like counting coins: several people can count separate piles simultaneously.",
+    "A GPU trains artificial intelligence faster by tackling those calculations side by side."
+  ],
+  "code": {
+    "words": 64,
+    "target_words": 69,
+    "part_words": [
+      10,
+      10,
+      11,
+      9,
+      11,
+      13
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "errors": [
+    "judge: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 3,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 2,
+      "owner": 4,
+      "density": 3
+    },
+    "filler": [],
+    "jargon": [
+      "training (what the AI is learning from is not explained)"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“Graphics chips often outpace main chips” -> an abstract opening that gives viewers little reason to care.",
+      "“computers repeatedly adjust numbers” -> does not explain that training means learning from examples.",
+      "“A GPU trains artificial intelligence faster” -> too absolute; GPUs are especially useful for large jobs with many calculations that can run at once.",
+      "“A GPU trains artificial intelligence faster by tackling those calculations side by side” -> repeats the earlier GPU explanation instead of delivering a stronger payoff."
+    ],
+    "missing": [],
+    "better_hook": "Why can a graphics chip teach AI faster than your computer’s main chip?",
+    "verdict": "The comparison is mostly sound, but the opening is flat, training remains vague, and the ending repeats the central point."
+  }
+}

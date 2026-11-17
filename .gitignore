@@ -34,3 +34,44 @@ logs/
 # local sqlite db from dev/testing
 *.db
 *.db-journal
+
+client_secret_*.json
+backend/storage_cache/
+backend/whatsapp_owner.json
+backend/claude_jobs/
+flagship/jobs/
+backend/claude_agent_state.json
+flagship/node_modules/
+
+# video library (media, large) and the Remotion code project deps
+videos/
+studio/node_modules/
+
+# Claude Code's own local state; machine-local backups and caches; junk/cleanup folders
+.claude/
+*.bak
+*.bak_*
+*.bak[0-9]*
+__pycache__/
+*.pyc
+backend/.wrangler/
+_removed/
+backend/_removed/
+_to_delete/
+edit_queue/
+work_tmp/
+flagship
+remotion/
+
+# generated/large media that isn't source (same reasoning as videos/ above)
+studio/public/
+studio/out/
+backend/app/assets/
+
+# local python venvs inside studio_mcp (use requirements.txt / pyproject, not a committed venv)
+studio_mcp/.venv/
+studio_mcp/.venv_unused_py315_1794683076/
+
+# one-off voice-test audio experiments, not source
+studio/channels/*/jobs/
+studio/channels/*/voice_test/

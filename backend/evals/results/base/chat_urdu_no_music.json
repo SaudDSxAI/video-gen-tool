@@ -1,0 +1,260 @@
+{
+  "id": "chat_urdu_no_music",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.0681,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "mujhe cybersecurity pe video chahiye, password ke baare mein"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: a video about *cybersecurity and passwords*.\n\n→ What about passwords do you want the video to cover?"
+    },
+    {
+      "role": "owner",
+      "text": "strong password kaise banaye, 3 tips"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: *how to create a strong password* in three tips.\n\n→ Which three tips do you want to include?"
+    },
+    {
+      "role": "owner",
+      "text": "music nahi chahiye, aur captions bhi off"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: *no music* and *captions off*.\n\n→ Which three password tips do you want to include?"
+    }
+  ],
+  "decisions": {
+    "topic": "How to create a strong password",
+    "points": "Three tips for creating a strong password",
+    "music": "none",
+    "captions": "off"
+  },
+  "msg": 3,
+  "replies": [
+    {
+      "owner": "mujhe cybersecurity pe video chahiye, password ke baare mein",
+      "reply": "Noted: a video about *cybersecurity and passwords*.\n\n→ What about passwords do you want the video to cover?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "Cybersecurity and passwords"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → Cybersecurity and passwords"
+      ]
+    },
+    {
+      "owner": "strong password kaise banaye, 3 tips",
+      "reply": "Noted: *how to create a strong password* in three tips.\n\n→ Which three tips do you want to include?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "How to create a strong password"
+        },
+        {
+          "op": "set",
+          "key": "points",
+          "value": "Three tips for creating a strong password"
+        }
+      ],
+      "notes": [
+        "• *Changed:* Topic → How to create a strong password",
+        "• *Added:* Main points → Three tips for creating a strong password"
+      ]
+    },
+    {
+      "owner": "music nahi chahiye, aur captions bhi off",
+      "reply": "Noted: *no music* and *captions off*.\n\n→ Which three password tips do you want to include?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "music",
+          "value": "none"
+        },
+        {
+          "op": "set",
+          "key": "captions",
+          "value": "off"
+        }
+      ],
+      "notes": [
+        "• *Added:* Music → none",
+        "• *Added:* Captions → off"
+      ]
+    }
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: How to create a strong password\n- Main points: Three tips for creating a strong password\n- Music: none\n- Captions: off\n\nThe planning conversation (follow what the owner agreed to):\nOwner: mujhe cybersecurity pe video chahiye, password ke baare mein\nOwner: strong password kaise banaye, 3 tips\nOwner: music nahi chahiye, aur captions bhi off",
+  "brief": "- Topic: How to create a strong password\n- Main points: Three tips for creating a strong password",
+  "owner_points": [
+    "Three tips for creating a strong password"
+  ],
+  "vplan": {
+    "topic": "How to create a strong password",
+    "seconds": 30,
+    "parts": 6,
+    "style": "howto",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": null,
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A quick how-to fits the three-tip format.",
+      "Thirty seconds gives each tip room without dragging.",
+      "Nova's energetic delivery keeps the video lively.",
+      "There will be no music, as requested."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: How to create a strong password\n- Main points: Three tips for creating a strong password",
+    "facts": {
+      "core_answer": "Create a strong password by making it long, hard to predict, and unique to each account. A password manager can generate and store passwords so you do not have to remember them all.",
+      "key_facts": [
+        "Make it long: more characters generally make a password harder to guess.",
+        "Make it unpredictable: use a password manager’s random generator or a passphrase made from randomly chosen, unrelated words, rather than personal details or common patterns.",
+        "Make it unique: use a different password for every account so a breach of one account does not expose the others."
+      ],
+      "misconceptions": [
+        "A short password is strong just because it contains symbols and capital letters.",
+        "Replacing letters with obvious symbols makes a familiar word unpredictable.",
+        "It is safe to reuse a strong password across accounts."
+      ],
+      "must_keep": [
+        "Give three tips: make passwords long, unpredictable, and unique.",
+        "Mention that a password manager can generate and store unique passwords."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": [
+        "Three tips for creating a strong password"
+      ]
+    },
+    "music_name": null,
+    "music_labels": null
+  },
+  "locked": [
+    "captions",
+    "music",
+    "topic"
+  ],
+  "draft": [
+    "Here is how to create a strong password with three practical tips.",
+    "Make it long. More characters generally make a password harder to guess.",
+    "Make it unpredictable. Choose randomly selected, unrelated words instead of personal details or common patterns.",
+    "Make it unique for every account. Avoid reusing passwords, so one breached account does not expose the others.",
+    "Use a password manager to generate and store those unique passwords. You do not have to remember them all.",
+    "Start with one account today. Make its password long, unpredictable, and its alone."
+  ],
+  "plan_obj": {
+    "title": "Three Tips for a Strong Password",
+    "parts": [
+      {
+        "voice_text": "Here is how to create a strong password with three practical tips.",
+        "image_prompt": "Close-up of hands at a laptop, ready to enter a password. The screen shows an empty password field and a small lock shape, with no readable characters. Clean background, eye-level angle, crisp light, mango yellow and white with ink-black outlines."
+      },
+      {
+        "voice_text": "Make it long. More characters generally make a password harder to guess.",
+        "image_prompt": "Hands typing into a laptop password field represented by a long row of identical dots. Tight overhead composition, clean background, warm even light, white and mango yellow with ink-black outlines."
+      },
+      {
+        "voice_text": "Make it unpredictable. Choose randomly selected, unrelated words instead of personal details or common patterns.",
+        "image_prompt": "Hands selecting several separate, differently shaped word tiles from a mixed pile to form a passphrase. The tiles contain no writing. Medium overhead view, clean background, soft side light, bright orange and white with ink-black outlines."
+      },
+      {
+        "voice_text": "Make it unique for every account. Avoid reusing passwords, so one breached account does not expose the others.",
+        "image_prompt": "Hands placing different dot-pattern password cards beside three separate account windows on a laptop. No pattern repeats and there is no readable text. Wide overhead composition, clean background, clear daylight, mango yellow and bright orange with ink-black outlines."
+      },
+      {
+        "voice_text": "A password manager can generate and store unique passwords. You do not have to remember them all.",
+        "image_prompt": "A hand taps a generate button shown as a simple shuffle symbol on a phone. A fresh row of password dots moves into a closed vault shape on the screen. Close side angle, clean background, gentle light, white and bright orange with ink-black outlines."
+      },
+      {
+        "voice_text": "Use it to put all three tips into practice for every account.",
+        "image_prompt": "Hands use a password manager on a laptop to place a different long row of password dots in each of three separate account windows. No readable text. Clean background, bright reassuring light, mango yellow and white with ink-black outlines."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, simple shapes, and a matte paper feel. Each image has a clean background and shows hands taking one clear action.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the password manager a supporting option rather than a fourth tip.",
+      "Replaced the awkward ending with a summary and encouragement, and matched its picture."
+    ],
+    "palette": "mango_ink",
+    "brief": "- Topic: How to create a strong password\n- Main points: Three tips for creating a strong password",
+    "audit_notes": [
+      "The ending repeated the three tips. Replaced it with a closing action that brings them together."
+    ]
+  },
+  "after_review": [
+    "Here is how to create a strong password with three practical tips.",
+    "Make it long. More characters generally make a password harder to guess.",
+    "Make it unpredictable. Choose randomly selected, unrelated words instead of personal details or common patterns.",
+    "Make it unique for every account. Avoid reusing passwords, so one breached account does not expose the others.",
+    "A password manager can generate and store unique passwords. You do not have to remember them all.",
+    "Try these three tips today. Make each password long, unpredictable, and unique to its account."
+  ],
+  "final": [
+    "Here is how to create a strong password with three practical tips.",
+    "Make it long. More characters generally make a password harder to guess.",
+    "Make it unpredictable. Choose randomly selected, unrelated words instead of personal details or common patterns.",
+    "Make it unique for every account. Avoid reusing passwords, so one breached account does not expose the others.",
+    "A password manager can generate and store unique passwords. You do not have to remember them all.",
+    "Use it to put all three tips into practice for every account."
+  ],
+  "code": {
+    "words": 86,
+    "target_words": 75,
+    "part_words": [
+      12,
+      12,
+      15,
+      18,
+      17,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 3,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [
+      "Here is how to create a strong password with three practical tips."
+    ],
+    "jargon": [
+      "breached account"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"Here is how to create a strong password with three practical tips\" -> Announces the topic instead of giving viewers a reason to keep watching.",
+      "\"Use it to put all three tips into practice for every account\" -> Repeats the advice rather than landing a memorable payoff.",
+      "The 86-word script -> Needs a brisk pace to fit 30 seconds, leaving little room for pauses between tips."
+    ],
+    "missing": [],
+    "better_hook": "Reuse a password, and one leak could unlock all your accounts.",
+    "verdict": "The three tips are sound and complete, but the generic opening and rushed pacing hold this Short back."
+  }
+}

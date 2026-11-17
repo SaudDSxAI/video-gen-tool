@@ -1,0 +1,164 @@
+{
+  "id": "open_source",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0497,
+  "request": "What does open source mean and why do big companies use it?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What open source means and why big companies use it",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the term approachable without jargon.",
+      "Thirty seconds gives both questions room for a clear answer.",
+      "Nova’s bright delivery keeps the explanation lively.",
+      "The upbeat track fits the energy while staying quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Open source means software whose source code is available under a license that lets people inspect, use, modify, and share it. Big companies use it to build on shared work rather than start from scratch, gain flexibility, and collaborate on software they rely on.",
+      "key_facts": [
+        "Source code is the human-readable instructions used to make software.",
+        "An open-source license grants rights to use, inspect, modify, and redistribute the code, sometimes with conditions such as keeping notices or sharing changes.",
+        "Companies can build on code maintained by a wider community, reducing duplicated work.",
+        "Companies may contribute improvements to shared software and adapt it to their own needs."
+      ],
+      "misconceptions": [
+        "Open source just means the code is visible; viewing code alone does not grant rights to modify or redistribute it.",
+        "Open source means companies cannot use it commercially.",
+        "Open-source software has no license rules or obligations.",
+        "Open source is always free to run, maintain, or support."
+      ],
+      "must_keep": [
+        "The license—not just access to the code—grants the rights that make software open source.",
+        "Companies use open source to build on shared work and retain flexibility.",
+        "Commercial use and open source are compatible."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Open source software comes with permission to change and share it.",
+    "Source code is readable instructions, like a recipe for making software.",
+    "A license grants rights to inspect, use, change, and share that code.",
+    "That permission may require keeping notices or sharing your changes.",
+    "Companies use it commercially, building on shared work instead of starting over.",
+    "They can improve it together and adapt it to their needs."
+  ],
+  "plan_obj": {
+    "title": "Why Companies Use Open Source",
+    "parts": [
+      {
+        "voice_text": "Big companies build products using software anyone can improve.",
+        "image_prompt": "A hand fitting a new block onto a simple software-shaped structure on a plain background. Thick dark outlines and flat colors. No text."
+      },
+      {
+        "voice_text": "Open source software offers source code, readable instructions like a recipe.",
+        "image_prompt": "A recipe card beside a sheet of software instructions on a plain background. Both sheets are blank. Thick dark outlines and flat colors."
+      },
+      {
+        "voice_text": "Its license lets people inspect, use, change, and share that code.",
+        "image_prompt": "A license sheet beside a sheet of code on a plain background. Both sheets are blank. Thick dark outlines and flat colors."
+      },
+      {
+        "voice_text": "That license may require keeping notices or sharing your changes.",
+        "image_prompt": "A sheet with a small blank notice area beside a changed copy of the same sheet. Plain background, thick dark outlines and flat colors. No text."
+      },
+      {
+        "voice_text": "Companies build on community work instead of starting over, and contribute improvements.",
+        "image_prompt": "A hand adding one block to an existing structure on a plain background. Thick dark outlines and flat colors."
+      },
+      {
+        "voice_text": "They can sell products using it while adapting it to their needs.",
+        "image_prompt": "A hand adjusting a replaceable piece in a simple product on a plain background. Thick dark outlines and flat colors."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, and a matte paper feel. Each image has one clear subject on a plain background, with a different angle and composition.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the opening a hook rather than a definition.",
+      "Clarified that the license grants the rights and may set conditions.",
+      "Made commercial use, shared work and flexibility explicit."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "The final check could not run."
+    ]
+  },
+  "after_review": [
+    "Big companies build products using software anyone can improve.",
+    "Open source software offers source code, readable instructions like a recipe.",
+    "Its license lets people inspect, use, change, and share that code.",
+    "That license may require keeping notices or sharing your changes.",
+    "Companies build on community work instead of starting over, and contribute improvements.",
+    "They can sell products using it while adapting it to their needs."
+  ],
+  "final": [
+    "Big companies build products using software anyone can improve.",
+    "Open source software offers source code, readable instructions like a recipe.",
+    "Its license lets people inspect, use, change, and share that code.",
+    "That license may require keeping notices or sharing your changes.",
+    "Companies build on community work instead of starting over, and contribute improvements.",
+    "They can sell products using it while adapting it to their needs."
+  ],
+  "code": {
+    "words": 65,
+    "target_words": 69,
+    "part_words": [
+      9,
+      11,
+      11,
+      10,
+      12,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "errors": [
+    "judge: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [
+      "notices"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“anyone can improve” -> Could sound as if anyone can change the version everyone uses; the license lets people modify and share the code.",
+      "“keeping notices” -> Viewers may not know this means retaining copyright or license information."
+    ],
+    "missing": [],
+    "better_hook": "Why do big companies use software their competitors can change?",
+    "verdict": "Accurate and efficient, but a sharper hook and plainer explanation of license conditions would make it stronger."
+  }
+}

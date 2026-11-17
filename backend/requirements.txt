@@ -19,3 +19,13 @@ boto3==1.35.90
 httpx==0.28.1
 python-dotenv==1.0.1
 aiosqlite==0.20.0
+# YouTube connect + upload
+cryptography>=43.0.0
+google-auth>=2.35.0
+google-auth-oauthlib>=1.2.1
+google-api-python-client>=2.150.0
+tzdata
+# music labels (tempo, energy, brightness, key) are measured with numpy
+numpy>=1.26
+# drawing effect: turns each picture into pen lines (edge detection)
+opencv-python-headless>=4.10

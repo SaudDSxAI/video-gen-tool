@@ -1,0 +1,166 @@
+{
+  "id": "ml_vs_dl",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0431,
+  "request": "ML vs DL: the difference between machine learning and deep learning, with use cases.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Machine learning vs deep learning: the difference and their use cases",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the comparison easy to follow without jargon.",
+      "Thirty seconds gives room for the difference and use cases.",
+      "Nova’s bright voice keeps the explanation engaging.",
+      "The upbeat music suits a short technology explainer."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Deep learning is a type of machine learning that uses neural networks with multiple layers to learn patterns and useful representations from data. Machine learning is the broader field: it also includes methods such as decision trees and linear models; both approaches learn from data to make predictions or decisions.",
+      "key_facts": [
+        "Machine learning trains a model on data so it can find patterns and make predictions on new data.",
+        "Deep learning is a subset of machine learning, not a separate alternative to it.",
+        "Deep learning uses multilayer neural networks, which can learn useful features from raw or less-processed data.",
+        "Other machine-learning methods, such as decision trees, may rely more on features selected or prepared by people; the distinction is not absolute."
+      ],
+      "misconceptions": [
+        "Machine learning and deep learning are two unrelated fields.",
+        "All machine learning requires people to hand-pick every feature, while deep learning requires no human preparation.",
+        "Deep learning is always more accurate than other machine-learning methods.",
+        "Only deep learning can work with images, speech, or text."
+      ],
+      "must_keep": [
+        "Deep learning is a subset of machine learning.",
+        "Its defining approach is learning with multilayer neural networks.",
+        "Which method works best depends on the task and the available data."
+      ],
+      "uncertain": [],
+      "examples": [
+        "A decision-tree model can predict customer churn from account data.",
+        "A deep-learning model can recognize objects in images or transcribe speech."
+      ],
+      "owner_points": []
+    }
+  },
+  "errors": [
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "judge: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "draft": [
+    "Deep learning sits inside machine learning, not beside it.",
+    "Machine learning finds patterns in examples, then predicts from new information.",
+    "Deep learning uses neural networks, connected layers that learn useful details.",
+    "Those layers can find details without people selecting each one.",
+    "A decision tree may instead use prepared account details to predict customer departures.",
+    "The task and available information determine which approach works best."
+  ],
+  "plan_obj": {
+    "title": "Machine Learning and Deep Learning",
+    "parts": [
+      {
+        "voice_text": "Deep learning sits inside machine learning, not beside it.",
+        "image_prompt": "Two nested paper shapes on a plain background, the smaller one holding a simple connected-layer pattern. Close overhead view, soft light, deep teal and tangerine flat fills, thick dark outlines, matte paper texture."
+      },
+      {
+        "voice_text": "Machine learning finds patterns in examples, then predicts from new information.",
+        "image_prompt": "A simple sorting board with similar shapes grouped together and one new shape moving toward its matching group. Medium overhead view, even light, mint and deep teal flat fills, thick dark outlines, matte paper texture."
+      },
+      {
+        "voice_text": "Deep learning uses neural networks, connected layers that learn useful details.",
+        "image_prompt": "One compact neural network diagram made of three short rows of connected dots, arranged from left to right. Straight-on close view, soft light, tangerine and mint flat fills, thick dark outlines, matte paper texture."
+      },
+      {
+        "voice_text": "Those layers can find details without people selecting each one.",
+        "image_prompt": "A simple image of a cup entering a compact layered network, with the cup's curved handle highlighted within the network. Side view, gentle light, off-white and deep teal flat fills, thick dark outlines, matte paper texture."
+      },
+      {
+        "voice_text": "A decision tree may instead use prepared account details to predict customer departures.",
+        "image_prompt": "A small stack of prepared account cards feeding into a single, plainly branching decision tree diagram. Slight overhead view, warm light, mint and tangerine flat fills, thick dark outlines, matte paper texture."
+      },
+      {
+        "voice_text": "The task and available information determine which approach works best.",
+        "image_prompt": "A simple worktable holding two distinct method cards, one with a branching tree and one with connected layers, beside a small stack of information cards. Wide overhead view, calm light, deep teal and off-white flat fills, thick dark outlines, matte paper texture."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, simple shapes and a matte paper feel. Each picture has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "The final check could not run."
+    ]
+  },
+  "after_review": [
+    "Deep learning sits inside machine learning, not beside it.",
+    "Machine learning finds patterns in examples, then predicts from new information.",
+    "Deep learning uses neural networks, connected layers that learn useful details.",
+    "Those layers can find details without people selecting each one.",
+    "A decision tree may instead use prepared account details to predict customer departures.",
+    "The task and available information determine which approach works best."
+  ],
+  "final": [
+    "Deep learning sits inside machine learning, not beside it.",
+    "Machine learning finds patterns in examples, then predicts from new information.",
+    "Deep learning uses neural networks, connected layers that learn useful details.",
+    "Those layers can find details without people selecting each one.",
+    "A decision tree may instead use prepared account details to predict customer departures.",
+    "The task and available information determine which approach works best."
+  ],
+  "code": {
+    "words": 64,
+    "target_words": 69,
+    "part_words": [
+      9,
+      11,
+      11,
+      10,
+      13,
+      10
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 4,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [
+      "decision tree"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“neural networks, connected layers that learn useful details” -> ‘layers’ and ‘details’ are too vague to explain how deep learning works to a new viewer.",
+      "“A decision tree may instead use prepared account details” -> a decision tree is introduced without explaining what it is."
+    ],
+    "missing": [
+      "A deep-learning use case; the script gives only a use case for another machine-learning method."
+    ],
+    "better_hook": "Deep learning isn't machine learning's rival—it's one type of it.",
+    "verdict": "Accurate and tightly focused, but the explanation needs plainer language and a deep-learning use case."
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "id": "urdu_ai_jobs",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.1121,
+  "request": "Video in Urdu: kya AI hamari jobs le lega? Calm style.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Will AI take our jobs?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "calm",
+    "image_quality": "medium",
+    "voice": "sage",
+    "voice_energy": "calm",
+    "voice_speed": 1.0,
+    "music_id": "m1",
+    "music_volume": 0.03,
+    "palette": "terracotta_sage",
+    "language": "Urdu",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A calm style matches your request for a gentle take on the question.",
+      "Thirty seconds gives the question room to breathe without dragging.",
+      "Sage suits a steady, relaxed Urdu voiceover.",
+      "The calm music fits the mood and will stay quiet beneath the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "AI will replace some jobs, but it is more likely to change many jobs by automating some tasks while people continue to do others. It may also create new work; the overall effect on employment is uncertain and will differ across occupations.",
+      "key_facts": [
+        "A job is a bundle of tasks; AI can automate a task without replacing the whole job.",
+        "AI can substitute for human work on some tasks and complement it on others, helping people do them more efficiently.",
+        "When enough tasks in a role are automated, employers may need fewer people in that role; new tasks and roles can also emerge.",
+        "The effect depends on what AI can reliably do, whether employers adopt it, and how workers and workplaces adapt."
+      ],
+      "misconceptions": [
+        "AI will take every job.",
+        "AI will have no effect on jobs.",
+        "Automating one task means the entire job disappears.",
+        "New jobs are guaranteed to replace lost jobs for the same workers."
+      ],
+      "must_keep": [
+        "Distinguish tasks from whole jobs.",
+        "Say plainly that some jobs may be lost, while many others will change.",
+        "Do not claim to know the overall employment outcome."
+      ],
+      "uncertain": [
+        "How many jobs AI will eliminate or create, and how quickly.",
+        "Which workers and occupations will be most affected as AI capabilities and adoption change."
+      ],
+      "examples": [
+        "AI can draft a routine email, while a person checks its accuracy and decides what to send."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "کیا مصنوعی ذہانت ہماری ساری نوکریاں لے لے گی؟ ہر نوکری میں کئی کام ہوتے ہیں۔",
+    "مصنوعی ذہانت ایک کام سنبھال سکتی ہے، مگر پوری نوکری لازماً ختم نہیں ہوتی۔",
+    "کچھ کام وہ خود کرتی ہے، کچھ میں انسان کی مدد کرتی ہے۔",
+    "اس لیے کچھ نوکریاں ختم ہو سکتی ہیں، جبکہ بہت سی بدلیں گی۔",
+    "نئے کام بھی بن سکتے ہیں۔ لیکن کل ملا کر روزگار بڑھے گا یا گھٹے گا، ابھی معلوم نہیں۔",
+    "یہ اس پر ہے کہ مصنوعی ذہانت کیا کر سکتی ہے اور لوگ اسے کیسے اپناتے ہیں۔"
+  ],
+  "plan_obj": {
+    "title": "کیا مصنوعی ذہانت نوکریاں لے لے گی؟",
+    "parts": [
+      {
+        "voice_text": "آپ کی نوکری کا ایک کام مصنوعی ذہانت سنبھال سکتی ہے۔",
+        "image_prompt": "Soft, spacious illustration of a person at a desk with several blank task cards. A computer sits beside one card in gentle light. No text."
+      },
+      {
+        "voice_text": "مگر ایک کام ہٹے تو پوری نوکری لازماً نہیں جاتی۔",
+        "image_prompt": "Peaceful illustration of several blank task cards on a desk. One card rests beside a computer, while the others remain with the person. Gentle light and empty space. No text."
+      },
+      {
+        "voice_text": "کچھ کام خود کرتی ہے، کچھ میں لوگوں کی مدد کرتی ہے۔",
+        "image_prompt": "Soft illustration of a computer handling one blank task card while a person works with another beside it. Spacious composition and gentle light. No text."
+      },
+      {
+        "voice_text": "کئی کام سنبھالے تو کچھ نوکریاں ختم ہو سکتی ہیں، کئی بدل سکتی ہیں۔",
+        "image_prompt": "Quiet workplace scene with one empty chair and another person working at a rearranged desk beside a computer. Soft light and plenty of open space. No text."
+      },
+      {
+        "voice_text": "نئے کام ممکن ہیں؛ اثر کارکردگی، اداروں کے اپنانے، کارکنوں کے ڈھلنے پر ہے۔",
+        "image_prompt": "Spacious workplace illustration: a new worktable beside older desks, an employer choosing whether to use a computer, and a worker adjusting their tasks. Soft light, no text."
+      },
+      {
+        "voice_text": "مجموعی نتیجہ نامعلوم ہے؛ اپنی نوکری کے سارے کام دیکھیں۔",
+        "image_prompt": "A person calmly reviewing all the blank task cards that make up their job, with a computer beside just one card. Open, softly lit composition. No text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills and a matte paper feel. Each scene feels soft and spacious, with gentle light and plenty of empty space.",
+    "unsure_claims": [],
+    "review_notes": [
+      "تمہید اور جواب کو موضوع پر مرکوز کیا، اور کام اور پوری نوکری کا فرق واضح کیا۔",
+      "ممکنہ نئی ملازمتوں اور مجموعی غیر یقینی صورت حال کو برقرار رکھا۔",
+      "تصویروں کو ہر حصے کی بات اور نرم بصری انداز کے مطابق کیا۔"
+    ],
+    "palette": null,
+    "brief": "",
+    "audit_notes": [
+      "ایک کام ہٹنے پر نوکری باقی رہنے کا دعویٰ قطعی تھا؛ اسے غیر قطعی کیا۔",
+      "آخری جملہ عمومی تھا؛ اسے غیر یقینی نتیجے کے ساتھ ایک عملی بات پر ختم کیا۔",
+      "اداروں کے اپنانے اور کارکنوں کے ڈھلنے کا کردار واضح کیا۔"
+    ]
+  },
+  "after_review": [
+    "آپ کی نوکری کا ایک کام مصنوعی ذہانت سنبھال سکتی ہے۔",
+    "ہر نوکری میں کئی کام ہیں۔ ایک ہٹے تو نوکری باقی رہتی ہے۔",
+    "کچھ کام خود کرتی ہے، کچھ میں لوگوں کی مدد کرتی ہے۔",
+    "کئی کام سنبھالے تو کچھ نوکریاں جا سکتی ہیں، بہت سی بدلیں گی۔",
+    "نئے کام ممکن ہیں، مگر مجموعی نتیجہ واضح نہیں۔",
+    "بھروسے سے کام، اداروں کا اپنانا اور لوگوں کا ڈھلنا نوکریوں کا رخ طے کریں گے۔"
+  ],
+  "final": [
+    "آپ کی نوکری کا ایک کام مصنوعی ذہانت سنبھال سکتی ہے۔",
+    "مگر ایک کام ہٹے تو پوری نوکری لازماً نہیں جاتی۔",
+    "کچھ کام خود کرتی ہے، کچھ میں لوگوں کی مدد کرتی ہے۔",
+    "کئی کام سنبھالے تو کچھ نوکریاں ختم ہو سکتی ہیں، کئی بدل سکتی ہیں۔",
+    "نئے کام ممکن ہیں؛ اثر کارکردگی، اداروں کے اپنانے، کارکنوں کے ڈھلنے پر ہے۔",
+    "مجموعی نتیجہ نامعلوم ہے؛ اپنی نوکری کے سارے کام دیکھیں۔"
+  ],
+  "code": {
+    "words": 71,
+    "target_words": 69,
+    "part_words": [
+      11,
+      10,
+      12,
+      14,
+      14,
+      10
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 3,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "\"اثر کارکردگی، اداروں کے اپنانے، کارکنوں کے ڈھلنے پر ہے\" -> سننے والے کو فوراً واضح نہیں ہوتا کہ کس کی کارکردگی اور ادارے کیا اپنائیں گے۔",
+      "\"مجموعی نتیجہ نامعلوم ہے؛ اپنی نوکری کے سارے کام دیکھیں\" -> یہ واضح نہیں کہ مجموعی نتیجے سے مراد ملازمتوں کی کل تعداد ہے، یا اپنے کام دیکھ کر کیا سمجھنا ہے۔"
+    ],
+    "missing": [],
+    "better_hook": "کیا اے آئی آپ کی پوری نوکری لے گی، یا صرف اس کے کچھ کام؟",
+    "verdict": "اسکرپٹ پُرسکون اور بنیادی جواب کے لحاظ سے درست ہے، مگر آخری دو جملوں کو بول کر سننے کے لیے زیادہ واضح بنانا چاہیے۔"
+  }
+}

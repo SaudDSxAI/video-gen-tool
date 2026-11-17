@@ -1,0 +1,135 @@
+{
+  "id": "wifi",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0242,
+  "request": "How does Wi-Fi send data through the air?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How does Wi-Fi send data through the air?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes this question approachable without jargon.",
+      "Thirty seconds gives the explanation room to breathe, with six pictures to keep it moving.",
+      "Coral brings a bright, clear voice.",
+      "The upbeat music fits the lively tech explainer and stays quiet beneath the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": null
+  },
+  "draft": [
+    "Wi-Fi sends information through the air using invisible radio waves.",
+    "Those waves travel between your device and a router, your connection box.",
+    "Your device turns a message into bits, tiny pieces of information.",
+    "It changes the radio waves to represent those bits.",
+    "The router reads those changes, like recognizing a pattern of taps.",
+    "It can reply the same way, connecting your device without a cable."
+  ],
+  "plan_obj": {
+    "title": "How Wi-Fi Sends Data",
+    "parts": [
+      {
+        "voice_text": "Wi-Fi sends information through the air using invisible radio waves.",
+        "image_prompt": "One small router on a plain background, with a few curved waves spreading from it. Close view, soft lighting, flat editorial ink illustration with thick dark outlines and matte paper texture."
+      },
+      {
+        "voice_text": "Those waves travel between your device and a router, your connection box.",
+        "image_prompt": "A phone and a small router facing each other across empty space, with one simple wave between them. Wide view, gentle side lighting, flat editorial ink illustration with thick dark outlines and matte paper texture."
+      },
+      {
+        "voice_text": "Your device turns a message into bits, tiny pieces of information.",
+        "image_prompt": "A phone with a short row of alternating filled and empty squares emerging from its edge. Close angled view on a plain background, even lighting, flat editorial ink illustration with thick dark outlines and matte paper texture."
+      },
+      {
+        "voice_text": "It changes the radio waves to represent those bits.",
+        "image_prompt": "A phone sending one wave whose shape changes along its path. Side view on a plain background, crisp lighting, flat editorial ink illustration with thick dark outlines and matte paper texture."
+      },
+      {
+        "voice_text": "The router reads those changes, like recognizing a pattern of taps.",
+        "image_prompt": "A small router receiving a wave with a visibly changing shape. Low close view on a plain background, warm lighting, flat editorial ink illustration with thick dark outlines and matte paper texture."
+      },
+      {
+        "voice_text": "It can reply the same way, connecting your device without a cable.",
+        "image_prompt": "A router sending one curved wave toward a phone, with clear empty space between them. Wide overhead view on a plain background, bright soft lighting, flat editorial ink illustration with thick dark outlines and matte paper texture."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, simple shapes and a matte paper feel. Each image has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The final check could not run."
+    ]
+  },
+  "after_review": [
+    "Wi-Fi sends information through the air using invisible radio waves.",
+    "Those waves travel between your device and a router, your connection box.",
+    "Your device turns a message into bits, tiny pieces of information.",
+    "It changes the radio waves to represent those bits.",
+    "The router reads those changes, like recognizing a pattern of taps.",
+    "It can reply the same way, connecting your device without a cable."
+  ],
+  "final": [
+    "Wi-Fi sends information through the air using invisible radio waves.",
+    "Those waves travel between your device and a router, your connection box.",
+    "Your device turns a message into bits, tiny pieces of information.",
+    "It changes the radio waves to represent those bits.",
+    "The router reads those changes, like recognizing a pattern of taps.",
+    "It can reply the same way, connecting your device without a cable."
+  ],
+  "code": {
+    "words": 65,
+    "target_words": 69,
+    "part_words": [
+      10,
+      12,
+      11,
+      9,
+      11,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 5,
+      "ending": 3,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“a router, your connection box” -> A router is not necessarily the box that connects a home to the internet.",
+      "“bits, tiny pieces of information” -> This misses the useful detail that bits are ones and zeros.",
+      "“It changes the radio waves” -> Too vague about what carries the information; a simple mention of changing the wave’s pattern would help.",
+      "“connecting your device without a cable” -> Restates the premise instead of landing a new takeaway."
+    ],
+    "missing": [],
+    "better_hook": "Your phone sends data through the air by changing the pattern of a radio wave.",
+    "verdict": "A clear, focused explanation that needs a sharper hook, a more precise description of the wave changes, and a stronger final payoff."
+  }
+}

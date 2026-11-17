@@ -1,0 +1,71 @@
+[
+ {
+  "id": "pasted_script",
+  "secs": 122,
+  "cost": 0.062,
+  "words": 69,
+  "title": "How AI Uses Water",
+  "parts": [
+   "AI's water use can rival a town's. AI's water use includes cooling and making electricity.",
+   "Many data centers cool hot AI chips with water.",
+   "Much evaporates instead of returning to local supplies.",
+   "Google says one question uses about five drops of cooling water.",
+   "That excludes electricity's water use. Data centers can use up to five million gallons daily.",
+   "That's roughly what ten thousand to fifty thousand townspeople use daily."
+  ],
+  "images": [
+   "Flat editorial ink illustration of a large data center beside a compact town, both bordering one water reservoir. Three main objects on a cl",
+   "Flat editorial ink illustration of one computer chip beneath a cooling plate connected to a water pipe. Three objects on a clean pale grey b",
+   "Flat editorial ink illustration of a data center cooling tower releasing a pale plume into the air. One main structure on a clean pale grey ",
+   "Flat editorial ink illustration of a pipette releasing one tiny water droplet beside a computer chip cooling plate. Three objects on a clean",
+   "Flat editorial ink illustration of a large water reservoir between a data center and a power station. Three objects on a clean pale grey bac",
+   "Flat editorial ink illustration of a compact town beside a large water reservoir. Two main subjects on a clean pale grey background, dark sl"
+  ]
+ },
+ {
+  "id": "research_notes",
+  "secs": 115,
+  "cost": 0.06,
+  "words": 70,
+  "title": "AI and Water Use",
+  "parts": [
+   "Cooling AI computers can lose water to the local area.",
+   "Artificial intelligence is technology running on computers that need cooling.",
+   "Computers turn electricity into heat. Many centers spray water that evaporates, carrying heat away.",
+   "Google reported about 0.26 millilitres—about five drops—for a median Gemini text prompt.",
+   "That cooling figure excludes water used to generate electricity.",
+   "One prompt uses little water, but large centers in dry places can strain local supplies."
+  ],
+  "images": [
+   "Flat editorial ink illustration of one data-center cooling tower releasing a small moisture plume. Plain pale grey background, thick dark sl",
+   "Flat editorial ink illustration of one computer server cabinet with visible cooling fans. Clean pale grey background, dark slate outlines, a",
+   "Flat editorial ink illustration of one evaporative cooling tower in a simple cutaway view. An internal nozzle sprays water, with a small moi",
+   "Flat editorial ink illustration of five small water drops beside one computer server cabinet. Close frontal composition on a plain pale grey",
+   "Flat editorial ink illustration of one power plant cooling tower with an integrated water basin clearly visible. Isolated on a plain pale gr",
+   "Flat editorial ink illustration of one large data-center building beside one small reservoir in dry, bare ground. Plain pale grey background"
+  ]
+ },
+ {
+  "id": "topic_only",
+  "secs": 111,
+  "cost": 0.0691,
+  "words": 70,
+  "title": "How GPS Finds You",
+  "parts": [
+   "GPS receivers calculate your location without satellites tracking you.",
+   "GPS is a satellite system for finding your position.",
+   "Satellites broadcast their positions and precise sending times using radio signals.",
+   "Your receiver estimates distances from signal travel times and the speed of light.",
+   "Normally, four or more satellites let your receiver calculate your position and its clock’s timing error.",
+   "For example, combining these distances lets your phone find your street corner."
+  ],
+  "images": [
+   "Flat editorial ink illustration of a handheld GPS receiver in the foreground and one small satellite above it. The satellite is not aimed at",
+   "Flat editorial ink illustration of Earth with one navigation satellite above its curved surface. Plain cobalt blue background, white Earth w",
+   "Flat editorial ink close-up of one navigation satellite with an integrated analog clock showing only hands and a clearly visible radio anten",
+   "Flat editorial ink illustration of one satellite and one handheld GPS receiver separated by generous empty space. Both have small integrated",
+   "Flat editorial ink close-up of a handheld GPS receiver with an integrated analog clock, resting beside a simple globe. Emphasize the receive",
+   "Flat editorial ink illustration of one upright phone beside a simple street corner, shown as two joined sidewalk edges. The phone screen is "
+  ]
+ }
+]

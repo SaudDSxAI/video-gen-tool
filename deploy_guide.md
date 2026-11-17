@@ -80,6 +80,25 @@ Both services should redeploy automatically whenever you push to GitHub, and onc
 1. Open your site, click "Create account", and sign up with your email.
 2. Try generating one image and one short voice clip to confirm everything is wired up (this uses the `OPENAI_API_KEY` you set on the backend in step 4).
 
+## 10. Connect YouTube (optional, one time)
+
+1. Go to console.cloud.google.com and create a new project.
+2. Search for **YouTube Data API v3** and click **Enable**.
+3. Open **OAuth consent screen** (Google Auth Platform): choose "External", fill in the app name and your email, and add yourself as a test user. Then set the publishing status to **In production**. (In "Testing" mode, the connection expires every 7 days.)
+4. Open **Credentials** → **Create credentials** → **OAuth client ID** → type **Web application**.
+5. Under "Authorized redirect URIs" add: `https://YOUR-BACKEND-URL/youtube/callback` (and `http://localhost:8000/youtube/callback` for local use).
+6. Copy the Client ID and Client Secret into the **backend** variables: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `YOUTUBE_REDIRECT_URI` (the same callback URL as above). Optional: `YOUTUBE_AI_DISCLOSURE=true`.
+7. In the app open **Settings → Connect YouTube** and sign in with the Google account that owns your channel.
+
+Good to know:
+- Until Google audits your app, YouTube forces every upload to be **private**. You can make them public by hand in YouTube Studio, or ask Google for an API audit.
+- YouTube allows about 100 uploads per day on the default quota.
+- The database needs the new tables: the backend does this by itself on start (`alembic upgrade head`).
+
+## Login problem on Railway (check this)
+
+The backend and frontend are on two different `*.up.railway.app` addresses, which browsers treat as different sites. The login cookie may then be blocked. If you can log in locally but not online, the simplest fix is a custom domain for both (for example `app.yourdomain.com` and `api.yourdomain.com`). Tell me and I will adjust the cookie setting.
+
 ## If something doesn't work
 
 - **Backend shows "Application failed to respond"**: check its Deployments → logs. Usually a missing environment variable.

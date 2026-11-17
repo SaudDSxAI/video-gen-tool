@@ -1,0 +1,274 @@
+{
+  "id": "chat_rag_captions",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.0801,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "I want a video on RAG"
+    },
+    {
+      "role": "assistant",
+      "text": "*RAG* is noted.\n\n→ What would you like the video to say about it?"
+    },
+    {
+      "role": "owner",
+      "text": "focus on why we need RAG and why a simple LLM is not enough"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: why we need RAG and why a simple LLM is not enough.\n\n→ What main point should the video make?"
+    },
+    {
+      "role": "owner",
+      "text": "captions on"
+    },
+    {
+      "role": "assistant",
+      "text": "*Captions on* is noted.\n\n→ What main point should the video make?"
+    },
+    {
+      "role": "owner",
+      "text": "keep it 30 seconds"
+    },
+    {
+      "role": "assistant",
+      "text": "*30 seconds* is noted.\n\n→ What main point should the video make?"
+    }
+  ],
+  "decisions": {
+    "topic": "Why we need RAG and why a simple LLM is not enough",
+    "captions": "on",
+    "length": "30 seconds"
+  },
+  "msg": 4,
+  "replies": [
+    {
+      "owner": "I want a video on RAG",
+      "reply": "*RAG* is noted.\n\n→ What would you like the video to say about it?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "RAG"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → RAG"
+      ]
+    },
+    {
+      "owner": "focus on why we need RAG and why a simple LLM is not enough",
+      "reply": "Noted: why we need RAG and why a simple LLM is not enough.\n\n→ What main point should the video make?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "Why we need RAG and why a simple LLM is not enough"
+        }
+      ],
+      "notes": [
+        "• *Changed:* Topic → Why we need RAG and why a simple LLM is not enough"
+      ]
+    },
+    {
+      "owner": "captions on",
+      "reply": "*Captions on* is noted.\n\n→ What main point should the video make?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "captions",
+          "value": "on"
+        }
+      ],
+      "notes": [
+        "• *Added:* Captions → on"
+      ]
+    },
+    {
+      "owner": "keep it 30 seconds",
+      "reply": "*30 seconds* is noted.\n\n→ What main point should the video make?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "length",
+          "value": "30 seconds"
+        }
+      ],
+      "notes": [
+        "• *Added:* Length → 30 seconds"
+      ]
+    }
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: Why we need RAG and why a simple LLM is not enough\n- Length: 30 seconds\n- Captions: on\n\nThe planning conversation (follow what the owner agreed to):\nOwner: I want a video on RAG\nOwner: focus on why we need RAG and why a simple LLM is not enough\nOwner: captions on\nOwner: keep it 30 seconds",
+  "brief": "- Topic: Why we need RAG and why a simple LLM is not enough",
+  "owner_points": [],
+  "vplan": {
+    "topic": "Why we need RAG and why a simple LLM is not enough",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": true,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style keeps the explanation accessible.",
+      "Thirty seconds fits the requested length, with six pictures to keep it moving.",
+      "Nova gives the video an energetic, clear voice.",
+      "The upbeat music supports the pace while staying quiet behind the voice."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: Why we need RAG and why a simple LLM is not enough",
+    "facts": {
+      "core_answer": "A standalone large language model answers from patterns learned during training and the information in its prompt, so it may lack current or organization-specific facts and may confidently make things up. Retrieval-augmented generation (RAG) addresses this by finding relevant information in an external source and giving it to the model as context before it answers.",
+      "key_facts": [
+        "A standalone LLM does not automatically look up facts when answering; its training knowledge may be outdated or incomplete.",
+        "RAG means retrieval-augmented generation: a retrieval step finds relevant passages in an external source.",
+        "The model receives those passages with the question and uses them as context to generate an answer.",
+        "Retrieval can ground an answer in available information, but the model can still misread a passage or make an unsupported claim."
+      ],
+      "misconceptions": [
+        "An LLM automatically knows everything published online or in a company's files.",
+        "RAG retrains the model every time it retrieves a document.",
+        "RAG guarantees that every answer is accurate.",
+        "Every question requires RAG."
+      ],
+      "must_keep": [
+        "A standalone LLM may lack current or private information and can generate unsupported answers.",
+        "RAG retrieves relevant external information and supplies it as context for the answer.",
+        "Retrieval improves grounding but does not guarantee correctness."
+      ],
+      "uncertain": [],
+      "examples": [
+        "A support assistant can retrieve a company's latest policy before answering a question about it."
+      ],
+      "owner_points": []
+    }
+  },
+  "locked": [
+    "captions",
+    "length",
+    "topic"
+  ],
+  "draft": [
+    "Why does RAG help when a large language model answers questions?",
+    "The model uses learned patterns and your question, not automatic fact checks.",
+    "Its information can miss new or private facts, so it may invent answers.",
+    "RAG means retrieval-augmented generation, which finds useful passages in an outside source.",
+    "It gives those passages to the model with your question before it answers.",
+    "Like checking a book, this supports answers, but the model can misread passages."
+  ],
+  "plan_obj": {
+    "title": "Why RAG Helps a Language Model",
+    "parts": [
+      {
+        "voice_text": "A standalone large language model answers from learned patterns and your prompt, not automatic fact lookups.",
+        "image_prompt": "A laptop alone on a clean background, with no books or papers nearby. Thick dark outlines, flat colors and soft lighting. No text."
+      },
+      {
+        "voice_text": "Its training may miss current or private information, yet it can still make up an answer.",
+        "image_prompt": "A laptop beside a closed folder on a clean background. Thick dark outlines, flat colors and soft lighting. No text."
+      },
+      {
+        "voice_text": "Retrieval-augmented generation, or RAG, adds a step to find relevant passages in outside sources.",
+        "image_prompt": "A laptop beside several plain pages on a clean background, with one page set apart. Thick dark outlines, flat colors and soft lighting. No text."
+      },
+      {
+        "voice_text": "Those passages go to the model with your question, giving it context for an answer.",
+        "image_prompt": "A hand placing plain pages beside a laptop on a clean background. Thick dark outlines, flat colors and soft lighting. No text."
+      },
+      {
+        "voice_text": "For example, a support assistant can retrieve a company's latest policy before answering a question about it.",
+        "image_prompt": "A laptop beside a plain company folder and a single page on a clean background. Thick dark outlines, flat colors and soft lighting. No text."
+      },
+      {
+        "voice_text": "This can ground the answer, but the model might still misread a passage or invent details.",
+        "image_prompt": "A laptop beside an open plain page on a clean background. Thick dark outlines, flat colors and soft lighting. No text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, and a matte paper feel. Each scene is simple and focused, with one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Put RAG and its purpose in the opening line.",
+      "Added one everyday example and clarified why a standalone model may be unreliable.",
+      "Made the retrieval step and its limits explicit.",
+      "Simplified pictures to match their lines."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "- Topic: Why we need RAG and why a simple LLM is not enough",
+    "audit_notes": [
+      "Moved the company-policy example until after the explanation of how RAG works.",
+      "Put the standalone model’s limitations before the RAG explanation, so the need for retrieval is clear.",
+      "Replaced the book analogy with a direct reminder that retrieval does not guarantee correctness."
+    ]
+  },
+  "after_review": [
+    "Retrieval augmented generation, or RAG, finds outside information before a model answers.",
+    "Imagine asking a company assistant about its latest return policy.",
+    "A large language model uses learned patterns and your question, without automatically looking up facts.",
+    "Training may miss new or private facts, so the model might make things up.",
+    "RAG finds useful passages in outside sources. The model reads them beside your question, then answers.",
+    "Like checking a book, this helps, but the model can still misread or invent details."
+  ],
+  "final": [
+    "A standalone large language model answers from learned patterns and your prompt, not automatic fact lookups.",
+    "Its training may miss current or private information, yet it can still make up an answer.",
+    "Retrieval-augmented generation, or RAG, adds a step to find relevant passages in outside sources.",
+    "Those passages go to the model with your question, giving it context for an answer.",
+    "For example, a support assistant can retrieve a company's latest policy before answering a question about it.",
+    "This can ground the answer, but the model might still misread a passage or invent details."
+  ],
+  "code": {
+    "words": 94,
+    "target_words": 75,
+    "part_words": [
+      16,
+      16,
+      14,
+      15,
+      17,
+      16
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 94 words, target about 75 (30s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 4,
+      "owner": 4,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "standalone large language model",
+      "prompt",
+      "ground the answer"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "A standalone large language model answers from learned patterns and your prompt, not automatic fact lookups. -> Accurate, but too textbook-like to stop a scrolling viewer.",
+      "This can ground the answer -> The key takeaway relies on an unexplained technical phrase.",
+      "94-word script -> Requires about 188 words per minute to fit 30 seconds, leaving little room for pauses."
+    ],
+    "missing": [],
+    "better_hook": "An AI can sound certain without ever checking the facts.",
+    "verdict": "Accurate and tightly focused, but it needs a sharper opening and plainer language for a 30-second Short."
+  }
+}

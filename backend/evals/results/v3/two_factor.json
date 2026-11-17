@@ -1,0 +1,136 @@
+{
+  "id": "two_factor",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0242,
+  "request": "Two-factor authentication explained simply, for my parents.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Two-factor authentication explained simply for my parents",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "parents unfamiliar with two-factor authentication",
+    "reasons": [
+      "A simple style keeps the explanation easy to follow without jargon.",
+      "Thirty seconds gives the idea room to land without dragging.",
+      "Coral offers a warm, lively voice that feels approachable.",
+      "The upbeat music adds a little energy while staying quiet behind the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": null
+  },
+  "draft": [
+    "Two-factor authentication puts another lock on your account.",
+    "It asks for a second check besides your password.",
+    "First, you enter your password as usual.",
+    "Then you enter a code sent to your phone as the second check.",
+    "Think of a door that needs a key and a separate code.",
+    "That extra check helps keep someone with your password out."
+  ],
+  "plan_obj": {
+    "title": "Two-Factor Authentication",
+    "parts": [
+      {
+        "voice_text": "Two-factor authentication puts another lock on your account.",
+        "image_prompt": "A closed door representing an online account, with two distinct locks. Straight-on view, plain background, flat editorial ink illustration, thick dark outlines, matte paper feel."
+      },
+      {
+        "voice_text": "It asks for a second check besides your password.",
+        "image_prompt": "A simple account sign-in screen showing two empty entry spaces, one above the other, with no writing or symbols. Close-up view, plain background, flat editorial ink illustration, thick dark outlines, matte paper feel."
+      },
+      {
+        "voice_text": "First, you enter your password as usual.",
+        "image_prompt": "A simple stylised hand entering a password on a phone screen, shown only as concealed dots. Close-up from above, plain background, flat editorial ink illustration, thick dark outlines, matte paper feel."
+      },
+      {
+        "voice_text": "Then you enter a code sent to your phone as the second check.",
+        "image_prompt": "A phone displaying a short row of blank code boxes beside a simple sign-in screen with matching empty boxes, with no writing or numbers. Close-up side view, plain background, flat editorial ink illustration, thick dark outlines, matte paper feel."
+      },
+      {
+        "voice_text": "Think of a door that needs a key and a separate code.",
+        "image_prompt": "A plain door with a key in its lock and a small code pad beside it, with no visible numbers. Three-quarter view, clean background, flat editorial ink illustration, thick dark outlines, matte paper feel."
+      },
+      {
+        "voice_text": "That extra check helps keep someone with your password out.",
+        "image_prompt": "A closed door with two locks, one holding a key while the other remains locked. Close-up at a slight angle, plain background, flat editorial ink illustration, thick dark outlines, matte paper feel."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, simple shapes, and a matte paper feel. Each image has one clear subject against a plain background.",
+    "unsure_claims": [],
+    "review_notes": [],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "The final check could not run."
+    ]
+  },
+  "after_review": [
+    "Two-factor authentication puts another lock on your account.",
+    "It asks for a second check besides your password.",
+    "First, you enter your password as usual.",
+    "Then you enter a code sent to your phone as the second check.",
+    "Think of a door that needs a key and a separate code.",
+    "That extra check helps keep someone with your password out."
+  ],
+  "final": [
+    "Two-factor authentication puts another lock on your account.",
+    "It asks for a second check besides your password.",
+    "First, you enter your password as usual.",
+    "Then you enter a code sent to your phone as the second check.",
+    "Think of a door that needs a key and a separate code.",
+    "That extra check helps keep someone with your password out."
+  ],
+  "code": {
+    "words": 59,
+    "target_words": 69,
+    "part_words": [
+      8,
+      9,
+      7,
+      13,
+      12,
+      10
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "errors": [
+    "judge: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "judge: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 5,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 5,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "\"Then you enter a code sent to your phone\" -> This makes a phone code sound like the only second-check method; it is one example."
+    ],
+    "missing": [],
+    "better_hook": "If someone steals your password, a second check can still keep them out.",
+    "verdict": "Clear and well suited to the audience, but the opening could be stronger and the phone code should be framed as an example."
+  }
+}

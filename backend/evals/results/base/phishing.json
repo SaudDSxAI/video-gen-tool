@@ -1,0 +1,175 @@
+{
+  "id": "phishing",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0728,
+  "request": "How to spot a phishing email, 30 seconds, how-to style.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How to spot a phishing email",
+    "seconds": 30,
+    "parts": 6,
+    "style": "howto",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A how-to style fits a practical question.",
+      "Thirty seconds keeps the answer quick, with six pictures to pace it.",
+      "Coral gives the voice a clear, lively feel.",
+      "The upbeat music fits the energetic delivery and will stay quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "To spot a phishing email, look for an unexpected request to click a link, open an attachment, or provide a password, code, or payment—especially if it pressures you to act quickly. Check the actual sender address and link destination, and verify the request through a trusted channel you find yourself rather than using contact details in the email.",
+      "key_facts": [
+        "Phishing emails try to trick you into revealing sensitive information, sending money, or opening something harmful.",
+        "A familiar display name is not proof of who sent an email; check the full sender address for unexpected or lookalike domains.",
+        "A link’s visible text may hide a different destination; check its destination without opening it.",
+        "Urgent warnings, unexpected attachments, and requests for passwords or verification codes are warning signs, not proof on their own.",
+        "If a request seems suspicious, contact the organization using a website, app, or phone number you already trust."
+      ],
+      "misconceptions": [
+        "Poor spelling is a reliable way to identify phishing; many phishing emails are well written.",
+        "A familiar logo or sender name proves an email is genuine.",
+        "Every urgent email is phishing, or an email without obvious warning signs is safe.",
+        "Hovering over a link or checking the sender address alone guarantees safety."
+      ],
+      "must_keep": [
+        "Look for unexpected requests for sensitive information, money, links, or attachments.",
+        "Check the actual sender address and link destination, not just what is displayed.",
+        "When in doubt, verify independently instead of replying or using the email’s links or contact details."
+      ],
+      "uncertain": [],
+      "examples": [
+        "An email claiming your account will be closed unless you sign in immediately through its link."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Here is how to spot a phishing email before you act.",
+    "First, flag unexpected links, attachments, or requests for money, passwords, or codes. Pressure to act quickly is another warning sign.",
+    "Second, check the full sender address for lookalike domains. Check where a link leads without opening it.",
+    "A common mistake is trusting a familiar name or visible link words. Neither proves what lies underneath.",
+    "Third, verify suspicious requests through a trusted app, website, or phone number you find yourself. Do not reply or use the email's contact details.",
+    "Check the request, inspect the address and link, then verify independently. Try those steps before acting on a suspicious email."
+  ],
+  "plan_obj": {
+    "title": "How to Spot a Phishing Email",
+    "parts": [
+      {
+        "voice_text": "Here is how to spot a phishing email before you act.",
+        "image_prompt": "Close view of a hand pausing above an unopened email on a laptop. The email has a simple message layout with a link shape and an attachment icon. Flat editorial ink illustration, clean background, thick outlines, matte paper texture, restrained palette, soft side lighting."
+      },
+      {
+        "voice_text": "First, flag unexpected links, attachments, or requests for money, passwords, or codes. Pressure to act quickly is another warning sign.",
+        "image_prompt": "Overhead view of hands examining an email on a tablet. The email shows shapes for a link, an attachment, a payment request, and a password field, with a clock beside them. Flat editorial ink illustration, clean background, thick outlines, matte paper texture, high-contrast lighting."
+      },
+      {
+        "voice_text": "Second, check the full sender address for lookalike domains. Preview link destinations without opening them, since appearances can deceive.",
+        "image_prompt": "Tight angled view of a hand opening sender details on an email screen. A fingertip pauses near a link while its destination preview appears separately. The link remains unopened. Use abstract marks without readable text. Flat editorial ink illustration, clean background, thick outlines, matte paper texture, cool even lighting."
+      },
+      {
+        "voice_text": "Warning signs are clues, not proof: urgency alone does not mean an email is phishing. An email without obvious red flags is not automatically safe.",
+        "image_prompt": "Two email screens side by side: one shows an urgent warning symbol, while the other looks ordinary. A hand pauses before interacting with either. Use abstract marks without readable text. Flat editorial ink illustration, clean background, thick outlines, matte paper texture, stark directional lighting."
+      },
+      {
+        "voice_text": "Third, verify suspicious requests through a trusted app, website, or phone number you find yourself. Email contact details could lead to impostors.",
+        "image_prompt": "Medium view of hands setting an email aside on a laptop while opening a trusted app directly on a phone. A contact card inside the email remains untouched. Flat editorial ink illustration, clean background, thick outlines, matte paper texture, gentle warm lighting."
+      },
+      {
+        "voice_text": "If you're unsure, don't reply or use the email's links or contact details. Confirm the request independently before acting.",
+        "image_prompt": "Overhead view of an untouched email on a laptop beside a phone with a trusted app opened independently. A hand reaches for the phone rather than the email. Flat editorial ink illustration, clean background, thick outlines, matte paper texture, balanced lighting."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, and a matte paper feel. Each image shows one practical check with hands and a clean background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the link check explicitly avoid opening the link.",
+      "Clarified why independent verification matters.",
+      "Aligned the pictures with the actions described."
+    ],
+    "palette": "midnight_neon",
+    "brief": "",
+    "audit_notes": [
+      "Part 4 repeated the advice to check sender names and link text. Replaced it with the distinction between warning signs and proof.",
+      "The ending repeated the earlier checklist. Changed it to a clear next step when an email seems suspicious."
+    ]
+  },
+  "after_review": [
+    "Here is how to spot a phishing email before you act.",
+    "First, flag unexpected links, attachments, or requests for money, passwords, or codes. Pressure to act quickly is another warning sign.",
+    "Second, check the full sender address for lookalike domains. Preview link destinations without opening them, since appearances can deceive.",
+    "A common mistake is trusting a familiar name or visible link words. Neither proves what lies underneath.",
+    "Third, verify suspicious requests through a trusted app, website, or phone number you find yourself. Email contact details could lead to impostors.",
+    "Check the request, inspect the address and link, then verify independently. Try those steps before acting on a suspicious email."
+  ],
+  "final": [
+    "Here is how to spot a phishing email before you act.",
+    "First, flag unexpected links, attachments, or requests for money, passwords, or codes. Pressure to act quickly is another warning sign.",
+    "Second, check the full sender address for lookalike domains. Preview link destinations without opening them, since appearances can deceive.",
+    "Warning signs are clues, not proof: urgency alone does not mean an email is phishing. An email without obvious red flags is not automatically safe.",
+    "Third, verify suspicious requests through a trusted app, website, or phone number you find yourself. Email contact details could lead to impostors.",
+    "If you're unsure, don't reply or use the email's links or contact details. Confirm the request independently before acting."
+  ],
+  "code": {
+    "words": 116,
+    "target_words": 75,
+    "part_words": [
+      11,
+      20,
+      19,
+      25,
+      22,
+      19
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 116 words, target about 75 (30s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 3,
+      "density": 2
+    },
+    "filler": [
+      "Here is how to spot a phishing email before you act."
+    ],
+    "jargon": [
+      "phishing",
+      "lookalike domains",
+      "link destinations"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "The script is about 116 words -> too long to deliver clearly in 30 seconds.",
+      "Preview link destinations without opening them -> does not tell a beginner how to check where a link goes.",
+      "Email contact details could lead to impostors. -> repeats the warning already covered by the instruction to find a trusted contact method yourself.",
+      "Confirm the request independently before acting. -> repeats the preceding instructions instead of adding a stronger payoff."
+    ],
+    "missing": [
+      "A script that fits 30 seconds at an understandable speaking pace."
+    ],
+    "better_hook": "That urgent email could be a trap—check these three things before you act.",
+    "verdict": "The advice is accurate and on-topic, but the slow hook, unexplained terms, and repetition make it too dense for 30 seconds."
+  }
+}

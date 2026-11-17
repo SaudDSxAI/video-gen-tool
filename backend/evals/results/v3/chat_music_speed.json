@@ -1,0 +1,233 @@
+{
+  "id": "chat_music_speed",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.0707,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "video about how ChatGPT remembers a conversation (context window)"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: a video about how ChatGPT remembers a conversation through its context window.\n\n→ What should the main point be?"
+    },
+    {
+      "role": "owner",
+      "text": "music at 5 percent and voice speed 1.2x"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: music at *5%* and voice speed at *1.2x*.\n\n→ What should the main point be?"
+    },
+    {
+      "role": "owner",
+      "text": "main point: it does not really remember, it re-reads the chat each time"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: it does not really remember; it re-reads the chat each time."
+    }
+  ],
+  "decisions": {
+    "topic": "How ChatGPT remembers a conversation (context window)",
+    "music_volume": "5%",
+    "speed": "1.2x",
+    "points": "It does not really remember; it re-reads the chat each time"
+  },
+  "msg": 3,
+  "replies": [
+    {
+      "owner": "video about how ChatGPT remembers a conversation (context window)",
+      "reply": "Noted: a video about how ChatGPT remembers a conversation through its context window.\n\n→ What should the main point be?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "How ChatGPT remembers a conversation (context window)"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → How ChatGPT remembers a conversation (context window)"
+      ]
+    },
+    {
+      "owner": "music at 5 percent and voice speed 1.2x",
+      "reply": "Noted: music at *5%* and voice speed at *1.2x*.\n\n→ What should the main point be?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "music_volume",
+          "value": "5%"
+        },
+        {
+          "op": "set",
+          "key": "speed",
+          "value": "1.2x"
+        }
+      ],
+      "notes": [
+        "• *Added:* Music volume → 5%",
+        "• *Added:* Voice speed → 1.2x"
+      ]
+    },
+    {
+      "owner": "main point: it does not really remember, it re-reads the chat each time",
+      "reply": "Noted: it does not really remember; it re-reads the chat each time.",
+      "ops": [
+        {
+          "op": "set",
+          "key": "points",
+          "value": "It does not really remember; it re-reads the chat each time"
+        }
+      ],
+      "notes": [
+        "• *Added:* Main points → It does not really remember; it re-reads the chat each time"
+      ]
+    }
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: How ChatGPT remembers a conversation (context window)\n- Main points: It does not really remember; it re-reads the chat each time\n- Music volume: 5%\n- Voice speed: 1.2x\n\nThe planning conversation (follow what the owner agreed to):\nOwner: video about how ChatGPT remembers a conversation (context window)\nOwner: music at 5 percent and voice speed 1.2x\nOwner: main point: it does not really remember, it re-reads the chat each time",
+  "brief": "- Topic: How ChatGPT remembers a conversation (context window)\n- Main points: It does not really remember; it re-reads the chat each time",
+  "owner_points": [
+    "It does not really remember; it re-reads the chat each time"
+  ],
+  "vplan": {
+    "topic": "How ChatGPT remembers a conversation (context window)",
+    "seconds": 20,
+    "parts": 4,
+    "style": "myth",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.2,
+    "music_id": "m2",
+    "music_volume": 0.05,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "The myth-buster style fits the contrast between seeming to remember and re-reading the chat. Twenty seconds keeps this single idea focused. Nova's energetic delivery suits the short explanation. The upbeat music supports that energy at the requested 5% volume."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: How ChatGPT remembers a conversation (context window)\n- Main points: It does not really remember; it re-reads the chat each time",
+    "facts": {
+      "core_answer": "ChatGPT follows a conversation because earlier messages are supplied as context when it generates a reply—not because it remembers the whole chat like a person. Its context window has a size limit, so older parts may be omitted or summarized.",
+      "key_facts": [
+        "For each reply, ChatGPT receives the current message and available earlier conversation as input; in that sense, it re-reads the chat it is given.",
+        "A context window is the limited amount of text the model can consider at once, measured in tokens—small pieces of text.",
+        "If a conversation exceeds that limit, earlier messages may be left out or summarized, so details can be lost.",
+        "Optional saved memory is separate from the context window: it can retain selected information across conversations."
+      ],
+      "misconceptions": [
+        "ChatGPT always has the entire conversation in view.",
+        "The model remembers a chat continuously, the way a person does.",
+        "A context window and optional saved memory are the same thing."
+      ],
+      "must_keep": [
+        "ChatGPT uses earlier messages supplied with a reply rather than relying on human-like memory.",
+        "The context window limits how much of the conversation it can consider."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": [
+        "It does not really remember; it re-reads the chat each time"
+      ]
+    }
+  },
+  "locked": [
+    "music",
+    "topic",
+    "voice"
+  ],
+  "errors": [
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "draft": [
+    "Most people think ChatGPT remembers chats like a person.",
+    "Not quite. It re-reads earlier messages supplied with each new question.",
+    "Its context window limits how much conversation it can consider.",
+    "Your earlier lunch choice may vanish. ChatGPT follows supplied messages, not human-like memory."
+  ],
+  "plan_obj": {
+    "title": "How ChatGPT Follows a Chat",
+    "parts": [
+      {
+        "voice_text": "ChatGPT can use your earlier words without remembering them.",
+        "image_prompt": "Earlier message cards appear beside a ChatGPT reply, while a human-style memory symbol is crossed out. Simple flat illustration, no readable text."
+      },
+      {
+        "voice_text": "For each reply, it re-reads the messages it receives.",
+        "image_prompt": "A new message card and available earlier message cards enter ChatGPT together. A reply card comes out. Simple flat illustration, no readable text."
+      },
+      {
+        "voice_text": "Its context window limits how much chat it can see at once.",
+        "image_prompt": "A bounded window holds only some message cards, with others outside it. Simple flat illustration, no readable text."
+      },
+      {
+        "voice_text": "Older messages can drop out; repeat important details when ChatGPT misses them.",
+        "image_prompt": "An older message card falls outside the window. A person sends that detail again in a new message card. Simple flat illustration, no readable text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills and a matte paper feel. Each picture contrasts the mistaken idea of continuous memory with the messages actually available for a reply.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified the context window and tokens.",
+      "Showed that older messages can be omitted or summarized while keeping the lunch example."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "- Topic: How ChatGPT remembers a conversation (context window)\n- Main points: It does not really remember; it re-reads the chat each time",
+    "audit_notes": [
+      "Replaced the general opening with a concrete hook.",
+      "Removed the filler phrase “Not quite.”",
+      "Simplified the context-window explanation and removed unnecessary jargon.",
+      "Removed the lunch example and repetitive ending; added a practical payoff."
+    ]
+  },
+  "after_review": [
+    "Most people think ChatGPT remembers chats like a person.",
+    "Not quite. For each reply, it re-reads the messages supplied.",
+    "Its context window has limited space for tokens, small pieces of text.",
+    "Old messages may be omitted or summarized, losing your lunch choice. ChatGPT follows what's supplied."
+  ],
+  "final": [
+    "ChatGPT can use your earlier words without remembering them.",
+    "For each reply, it re-reads the messages it receives.",
+    "Its context window limits how much chat it can see at once.",
+    "Older messages can drop out; repeat important details when ChatGPT misses them."
+  ],
+  "code": {
+    "words": 42,
+    "target_words": 46,
+    "part_words": [
+      9,
+      9,
+      12,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 5,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 4,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [],
+    "missing": [],
+    "better_hook": "ChatGPT doesn't remember your chat—it rereads what fits.",
+    "verdict": "Clear, accurate, and ready to record, though a sharper opening and ending would make it more memorable."
+  }
+}

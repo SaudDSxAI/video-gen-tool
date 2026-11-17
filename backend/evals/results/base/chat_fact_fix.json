@@ -1,0 +1,326 @@
+{
+  "id": "chat_fact_fix",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.1017,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "make a video on what an operating system does"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: a video on what an operating system does.\n\n→ Who is the video for?"
+    },
+    {
+      "role": "owner",
+      "text": "hook: your phone is running a manager you never see"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted the *hook*: “Your phone is running a manager you never see.”\n\n→ Who is the video for?"
+    },
+    {
+      "role": "owner",
+      "text": "also mention that Android is based on the Linux kernel"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: mention that *Android is based on the Linux kernel*.\n\n→ What else should the video say?"
+    },
+    {
+      "role": "owner",
+      "text": "45 seconds, friendly teacher style, captions on"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: *45 seconds*, *friendly teacher* style, and *captions on*.\n\n→ What else should the video say?"
+    }
+  ],
+  "decisions": {
+    "topic": "what an operating system does",
+    "hook": "Your phone is running a manager you never see",
+    "facts": "Android is based on the Linux kernel",
+    "length": "45 seconds",
+    "style": "Friendly teacher",
+    "captions": "on"
+  },
+  "msg": 4,
+  "replies": [
+    {
+      "owner": "make a video on what an operating system does",
+      "reply": "Noted: a video on what an operating system does.\n\n→ Who is the video for?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "what an operating system does"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → what an operating system does"
+      ]
+    },
+    {
+      "owner": "hook: your phone is running a manager you never see",
+      "reply": "Noted the *hook*: “Your phone is running a manager you never see.”\n\n→ Who is the video for?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "hook",
+          "value": "Your phone is running a manager you never see"
+        }
+      ],
+      "notes": [
+        "• *Added:* Hook → Your phone is running a manager you never see"
+      ]
+    },
+    {
+      "owner": "also mention that Android is based on the Linux kernel",
+      "reply": "Noted: mention that *Android is based on the Linux kernel*.\n\n→ What else should the video say?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "facts",
+          "value": "Android is based on the Linux kernel"
+        }
+      ],
+      "notes": [
+        "• *Added:* Facts to use → Android is based on the Linux kernel"
+      ]
+    },
+    {
+      "owner": "45 seconds, friendly teacher style, captions on",
+      "reply": "Noted: *45 seconds*, *friendly teacher* style, and *captions on*.\n\n→ What else should the video say?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "length",
+          "value": "45 seconds"
+        },
+        {
+          "op": "set",
+          "key": "style",
+          "value": "Friendly teacher"
+        },
+        {
+          "op": "set",
+          "key": "captions",
+          "value": "on"
+        }
+      ],
+      "notes": [
+        "• *Added:* Length → 45 seconds",
+        "• *Added:* Style → Friendly teacher",
+        "• *Added:* Captions → on"
+      ]
+    }
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: what an operating system does\n- Hook: Your phone is running a manager you never see\n- Style: Friendly teacher\n- Length: 45 seconds\n- Facts to use: Android is based on the Linux kernel\n- Captions: on\n\nThe planning conversation (follow what the owner agreed to):\nOwner: make a video on what an operating system does\nOwner: hook: your phone is running a manager you never see\nOwner: also mention that Android is based on the Linux kernel\nOwner: 45 seconds, friendly teacher style, captions on",
+  "brief": "- Topic: what an operating system does\n- Hook: Your phone is running a manager you never see\n- Facts to use: Android is based on the Linux kernel",
+  "owner_points": [
+    "Your phone is running a manager you never see",
+    "Android is based on the Linux kernel"
+  ],
+  "vplan": {
+    "topic": "what an operating system does",
+    "seconds": 45,
+    "parts": 9,
+    "style": "teacher",
+    "image_quality": "medium",
+    "voice": "sage",
+    "voice_energy": "normal",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": true,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "The friendly teacher style matches the owner's choice and keeps the explanation approachable.",
+      "Forty-five seconds allows room for the hook and the requested fact, with nine pictures at about five seconds each.",
+      "Sage is a steady voice suited to teaching.",
+      "The upbeat music should keep the pace lively while staying quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: what an operating system does\n- Hook: Your phone is running a manager you never see\n- Facts to use: Android is based on the Linux kernel",
+    "facts": {
+      "core_answer": "An operating system is the software that manages a device’s hardware and provides the services apps need to run. It also helps you interact with the device.",
+      "key_facts": [
+        "The operating system coordinates hardware resources such as processing time, memory and storage.",
+        "Its kernel is the core that manages access to hardware and helps programs run without interfering with one another.",
+        "The operating system provides shared services, such as handling files and input, so each app does not have to control the hardware directly."
+      ],
+      "misconceptions": [
+        "An operating system is just the screen, icons or menus you see.",
+        "Apps normally control a device’s hardware entirely on their own.",
+        "The kernel and the entire operating system are exactly the same thing."
+      ],
+      "must_keep": [
+        "A phone’s operating system works like a mostly unseen manager, coordinating resources and apps.",
+        "Android is based on the Linux kernel."
+      ],
+      "uncertain": [],
+      "examples": [
+        "Android, the operating system on many phones, is based on the Linux kernel."
+      ],
+      "owner_points": [
+        "Your phone is running a manager you never see",
+        "Android is based on the Linux kernel"
+      ]
+    }
+  },
+  "locked": [
+    "captions",
+    "length",
+    "style",
+    "topic"
+  ],
+  "draft": [
+    "Your phone is running a manager you never see. That manager is its operating system.",
+    "Here is the simple version. It manages the hardware and provides what apps need to run.",
+    "Think of it sharing processing time between apps, while also managing memory and storage.",
+    "At its center is the kernel, the core that controls access to hardware.",
+    "That control helps programs run without interfering with one another.",
+    "The operating system also handles shared jobs, including files and input. Apps need not control hardware directly.",
+    "It helps you interact with the device, too. This is easier than it sounds.",
+    "For example, Android is based on the Linux kernel.",
+    "So the unseen manager keeps hardware, apps and your actions working together."
+  ],
+  "plan_obj": {
+    "title": "What an Operating System Does",
+    "parts": [
+      {
+        "voice_text": "Your phone is running a manager you never see. That manager is its operating system.",
+        "image_prompt": "A phone cutaway showing a central software layer between simple app tiles and hardware components. Centered composition, straight-on view, soft lighting, deep teal background, tangerine accents and mint details. Flat editorial ink illustration with thick dark outlines, matte paper texture, and no text."
+      },
+      {
+        "voice_text": "Here is the simple version. It manages the hardware and provides what apps need to run.",
+        "image_prompt": "Close view of a phone diagram: app tiles above a broad software layer, with a processor, memory block and storage block below it. Clear vertical arrangement, warm even lighting, off-white background with deep teal and tangerine fills. Flat editorial ink illustration, thick dark outlines, matte paper texture, no text."
+      },
+      {
+        "voice_text": "Think of it like a manager dividing processing time and organizing memory and storage.",
+        "image_prompt": "Overhead view of three app tiles connected through one central operating system layer to a processor, memory block and storage block. Orderly paths show the shared resources, with no arrows or labels. Crisp lighting, mint background, deep teal outlines and tangerine highlights. Flat editorial ink illustration, matte paper texture, no text."
+      },
+      {
+        "voice_text": "Let us look at its kernel, the core that manages access to hardware.",
+        "image_prompt": "Tight cutaway of a device diagram, focused on a small central kernel layer between app areas and distinct hardware blocks. Symmetrical composition, low camera angle, focused lighting, deep teal background with mint and off-white fills. Flat editorial ink illustration, thick dark outlines, matte paper texture, no text."
+      },
+      {
+        "voice_text": "That control helps programs run without interfering with one another.",
+        "image_prompt": "Two separate program areas inside a phone diagram, each with a clear path through the central kernel layer toward shared hardware. Wide composition, straight-on view, gentle lighting, off-white background with teal divisions and tangerine accents. Flat editorial ink illustration, thick dark outlines, matte paper texture, no text."
+      },
+      {
+        "voice_text": "It also provides shared services, such as handling files, so apps need not control hardware directly.",
+        "image_prompt": "A close view of two app tiles using one shared operating system layer, which connects to a file stack. Simple paths pass through the shared layer rather than directly to the hardware. Mint background, warm side lighting, deep teal and tangerine fills. Flat editorial ink illustration, thick dark outlines, matte paper texture, no text."
+      },
+      {
+        "voice_text": "It helps you interact with the device, too. It handles input such as your taps.",
+        "image_prompt": "A simple stylised hand touches a phone screen, with the touch shown passing through an operating system layer to the device hardware. Angled close-up, clean background, bright even lighting, off-white and mint fills with deep teal outlines. Flat editorial ink illustration, matte paper texture, no text."
+      },
+      {
+        "voice_text": "For example, Android is a phone operating system based on the Linux kernel.",
+        "image_prompt": "A phone cutaway with a broad operating system layer built around a distinct central kernel core, connected to hardware beneath. Three-quarter view, uncluttered composition, soft lighting, deep teal background with tangerine and mint fills. Flat editorial ink illustration, thick dark outlines, matte paper texture, no text or logos."
+      },
+      {
+        "voice_text": "Android is one example of an operating system bringing hardware, apps and your actions together.",
+        "image_prompt": "Wide view of a phone diagram with a hand touching its screen, app tiles above a central operating system layer, and hardware blocks below. One clear connected structure, balanced composition, gentle lighting, off-white background with deep teal, mint and tangerine fills. Flat editorial ink illustration, thick dark outlines, matte paper texture, no text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, and a matte paper feel. Each clean composition isolates one step in the explanation, with a different camera distance and mood.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the resource-sharing comparison sound more natural.",
+      "Added the requested gentle transition into the kernel explanation.",
+      "Explained input with a familiar action.",
+      "Identified Android as an operating system."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "- Topic: what an operating system does\n- Hook: Your phone is running a manager you never see\n- Facts to use: Android is based on the Linux kernel",
+    "audit_notes": [
+      "The lines about shared services and interaction overlapped. I kept files in the shared-services line and moved taps to the interaction line, updating the image prompt to match.",
+      "“This is easier than it sounds” added no information, so I replaced it with a concrete point about input.",
+      "The final “So” did not follow directly from the Android example. I made the ending connect that example to the main idea."
+    ]
+  },
+  "after_review": [
+    "Your phone is running a manager you never see. That manager is its operating system.",
+    "Here is the simple version. It manages the hardware and provides what apps need to run.",
+    "Think of it like a manager dividing processing time and organizing memory and storage.",
+    "Let us look at its kernel, the core that manages access to hardware.",
+    "That control helps programs run without interfering with one another.",
+    "It also handles shared jobs, including files and input like your taps. Apps need not control hardware directly.",
+    "It helps you interact with the device, too. This is easier than it sounds.",
+    "For example, Android is a phone operating system based on the Linux kernel.",
+    "So the unseen manager keeps hardware, apps and your actions working together."
+  ],
+  "final": [
+    "Your phone is running a manager you never see. That manager is its operating system.",
+    "Here is the simple version. It manages the hardware and provides what apps need to run.",
+    "Think of it like a manager dividing processing time and organizing memory and storage.",
+    "Let us look at its kernel, the core that manages access to hardware.",
+    "That control helps programs run without interfering with one another.",
+    "It also provides shared services, such as handling files, so apps need not control hardware directly.",
+    "It helps you interact with the device, too. It handles input such as your taps.",
+    "For example, Android is a phone operating system based on the Linux kernel.",
+    "Android is one example of an operating system bringing hardware, apps and your actions together."
+  ],
+  "code": {
+    "words": 127,
+    "target_words": 112,
+    "part_words": [
+      15,
+      16,
+      14,
+      13,
+      10,
+      16,
+      15,
+      13,
+      15
+    ],
+    "filler": [
+      "Here is the simple version.",
+      "Let us look at its kernel, the core that manages access to hardware."
+    ],
+    "issues": [
+      "Filler: \"Here is the simple version.\"",
+      "Filler: \"Let us look at its kernel, the core that manages access to hardware.\""
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 5,
+      "clarity": 3,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 3,
+      "ending": 2,
+      "owner": 5,
+      "density": 3
+    },
+    "filler": [
+      "Here is the simple version.",
+      "Android is one example of an operating system bringing hardware, apps and your actions together."
+    ],
+    "jargon": [
+      "hardware",
+      "processing time",
+      "memory",
+      "shared services"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"Let us look at its kernel\" -> an announcement interrupts the explanation.",
+      "\"It also provides shared services\" -> after the kernel sentence, “it” could mean the kernel or the whole operating system.",
+      "\"Android is one example of an operating system bringing hardware, apps and your actions together\" -> repeats the Android example instead of delivering a fresh payoff; the brief allows that example in only one short line.",
+      "\"Your phone is running a manager you never see\" through the final line -> about 127 words may feel rushed in 45 seconds with a friendly teaching pace."
+    ],
+    "missing": [],
+    "better_hook": "Your phone is running a manager you never see—its operating system.",
+    "verdict": "The script covers the requested facts, but needs plainer terms, a clearer shift back from the kernel, and a stronger ending."
+  }
+}

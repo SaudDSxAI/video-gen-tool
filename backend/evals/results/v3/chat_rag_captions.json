@@ -1,0 +1,261 @@
+{
+  "id": "chat_rag_captions",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.086,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "I want a video on RAG"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: the video topic is *RAG*.\n\n→ What should viewers learn about it?"
+    },
+    {
+      "role": "owner",
+      "text": "focus on why we need RAG and why a simple LLM is not enough"
+    },
+    {
+      "role": "assistant",
+      "text": "Sorry, I couldn't think that through just now. Please send that again."
+    },
+    {
+      "role": "owner",
+      "text": "captions on"
+    },
+    {
+      "role": "assistant",
+      "text": "*Captions* are on."
+    },
+    {
+      "role": "owner",
+      "text": "keep it 30 seconds"
+    },
+    {
+      "role": "assistant",
+      "text": "Sorry, I couldn't think that through just now. Please send that again."
+    }
+  ],
+  "decisions": {
+    "topic": "RAG",
+    "captions": "on",
+    "points": "Why we need RAG; why a simple LLM is not enough"
+  },
+  "msg": 4,
+  "replies": [
+    {
+      "owner": "I want a video on RAG",
+      "reply": "Noted: the video topic is *RAG*.\n\n→ What should viewers learn about it?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "RAG"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → RAG"
+      ]
+    },
+    {
+      "owner": "focus on why we need RAG and why a simple LLM is not enough",
+      "reply": "Sorry, I couldn't think that through just now. Please send that again.",
+      "ops": [],
+      "notes": []
+    },
+    {
+      "owner": "captions on",
+      "reply": "*Captions* are on.",
+      "ops": [
+        {
+          "op": "set",
+          "key": "captions",
+          "value": "on"
+        },
+        {
+          "op": "set",
+          "key": "points",
+          "value": "Why we need RAG; why a simple LLM is not enough"
+        }
+      ],
+      "notes": [
+        "• *Added:* Captions → on",
+        "• *Added:* Main points → Why we need RAG; why a simple LLM is not enough"
+      ]
+    },
+    {
+      "owner": "keep it 30 seconds",
+      "reply": "Sorry, I couldn't think that through just now. Please send that again.",
+      "ops": [],
+      "notes": []
+    }
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: RAG\n- Main points: Why we need RAG; why a simple LLM is not enough\n- Captions: on\n\nThe planning conversation (follow what the owner agreed to):\nOwner: I want a video on RAG\nOwner: focus on why we need RAG and why a simple LLM is not enough\nOwner: captions on\nOwner: keep it 30 seconds",
+  "brief": "- Topic: RAG\n- Main points: Why we need RAG; why a simple LLM is not enough",
+  "owner_points": [
+    "Why we need RAG; why a simple LLM is not enough"
+  ],
+  "vplan": {
+    "topic": "RAG",
+    "seconds": 30,
+    "parts": 6,
+    "style": "teacher",
+    "image_quality": "medium",
+    "voice": "sage",
+    "voice_energy": "normal",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": true,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A friendly teacher style makes the question approachable.",
+      "Thirty seconds gives the two requested points room without adding other angles.",
+      "Sage provides a steady voice for the explanation.",
+      "The upbeat track keeps the short video moving beneath the voice."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: RAG\n- Main points: Why we need RAG; why a simple LLM is not enough",
+    "facts": {
+      "core_answer": "RAG means retrieval-augmented generation: a system retrieves relevant information and gives it to a large language model (LLM) to help answer a question. It is useful because an LLM answering from its training alone may lack current or private information and can give plausible but incorrect answers.",
+      "key_facts": [
+        "An LLM generates answers from patterns learned during training; it does not automatically know every current, specialized, or private fact.",
+        "Retrieval finds information relevant to the question in an accessible source, such as a collection of documents.",
+        "Augmentation adds the retrieved information to the LLM’s input, and the LLM generates an answer using that context.",
+        "The quality of the answer still depends on what was retrieved and how well the LLM uses it."
+      ],
+      "misconceptions": [
+        "RAG retrains the LLM or permanently adds the retrieved facts to its memory.",
+        "RAG always searches the live internet.",
+        "Retrieved information guarantees that the answer is correct."
+      ],
+      "must_keep": [
+        "Explain why an LLM’s training alone may not be enough.",
+        "Explain the sequence: retrieve relevant information, provide it to the LLM, then generate an answer."
+      ],
+      "uncertain": [],
+      "examples": [
+        "A workplace assistant can retrieve a company policy before answering a question about it."
+      ],
+      "owner_points": [
+        "Why we need RAG; why a simple LLM is not enough"
+      ]
+    }
+  },
+  "locked": [
+    "captions",
+    "topic"
+  ],
+  "errors": [
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "draft": [
+    "Can RAG answer questions a language model never learned?",
+    "A language model uses training patterns, which may miss private or recent facts.",
+    "RAG means retrieval augmented generation, like checking notes before answering.",
+    "It finds relevant documents, passes them to the model, then generates an answer.",
+    "For example, it checks company policy before answering an employee.",
+    "Bad sources can mislead it, so RAG helps but cannot guarantee accuracy."
+  ],
+  "plan_obj": {
+    "title": "Why RAG Checks Before Answering",
+    "parts": [
+      {
+        "voice_text": "A chatbot can sound sure and still miss new facts.",
+        "image_prompt": "A chatbot gives a confident-looking answer while a newer document sits outside its reach. Clean background, simple flat illustration, no readable text."
+      },
+      {
+        "voice_text": "An LLM (large language model) answers using examples it learned from.",
+        "image_prompt": "A chatbot forms an answer from examples it learned from earlier. Clean background, simple flat illustration, no readable text."
+      },
+      {
+        "voice_text": "They can lack private facts and lead to convincing mistakes.",
+        "image_prompt": "Earlier examples sit apart from a private document the chatbot has not seen; its answer looks confident but is mistaken. Clean background, simple flat illustration, no readable text."
+      },
+      {
+        "voice_text": "RAG (retrieval-augmented generation) finds relevant information in available documents.",
+        "image_prompt": "A relevant document is selected from a small collection of available documents. Clean background, simple flat illustration, no readable text."
+      },
+      {
+        "voice_text": "It gives that information to the LLM, which answers. Wrong sources can mislead it.",
+        "image_prompt": "Information from a selected document flows to a chatbot, followed by an answer; a separate wrong document shows the risk of a poor source. Clean background, simple flat illustration, no readable text."
+      },
+      {
+        "voice_text": "RAG gives chatbots a chance to check relevant documents, not just trust old lessons.",
+        "image_prompt": "A chatbot checks a relevant document before answering, while its older learning remains in the background. Clean background, simple flat illustration, no readable text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes and a matte paper feel. Each image isolates one step on a clean background, with varied framing and lighting.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified why training alone can miss facts and how retrieval helps.",
+      "Reworked the ending to keep the example brief and avoid promising accuracy.",
+      "Matched each picture to its narration."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "- Topic: RAG\n- Main points: Why we need RAG; why a simple LLM is not enough",
+    "audit_notes": [
+      "Removed the repeated checking-notes comparison to make room for why training alone can fail.",
+      "Replaced the brief company-policy example and generic ending with a concrete payoff, while keeping the limit that poor sources can mislead."
+    ]
+  },
+  "after_review": [
+    "A chatbot can sound sure and still miss new facts.",
+    "RAG helps language models, tools that write answers from training patterns.",
+    "Training can miss private facts. Think of RAG like checking notes.",
+    "RAG means retrieval augmented generation. It finds relevant documents you can access.",
+    "It gives them to the model, which uses them to answer.",
+    "Company policy could help. RAG answers best with reliable information used well."
+  ],
+  "final": [
+    "A chatbot can sound sure and still miss new facts.",
+    "An LLM (large language model) answers using examples it learned from.",
+    "They can lack private facts and lead to convincing mistakes.",
+    "RAG (retrieval-augmented generation) finds relevant information in available documents.",
+    "It gives that information to the LLM, which answers. Wrong sources can mislead it.",
+    "RAG gives chatbots a chance to check relevant documents, not just trust old lessons."
+  ],
+  "code": {
+    "words": 68,
+    "target_words": 69,
+    "part_words": [
+      10,
+      11,
+      10,
+      9,
+      14,
+      14
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 3,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "\"They can lack private facts\" -> \"They\" is unclear: the previous sentence mentions both one LLM and multiple examples.",
+      "\"answers using examples it learned from\" -> Could suggest the model looks up training examples when answering, rather than generating from patterns it learned.",
+      "\"a chance to check relevant documents\" -> Suggests RAG verifies facts; it supplies documents, which may themselves be wrong."
+    ],
+    "missing": [],
+    "better_hook": "Your chatbot can sound certain while missing the facts that matter.",
+    "verdict": "The script covers the right sequence and fits the brief, but its pronoun and final claim need tightening before publication."
+  }
+}

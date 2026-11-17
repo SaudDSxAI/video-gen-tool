@@ -1,0 +1,135 @@
+"use client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, uploadFile } from "@/lib/api";
+import type { Media, Timeline } from "@/app/(app)/folders/studio/model";
+
+export type { Clip, Timeline, Track, Media } from "@/app/(app)/folders/studio/model";
+
+export type EditUpdate = { at: number; text: string };
+export type EditCommand = {
+  id: string; video: string; scene: string | null; at_s: number | null; text: string;
+  status: "pending" | "working" | "done" | "failed" | "question" | "cancelled"; created: number; updates: EditUpdate[];
+};
+export type EditScene = {
+  id: string; title: string; from: number; to: number; voice?: string; notes?: string;
+  start_s: number; end_s: number; clip: string | null; clip_mtime: number | null; thumb: string | null; thumb_v: number;
+  render: { state?: "queued" | "rendering" | "done" | "failed"; seconds?: number; error?: string; at?: number };
+};
+export type Span = { id: string; a: number; b: number; text?: string; name?: string };
+export type Mark = { id: string; at: number; name: string };
+export type EditMap = {
+  tracks?: { voice?: Span[]; text?: Span[]; sfx?: Mark[]; music?: Span[]; ambience?: Span[] };
+  changes?: { at: string; text: string }[];
+};
+
+export type ProgressStep = {
+  id: string; name: string; state: "waiting" | "working" | "done" | "needs_you" | "failed";
+  note?: string; at?: number; files?: { path: string; label?: string }[];
+};
+
+/** A file in this video's edit/imports (Media / Audio tab). src is relative to the video folder. */
+export type ImportItem = { src: string; name: string; media: Media; bytes: number; dur?: number | null };
+export type LibrarySound = { file: string; name: string; kind: "music" | "effect" | "voice"; bytes: number };
+
+export type EditState = {
+  path: string; title: string; channel: string | null; has_scenes: boolean; fps: number;
+  scenes: EditScene[]; map: EditMap; preview: string | null;
+  wave: { duration: number; peaks: number[] } | null;
+  final: { state: string; step?: string; error?: string; file?: string; seconds?: number; at?: number; progress?: number } | null;
+  timeline: Timeline;
+  frames: { fps: number; count: number; cols: number; rows: number; w: number; h: number; url: string; v: number } | null;
+  progress: { steps: ProgressStep[] }; preview_mtime: number | null; full_render: string | null;
+  commands: EditCommand[]; listening: { at: number; video: string | null; state: string } | null;
+  imports: ImportItem[];
+};
+
+/** The Studio page state. Polls so Claude's replies, new renders and export progress show up right away. */
+export function useEditState(path: string | null) {
+  return useQuery<EditState>({
+    queryKey: ["edit", path],
+    queryFn: () => api.get<EditState>(`/edit?path=${encodeURIComponent(path ?? "")}`),
+    enabled: !!path,
+    refetchInterval: 2000,
+  });
+}
+
+export function useSendCommand(path: string | null) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (b: { text: string; scene: string | null; at_s: number | null }) =>
+      api.post<EditCommand>("/edit/commands", { path, ...b }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["edit", path] }),
+  });
+}
+
+export function useCancelCommand(path: string | null) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.post<EditCommand>(`/edit/commands/${id}/cancel`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["edit", path] }),
+  });
+}
+
+/** Saves the timeline. `rev` = the version this edit was based on; the server answers 409 if it changed meanwhile. */
+export function useSaveTimeline(path: string | null) {
+  return useMutation({
+    mutationFn: (b: { timeline: Timeline; rev: number }) => api.put<{ saved: boolean; rev: number }>("/edit/timeline", { path, ...b }),
+  });
+}
+
+/** The Export button: builds the final video from the timeline and files it as the next version. */
+export type ExportOptions = { height?: number; fps?: number; quality?: "recommended" | "high" };
+export function useStartFinal(path: string | null) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (o: ExportOptions = {}) => api.post<{ queued: boolean }>("/edit/final", { path, ...o }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["edit", path] }),
+  });
+}
+
+/** Import: uploads a file into this video's edit/imports/. */
+export function useImportFile(path: string | null) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => uploadFile<ImportItem>("/edit/import", file, { path: path ?? "" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["edit", path] }),
+  });
+}
+
+/** Every sound already used in any video (studio/public) -- the Audio tab's library. */
+export function useSoundLibrary() {
+  return useQuery<LibrarySound[]>({ queryKey: ["edit-library"], queryFn: () => api.get<LibrarySound[]>("/edit/library"), staleTime: 300_000 });
+}
+
+/** Copies a library sound into this video's edit/imports; returns where it landed. */
+export function useLibraryUse(path: string | null) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: string) => api.post<ImportItem>("/edit/library/use", { path, file }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["edit", path] }),
+  });
+}
+
+/** Freeze frame: a still picture of a video at a source time, saved in edit/imports. */
+export function useFreeze(path: string | null) {
+  return useMutation({
+    mutationFn: (b: { src: string; at: number }) => api.post<ImportItem>("/edit/freeze", { path, ...b }),
+  });
+}
+
+/** Clip tools: reverse / extract audio / measure loudness / voice effects. New files land in edit/processed/. */
+export function useClipOp(path: string | null) {
+  return useMutation({
+    mutationFn: (b: { op: "reverse" | "extract" | "normalize" | "audiofx"; src: string; inp?: number; length?: number; fx?: string[] }) =>
+      api.post<{ src?: string; dur?: number | null; gain_db?: number }>("/edit/op", { path, ...b }),
+  });
+}
+
+/** Record voiceover: uploads the browser recording; the server turns it into an .m4a in edit/imports/. */
+export function useRecordVoice(path: string | null) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => uploadFile<ImportItem>("/edit/record", file, { path: path ?? "" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["edit", path] }),
+  });
+}

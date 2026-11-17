@@ -1,0 +1,256 @@
+{
+  "id": "chat_music_speed",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.0727,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "video about how ChatGPT remembers a conversation (context window)"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: *how ChatGPT remembers a conversation (context window)*.\n\n→ What main point do you want the video to make?"
+    },
+    {
+      "role": "owner",
+      "text": "music at 5 percent and voice speed 1.2x"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: *music volume 5%* and *voice speed 1.2x*.\n\n→ What main point do you want the video to make?"
+    },
+    {
+      "role": "owner",
+      "text": "main point: it does not really remember, it re-reads the chat each time"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: *it does not really remember; it re-reads the chat each time*.\n\n• More precisely, it uses the part of the chat that still fits in its context window.\n\n→ What should the opening line be?"
+    }
+  ],
+  "decisions": {
+    "topic": "How ChatGPT remembers a conversation (context window)",
+    "music_volume": "5%",
+    "speed": "1.2x",
+    "points": "It does not really remember; it re-reads the chat each time"
+  },
+  "msg": 3,
+  "replies": [
+    {
+      "owner": "video about how ChatGPT remembers a conversation (context window)",
+      "reply": "Noted: *how ChatGPT remembers a conversation (context window)*.\n\n→ What main point do you want the video to make?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "How ChatGPT remembers a conversation (context window)"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → How ChatGPT remembers a conversation (context window)"
+      ]
+    },
+    {
+      "owner": "music at 5 percent and voice speed 1.2x",
+      "reply": "Noted: *music volume 5%* and *voice speed 1.2x*.\n\n→ What main point do you want the video to make?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "music_volume",
+          "value": "5%"
+        },
+        {
+          "op": "set",
+          "key": "speed",
+          "value": "1.2x"
+        }
+      ],
+      "notes": [
+        "• *Added:* Music volume → 5%",
+        "• *Added:* Voice speed → 1.2x"
+      ]
+    },
+    {
+      "owner": "main point: it does not really remember, it re-reads the chat each time",
+      "reply": "Noted: *it does not really remember; it re-reads the chat each time*.\n\n• More precisely, it uses the part of the chat that still fits in its context window.\n\n→ What should the opening line be?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "points",
+          "value": "It does not really remember; it re-reads the chat each time."
+        }
+      ],
+      "notes": [
+        "• *Added:* Main points → It does not really remember; it re-reads the chat each time"
+      ]
+    }
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: How ChatGPT remembers a conversation (context window)\n- Main points: It does not really remember; it re-reads the chat each time\n- Music volume: 5%\n- Voice speed: 1.2x\n\nThe planning conversation (follow what the owner agreed to):\nOwner: video about how ChatGPT remembers a conversation (context window)\nOwner: music at 5 percent and voice speed 1.2x\nOwner: main point: it does not really remember, it re-reads the chat each time",
+  "brief": "- Topic: How ChatGPT remembers a conversation (context window)\n- Main points: It does not really remember; it re-reads the chat each time",
+  "owner_points": [
+    "It does not really remember; it re-reads the chat each time"
+  ],
+  "vplan": {
+    "topic": "How ChatGPT remembers a conversation (context window)",
+    "seconds": 30,
+    "parts": 6,
+    "style": "myth",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.2,
+    "music_id": "m2",
+    "music_volume": 0.05,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "The myth-buster style fits the contrast between seeming to remember and re-reading the chat.",
+      "Thirty seconds gives that one idea room to land without stretching it.",
+      "Nova’s lively delivery suits a quick, accessible explanation.",
+      "The upbeat track fits the energetic voice and will stay quiet beneath it."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: How ChatGPT remembers a conversation (context window)\n- Main points: It does not really remember; it re-reads the chat each time",
+    "facts": {
+      "core_answer": "ChatGPT follows a conversation by using earlier messages supplied with each new request, not by remembering them the way a person does. Its context window limits how much text it can use at once, so older parts of a long chat may no longer be available to it.",
+      "key_facts": [
+        "Context is the text supplied to the model for a response, including the current message and any earlier messages provided with it.",
+        "On each turn, ChatGPT processes the supplied conversation again to generate its next reply; it does not retain a human-like memory of the chat.",
+        "The context window is a limit on how much text the model can work with at once, measured in tokens—pieces of text.",
+        "When a chat exceeds that limit, older messages may be omitted or summarized, so ChatGPT may lose details from them."
+      ],
+      "misconceptions": [
+        "ChatGPT always has access to every message ever sent in a chat.",
+        "ChatGPT remembers conversations the way a person does.",
+        "A context window and a product's optional saved-memory feature are the same thing.",
+        "Older messages always disappear the moment the context window fills; a system may summarize them instead."
+      ],
+      "must_keep": [
+        "Each reply uses conversation context supplied for that turn, rather than human-like memory.",
+        "The context window limits how much of that context ChatGPT can use at once."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": [
+        "It does not really remember; it re-reads the chat each time"
+      ]
+    }
+  },
+  "locked": [
+    "music",
+    "topic",
+    "voice"
+  ],
+  "draft": [
+    "Most people think ChatGPT remembers a conversation like a person does.",
+    "That seems reasonable, but it is not quite right. ChatGPT uses the conversation text supplied with each new request.",
+    "That text includes your current message and any earlier messages provided with it. ChatGPT processes it again for each reply.",
+    "But the context window limits how much text it can use at once. That text is counted in tokens, or pieces of text.",
+    "In a long chat, older messages may be left out or summarized. Their details may then be unavailable.",
+    "If an early detail goes missing, a later reply may miss it. ChatGPT follows the supplied context, not a human memory."
+  ],
+  "plan_obj": {
+    "title": "How ChatGPT Follows a Conversation",
+    "parts": [
+      {
+        "voice_text": "ChatGPT can seem to remember a conversation like a person does.",
+        "image_prompt": "A chat screen beside a stylized person, both shown holding the same stack of message cards as if remembering them. Close frontal composition, warm indoor setting, soft lighting, teal and tangerine flat fills, thick dark outlines, matte paper texture. No readable text."
+      },
+      {
+        "voice_text": "But that resemblance is misleading. ChatGPT uses the conversation text supplied with each new request.",
+        "image_prompt": "The person is gone. A fresh bundle of message cards moves into a chat screen through one clear arrow. Medium side view, uncluttered desk setting, crisp lighting, mint and deep teal flat fills, thick dark outlines, matte paper texture. No readable text."
+      },
+      {
+        "voice_text": "That text includes your current message and any earlier messages provided with it. ChatGPT reads the supplied text again for each reply.",
+        "image_prompt": "A new message card joins earlier cards, and the supplied bundle flows into a chat screen before one reply card comes out. Overhead composition, plain background, bright off-white lighting, teal and mint flat fills, thick dark outlines, matte paper texture. No readable text."
+      },
+      {
+        "voice_text": "But the context window limits how much text it can use at once. That text is counted in tokens, or pieces of text.",
+        "image_prompt": "A chat screen receives small pieces of message cards through a clearly bounded rectangular opening. Tight angled view, simple studio setting, focused lighting, tangerine and deep teal flat fills, thick dark outlines, matte paper texture. No readable text."
+      },
+      {
+        "voice_text": "In a long chat, older messages may be left out or summarized. Their details may then be unavailable.",
+        "image_prompt": "A long row of message cards approaches a chat screen. Recent cards enter, while older cards either remain outside or combine into one smaller card. Wide horizontal composition, blank background, gentle lighting, mint and off-white flat fills, thick dark outlines, matte paper texture. No readable text."
+      },
+      {
+        "voice_text": "If you mentioned a favorite recipe early, ChatGPT might miss it later. Its apparent memory depends on the context supplied for that reply.",
+        "image_prompt": "An older message card marked with a simple bowl and spoon icon sits outside the bounded flow into a chat screen. The screen produces a reply card from the cards inside. Distant three-quarter view, sparse desk setting, calm lighting, deep teal and tangerine flat fills, thick dark outlines, matte paper texture. No readable text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, simple forms and a matte paper feel. Each picture contrasts the mistaken idea with the actual flow of conversation text.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the rereading step explicit.",
+      "Added one everyday example and matched the final picture to it.",
+      "Ended with the distinction between apparent memory and supplied context."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "- Topic: How ChatGPT remembers a conversation (context window)\n- Main points: It does not really remember; it re-reads the chat each time",
+    "audit_notes": [
+      "Replaced the unsupported claim about what most people think with a description of how ChatGPT can appear to remember.",
+      "Reworded the next sentence so it corrects that impression without denying that the impression exists."
+    ]
+  },
+  "after_review": [
+    "Most people think ChatGPT remembers a conversation like a person does.",
+    "That seems reasonable, but it is not quite right. ChatGPT uses the conversation text supplied with each new request.",
+    "That text includes your current message and any earlier messages provided with it. ChatGPT reads the supplied text again for each reply.",
+    "But the context window limits how much text it can use at once. That text is counted in tokens, or pieces of text.",
+    "In a long chat, older messages may be left out or summarized. Their details may then be unavailable.",
+    "If you mentioned a favorite recipe early, ChatGPT might miss it later. Its apparent memory depends on the context supplied for that reply."
+  ],
+  "final": [
+    "ChatGPT can seem to remember a conversation like a person does.",
+    "But that resemblance is misleading. ChatGPT uses the conversation text supplied with each new request.",
+    "That text includes your current message and any earlier messages provided with it. ChatGPT reads the supplied text again for each reply.",
+    "But the context window limits how much text it can use at once. That text is counted in tokens, or pieces of text.",
+    "In a long chat, older messages may be left out or summarized. Their details may then be unavailable.",
+    "If you mentioned a favorite recipe early, ChatGPT might miss it later. Its apparent memory depends on the context supplied for that reply."
+  ],
+  "code": {
+    "words": 112,
+    "target_words": 75,
+    "part_words": [
+      11,
+      15,
+      22,
+      23,
+      18,
+      23
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 112 words, target about 75 (30s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 4,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [
+      "But that resemblance is misleading."
+    ],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "\"ChatGPT can seem to remember a conversation like a person does.\" -> Accurate, but too gentle to stop a fast-scrolling viewer.",
+      "\"Its apparent memory depends on the context supplied for that reply.\" -> Restates the mechanism instead of ending on its practical consequence.",
+      "The 112-word script is likely to run over 30 seconds, even at 1.2× speed."
+    ],
+    "missing": [],
+    "better_hook": "Why can ChatGPT forget something you said earlier?",
+    "verdict": "Accurate and easy to follow, but it needs a sharper opening and a shorter cut for 30 seconds."
+  }
+}

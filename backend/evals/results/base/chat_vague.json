@@ -1,0 +1,233 @@
+{
+  "id": "chat_vague",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.0741,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "something about AI agents"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: *AI agents*.\n\n→ What should the video say about them?"
+    },
+    {
+      "role": "owner",
+      "text": "what do you suggest?"
+    },
+    {
+      "role": "assistant",
+      "text": "Here are a few angles for *AI agents*:\n\n• *A)* What they can do for you.\n• *B)* Where they can make mistakes.\n• *C)* A simple example of one at work.\n\n→ Which angle do you want?"
+    },
+    {
+      "role": "owner",
+      "text": "ok go with the first one"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: *what AI agents can do for you*.\n\n→ What should the video say they can do?"
+    }
+  ],
+  "decisions": {
+    "topic": "What AI agents can do for you"
+  },
+  "msg": 3,
+  "replies": [
+    {
+      "owner": "something about AI agents",
+      "reply": "Noted: *AI agents*.\n\n→ What should the video say about them?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "AI agents"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → AI agents"
+      ]
+    },
+    {
+      "owner": "what do you suggest?",
+      "reply": "Here are a few angles for *AI agents*:\n\n• *A)* What they can do for you.\n• *B)* Where they can make mistakes.\n• *C)* A simple example of one at work.\n\n→ Which angle do you want?",
+      "ops": [],
+      "notes": []
+    },
+    {
+      "owner": "ok go with the first one",
+      "reply": "Noted: *what AI agents can do for you*.\n\n→ What should the video say they can do?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "What AI agents can do for you"
+        }
+      ],
+      "notes": [
+        "• *Changed:* Topic → What AI agents can do for you"
+      ]
+    }
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: What AI agents can do for you\n\nThe planning conversation (follow what the owner agreed to):\nOwner: something about AI agents\nOwner: what do you suggest?\nOwner: ok go with the first one",
+  "brief": "- Topic: What AI agents can do for you",
+  "owner_points": [],
+  "vplan": {
+    "topic": "What AI agents can do for you",
+    "seconds": 30,
+    "parts": 6,
+    "style": "friendly",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A friendly style makes the topic approachable.",
+      "Thirty seconds gives it a quick introduction without adding extra angles.",
+      "Coral brings a warm, lively voice.",
+      "The upbeat track suits that energy and will stay quiet beneath the voice."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: What AI agents can do for you",
+    "facts": {
+      "core_answer": "AI agents can help you complete multi-step tasks: they can gather and organize information, create drafts, and, when connected to tools you authorize, take actions on your behalf. They work toward a goal with some autonomy, but they can make mistakes, so you should review important results and decisions.",
+      "key_facts": [
+        "An AI agent is software that works toward a goal with some autonomy, rather than only answering one prompt at a time.",
+        "It can break a task into steps, use information it finds or is given, and adjust its next step based on results.",
+        "When connected to tools, it can do more than generate text; what it can access or change depends on its permissions.",
+        "Its output and actions are not guaranteed to be correct, so important work needs human review."
+      ],
+      "misconceptions": [
+        "AI agents always get facts right or complete tasks successfully.",
+        "An agent can access your accounts or take actions without being given access.",
+        "Using an agent means you no longer need to review consequential decisions."
+      ],
+      "must_keep": [
+        "Agents work toward a goal across multiple steps.",
+        "Tool access and actions depend on permissions.",
+        "People should check important results and actions."
+      ],
+      "uncertain": [],
+      "examples": [
+        "With permission, an agent could check available meeting times and draft an invitation."
+      ],
+      "owner_points": []
+    }
+  },
+  "locked": [
+    "topic"
+  ],
+  "draft": [
+    "What can AI agents do for you beyond answering a question? They work toward your goal across several steps.",
+    "They break down a task, use information, then adjust based on what happens.",
+    "They can gather and organize details, or draft something for you.",
+    "With tools you authorize, they can act, but only within your permissions.",
+    "For example, they could check meeting times and draft an invitation. They can still make mistakes.",
+    "So check important results and actions yourself. You get help with the work while keeping the final say."
+  ],
+  "plan_obj": {
+    "title": "What AI Agents Can Do for You",
+    "parts": [
+      {
+        "voice_text": "AI agents are software that work toward your goal across several steps, not just one reply. They make some choices along the way.",
+        "image_prompt": "Flat editorial ink illustration of a person at a kitchen table, looking at a laptop. On its screen, one goal shape leads into a short sequence of connected task shapes. Soft morning light, deep teal and off-white with a tangerine accent, thick dark outlines and matte paper texture."
+      },
+      {
+        "voice_text": "They break down a task, use information, then adjust based on what happens.",
+        "image_prompt": "Flat editorial ink illustration of a person using a tablet at a tidy desk. Its screen shows a task branching into small steps, an information card, and a path turning toward the next step. Gentle daylight, mint and deep teal with a restrained tangerine accent, thick dark outlines and matte paper texture."
+      },
+      {
+        "voice_text": "They can gather and organize details, or draft something for you.",
+        "image_prompt": "Flat editorial ink illustration of a person at a welcoming home workspace. On the computer screen, scattered information cards form neat groups beside a draft document shape. Warm afternoon light, off-white and mint with deep teal outlines and a small tangerine accent, matte paper texture."
+      },
+      {
+        "voice_text": "With tools you authorize, they can take action, but only within your permissions.",
+        "image_prompt": "Flat editorial ink illustration of a person tapping a permission control on a laptop. On screen, a workflow reaches one unlocked tool while another remains closed. Soft indoor light, deep teal and off-white with tangerine accents, thick dark outlines and matte paper texture."
+      },
+      {
+        "voice_text": "With your permission, they could check meeting times and draft an invitation. They can still make mistakes.",
+        "image_prompt": "Flat editorial ink illustration of a person reviewing a laptop at a small cafe table. Its screen shows an unlabeled calendar grid beside a draft invitation shape, with one selected time conflicting with another marked block. Warm window light, mint and off-white with tangerine highlights and deep teal outlines, matte paper texture."
+      },
+      {
+        "voice_text": "So check important results and actions yourself. You get help with the work while keeping the final say.",
+        "image_prompt": "Flat editorial ink illustration of a person calmly reviewing a laptop at a home desk. The screen shows a completed workflow ending at an approval control under the person's hand. Gentle evening light, deep teal and off-white with mint and tangerine accents, thick dark outlines and matte paper texture."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, simple characters and a matte paper feel. Each scene feels warm and everyday, with one clear screen-based idea and an uncluttered composition.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified that agents are software working through several steps with some autonomy.",
+      "Made permission explicit in the meeting example.",
+      "Added people to the everyday scenes to match the picture brief."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "- Topic: What AI agents can do for you",
+    "audit_notes": []
+  },
+  "after_review": [
+    "AI agents are software that work toward your goal across several steps, not just one reply. They make some choices along the way.",
+    "They break down a task, use information, then adjust based on what happens.",
+    "They can gather and organize details, or draft something for you.",
+    "With tools you authorize, they can take action, but only within your permissions.",
+    "With your permission, they could check meeting times and draft an invitation. They can still make mistakes.",
+    "So check important results and actions yourself. You get help with the work while keeping the final say."
+  ],
+  "final": [
+    "AI agents are software that work toward your goal across several steps, not just one reply. They make some choices along the way.",
+    "They break down a task, use information, then adjust based on what happens.",
+    "They can gather and organize details, or draft something for you.",
+    "With tools you authorize, they can take action, but only within your permissions.",
+    "With your permission, they could check meeting times and draft an invitation. They can still make mistakes.",
+    "So check important results and actions yourself. You get help with the work while keeping the final say."
+  ],
+  "code": {
+    "words": 95,
+    "target_words": 75,
+    "part_words": [
+      23,
+      13,
+      11,
+      13,
+      17,
+      18
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 95 words, target about 75 (30s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 5,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 3
+    },
+    "filler": [
+      "They make some choices along the way."
+    ],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "\"AI agents are software that work toward your goal across several steps, not just one reply.\" -> Accurate, but a definition is a slow opening for a fast-scrolling audience.",
+      "\"With tools you authorize\" / \"With your permission\" -> Repeats the permission point in consecutive sentences.",
+      "\"while keeping the final say\" -> Could imply you approve every action before it happens; an authorized agent may act before you review it.",
+      "\"AI agents are software\" through \"the final say\" -> About 95 words is tight for a natural 30-second read."
+    ],
+    "missing": [],
+    "better_hook": "AI agents don't just answer questions—they can work through a task for you.",
+    "verdict": "The script covers the topic clearly, but needs a stronger opening and a tighter read for 30 seconds."
+  }
+}

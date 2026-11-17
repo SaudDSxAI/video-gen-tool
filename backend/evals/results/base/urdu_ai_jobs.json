@@ -1,0 +1,168 @@
+{
+  "id": "urdu_ai_jobs",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0852,
+  "request": "Video in Urdu: kya AI hamari jobs le lega? Calm style.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Will AI take our jobs?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "calm",
+    "image_quality": "medium",
+    "voice": "sage",
+    "voice_energy": "calm",
+    "voice_speed": 1.0,
+    "music_id": "m1",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "Urdu",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A calm style fits the tone you requested for this question.",
+      "Thirty seconds gives the idea room to breathe without making the Short too long.",
+      "Sage provides a steady voice for an Urdu narration.",
+      "The calm track matches the tone and will stay quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "AI will take over some tasks and may eliminate some jobs, but it will also change many jobs rather than replace them entirely. Whether employment grows or shrinks overall depends on how employers use AI, how demand changes, and how workers and institutions adapt.",
+      "key_facts": [
+        "A job is a bundle of tasks; AI may automate some tasks without replacing the whole job.",
+        "Automation means software performs work people previously did, which can reduce demand for some roles.",
+        "Complementarity means AI helps people do their work, which can change roles or increase demand for them.",
+        "The effects will differ across occupations and workers; new opportunities do not automatically reach people whose jobs are lost."
+      ],
+      "misconceptions": [
+        "AI will replace every worker.",
+        "AI cannot cause job losses because people will always supervise it.",
+        "Every job lost to AI will automatically be replaced by a new job for the same worker.",
+        "The technology alone determines employment; employers’ choices and economic conditions do not matter."
+      ],
+      "must_keep": [
+        "Distinguish automating tasks from eliminating whole jobs.",
+        "Acknowledge real displacement without claiming that all jobs will disappear.",
+        "Do not promise a particular overall employment outcome."
+      ],
+      "uncertain": [
+        "The number and types of jobs AI will create or eliminate, and how quickly, vary by place, industry, and future decisions."
+      ],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "کیا اے آئی ہماری نوکریاں لے لے گی؟ جواب سمجھنے کے لیے کام کو ذرا قریب سے دیکھیں۔",
+    "ہر نوکری میں کئی کام ہوتے ہیں۔ اے آئی کچھ کام سنبھال سکتی ہے، پوری نوکری نہیں۔",
+    "جب سافٹ ویئر انسان کا پرانا کام کرے، تو بعض نوکریوں کی ضرورت کم ہو سکتی ہے۔",
+    "لیکن اے آئی لوگوں کی مدد بھی کر سکتی ہے۔ تب نوکری بدلتی ہے، یا اس کی ضرورت بڑھتی ہے۔",
+    "مثلاً دفتری کام میں اے آئی مسودہ بنا سکتی ہے، جبکہ ملازم اسے جانچتا ہے۔",
+    "اثر سب پر یکساں نہیں ہوگا، اور کھوئی نوکری کی جگہ نئی ملنا یقینی نہیں۔ مجموعی نتیجہ اداروں کے فیصلوں، کام کی مانگ اور لوگوں کو ملنے والی مدد پر منحصر ہے۔"
+  ],
+  "plan_obj": {
+    "title": "کیا اے آئی ہماری نوکریاں لے لے گی؟",
+    "parts": [
+      {
+        "voice_text": "کیا اے آئی ہماری نوکریاں لے لے گی؟ جواب سمجھنے کے لیے کام کو ذرا قریب سے دیکھیں۔",
+        "image_prompt": "A single desk with a computer beside several distinct work cards, viewed from a calm, wide angle. Flat editorial ink illustration, thick dark outlines, matte paper texture, gentle light, deep teal and mint tones, generous empty space."
+      },
+      {
+        "voice_text": "ہر نوکری میں کئی کام ہوتے ہیں۔ اے آئی کچھ کام سنبھال سکتی ہے، پوری نوکری نہیں۔",
+        "image_prompt": "Close view of a computer handling one card from a small group of work cards while the remaining cards stay neatly on a desk. Flat editorial ink illustration, thick dark outlines, matte paper texture, soft light, mint and off-white tones, spacious composition."
+      },
+      {
+        "voice_text": "جب سافٹ ویئر انسان کا پرانا کام کرے، تو بعض نوکریوں کی ضرورت کم ہو سکتی ہے۔",
+        "image_prompt": "A quiet workplace seen from above, with one work card moving from a human workspace to a computer and an empty chair nearby. Flat editorial ink illustration, thick dark outlines, matte paper texture, gentle light, muted deep teal and tangerine, ample empty space."
+      },
+      {
+        "voice_text": "لیکن اے آئی لوگوں کی مدد بھی کر سکتی ہے۔ تب نوکری بدلتی ہے، یا اس کی ضرورت بڑھتی ہے۔",
+        "image_prompt": "A simple stylised person with a minimal face calmly working beside a computer, each contributing to a shared set of work cards. Flat editorial ink illustration, thick dark outlines, matte paper texture, warm gentle light, mint and tangerine accents, open composition."
+      },
+      {
+        "voice_text": "مثلاً دفتری کام میں اے آئی مسودہ بنا سکتی ہے، جبکہ ملازم اسے جانچتا ہے۔",
+        "image_prompt": "Over-the-shoulder view of a simple stylised office worker checking a blank, line-free document shape produced on a computer screen. Flat editorial ink illustration, thick dark outlines, matte paper texture, soft light, off-white and deep teal palette, plenty of breathing room."
+      },
+      {
+        "voice_text": "اثر سب پر یکساں نہیں ہوگا، اور کھوئی نوکری کی جگہ نئی ملنا یقینی نہیں۔ مجموعی نتیجہ اداروں کے فیصلوں، کام کی مانگ اور لوگوں کو ملنے والی مدد پر منحصر ہے۔",
+        "image_prompt": "Wide, peaceful view of several distinct workplaces represented by small desks, with different arrangements of computers and empty or occupied chairs. Flat editorial ink illustration, thick dark outlines, matte paper texture, gentle light, restrained teal and mint fills, large areas of empty space."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, simple forms and a matte paper feel. Each scene feels soft and spacious, with gentle light and plenty of empty space.",
+    "unsure_claims": [],
+    "review_notes": [],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "The final check could not run."
+    ]
+  },
+  "after_review": [
+    "کیا اے آئی ہماری نوکریاں لے لے گی؟ جواب سمجھنے کے لیے کام کو ذرا قریب سے دیکھیں۔",
+    "ہر نوکری میں کئی کام ہوتے ہیں۔ اے آئی کچھ کام سنبھال سکتی ہے، پوری نوکری نہیں۔",
+    "جب سافٹ ویئر انسان کا پرانا کام کرے، تو بعض نوکریوں کی ضرورت کم ہو سکتی ہے۔",
+    "لیکن اے آئی لوگوں کی مدد بھی کر سکتی ہے۔ تب نوکری بدلتی ہے، یا اس کی ضرورت بڑھتی ہے۔",
+    "مثلاً دفتری کام میں اے آئی مسودہ بنا سکتی ہے، جبکہ ملازم اسے جانچتا ہے۔",
+    "اثر سب پر یکساں نہیں ہوگا، اور کھوئی نوکری کی جگہ نئی ملنا یقینی نہیں۔ مجموعی نتیجہ اداروں کے فیصلوں، کام کی مانگ اور لوگوں کو ملنے والی مدد پر منحصر ہے۔"
+  ],
+  "final": [
+    "کیا اے آئی ہماری نوکریاں لے لے گی؟ جواب سمجھنے کے لیے کام کو ذرا قریب سے دیکھیں۔",
+    "ہر نوکری میں کئی کام ہوتے ہیں۔ اے آئی کچھ کام سنبھال سکتی ہے، پوری نوکری نہیں۔",
+    "جب سافٹ ویئر انسان کا پرانا کام کرے، تو بعض نوکریوں کی ضرورت کم ہو سکتی ہے۔",
+    "لیکن اے آئی لوگوں کی مدد بھی کر سکتی ہے۔ تب نوکری بدلتی ہے، یا اس کی ضرورت بڑھتی ہے۔",
+    "مثلاً دفتری کام میں اے آئی مسودہ بنا سکتی ہے، جبکہ ملازم اسے جانچتا ہے۔",
+    "اثر سب پر یکساں نہیں ہوگا، اور کھوئی نوکری کی جگہ نئی ملنا یقینی نہیں۔ مجموعی نتیجہ اداروں کے فیصلوں، کام کی مانگ اور لوگوں کو ملنے والی مدد پر منحصر ہے۔"
+  ],
+  "code": {
+    "words": 119,
+    "target_words": 75,
+    "part_words": [
+      18,
+      17,
+      17,
+      20,
+      15,
+      32
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 119 words, target about 75 (30s)",
+      "Long sentence (32 words): \"اثر سب پر یکساں نہیں ہوگا، اور کھوئی نوکری کی جگہ نئی ملنا یقینی نہیں۔ مجموعی نتیجہ اداروں کے فیصلوں، کام کی مانگ اور لوگوں کو ملنے والی مدد پر منحصر ہے۔\""
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 2,
+      "focus": 5,
+      "flow": 3,
+      "ending": 4,
+      "owner": 3,
+      "density": 3
+    },
+    "filler": [
+      "کیا اے آئی ہماری نوکریاں لے لے گی؟",
+      "جواب سمجھنے کے لیے کام کو ذرا قریب سے دیکھیں۔"
+    ],
+    "jargon": [
+      "سافٹ ویئر"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "«اے آئی کچھ کام سنبھال سکتی ہے، پوری نوکری نہیں» -> یہ مطلق دعویٰ غلط ہے؛ اے آئی کچھ پوری نوکریاں بھی ختم کر سکتی ہے، اور آگے «کھوئی نوکری» سے تضاد پیدا ہوتا ہے۔",
+      "«انسان کا پرانا کام» -> غیر فطری اور مبہم ترکیب؛ مطلب یہ ہے کہ وہ کام جو پہلے انسان کرتے تھے۔",
+      "مجموعی متن -> تقریباً ۱۱۸ الفاظ؛ پرسکون رفتار سے ۳۰ سیکنڈ میں نہیں سما سکے گا۔"
+    ],
+    "missing": [
+      "۳۰ سیکنڈ کے مطابق مختصر اسکرپٹ"
+    ],
+    "better_hook": "آپ کی نوکری کے کچھ کام اے آئی کر سکتی ہے—مگر کیا پوری نوکری بھی؟",
+    "verdict": "موضوع اور لہجہ درست ہیں، مگر پوری نوکری کے بارے میں غلط دعویٰ اور ضرورت سے زیادہ طوالت اشاعت سے پہلے درست کرنا ضروری ہے۔"
+  }
+}

@@ -10,8 +10,8 @@
 #   sh start.sh           (also fine -- this re-launches itself under bash)
 #
 # Optional environment variables:
-#   BACKEND_PORT   (default 8000)
-#   FRONTEND_PORT  (default 3000)
+#   BACKEND_PORT   (default 8010)
+#   FRONTEND_PORT  (default 3010)
 
 # Re-launch under bash if we weren't started that way (e.g. "sh start.sh").
 # Without this, running it as "sh start.sh" uses a stricter mode where a
@@ -27,8 +27,8 @@ BACKEND_DIR="$SCRIPT_DIR/backend"
 FRONTEND_DIR="$SCRIPT_DIR/frontend"
 RUN_DIR="$SCRIPT_DIR/.run"
 LOG_DIR="$SCRIPT_DIR/logs"
-BACKEND_PORT="${BACKEND_PORT:-8000}"
-FRONTEND_PORT="${FRONTEND_PORT:-3000}"
+BACKEND_PORT="${BACKEND_PORT:-8010}"
+FRONTEND_PORT="${FRONTEND_PORT:-3010}"
 
 BACKEND_PID_FILE="$RUN_DIR/backend.pid"
 FRONTEND_PID_FILE="$RUN_DIR/frontend.pid"
@@ -144,6 +144,24 @@ if [[ ! -f "$DEPS_MARKER" ]] || [[ requirements.txt -nt "$DEPS_MARKER" ]]; then
   fi
 fi
 
+# Animated video engine (Remotion). Optional: if anything here fails, videos are made in the classic style.
+REMOTION_DIR="$SCRIPT_DIR/remotion"
+if [[ -f "$REMOTION_DIR/package.json" ]]; then
+  if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
+    REMOTION_MARKER="$RUN_DIR/.remotion_installed"
+    if [[ ! -d "$REMOTION_DIR/node_modules" ]] || [[ ! -f "$REMOTION_MARKER" ]] || [[ "$REMOTION_DIR/package.json" -nt "$REMOTION_MARKER" ]]; then
+      echo "Installing the animated video engine (first run only, a few minutes)..."
+      if (cd "$REMOTION_DIR" && npm install --no-audit --no-fund --loglevel=error && npx remotion browser ensure >/dev/null 2>&1); then
+        touch "$REMOTION_MARKER"
+      else
+        echo "The animated engine could not be installed (videos will use the classic style). Run start.sh again to retry."
+      fi
+    fi
+  else
+    echo "Node.js was not found, so videos will use the classic style. Install Node.js 20 or newer for animated videos."
+  fi
+fi
+
 if [[ ! -f ".env" ]]; then
   echo "No backend/.env yet -- creating one from .env.example. Edit backend/.env with your real values."
   cp .env.example .env
@@ -163,9 +181,9 @@ fi
 
 echo "Starting backend on port $BACKEND_PORT..."
 if [[ "$USE_VENV" == "1" ]]; then
-  nohup uvicorn app.main:app --host 0.0.0.0 --port "$BACKEND_PORT" > "$LOG_DIR/backend.log" 2>&1 &
+  nohup uvicorn app.main:app --host 0.0.0.0 --port "$BACKEND_PORT" --reload --reload-dir app < /dev/null > "$LOG_DIR/backend.log" 2>&1 &
 else
-  nohup "$PYTHON_BIN" -m uvicorn app.main:app --host 0.0.0.0 --port "$BACKEND_PORT" > "$LOG_DIR/backend.log" 2>&1 &
+  nohup "$PYTHON_BIN" -m uvicorn app.main:app --host 0.0.0.0 --port "$BACKEND_PORT" --reload --reload-dir app < /dev/null > "$LOG_DIR/backend.log" 2>&1 &
 fi
 echo $! > "$BACKEND_PID_FILE"
 
@@ -196,7 +214,7 @@ if [[ ! -f ".env.local" ]]; then
 fi
 
 echo "Starting frontend on port $FRONTEND_PORT..."
-nohup npm run dev -- --port "$FRONTEND_PORT" > "$LOG_DIR/frontend.log" 2>&1 &
+nohup npm run dev -- --port "$FRONTEND_PORT" < /dev/null > "$LOG_DIR/frontend.log" 2>&1 &
 echo $! > "$FRONTEND_PID_FILE"
 
 cd "$SCRIPT_DIR" || exit 1

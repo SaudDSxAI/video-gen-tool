@@ -1,0 +1,164 @@
+{
+  "id": "llm_tokens",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0655,
+  "request": "What are tokens in ChatGPT-style models and why do they matter?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What are tokens in ChatGPT-style models, and why do they matter?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style keeps the explanation accessible without jargon.",
+      "Thirty seconds gives enough room to cover what tokens are and why they matter.",
+      "Nova's bright voice keeps the explanation lively.",
+      "The upbeat track fits the energetic tone."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Tokens are the pieces of text a ChatGPT-style model processes, such as whole words, parts of words, or punctuation. They matter because the model generates responses token by token, and token counts affect how much text it can handle at once, as well as cost and response time.",
+      "key_facts": [
+        "A tokenizer splits text into tokens, which may be whole words, parts of words, punctuation, or other text fragments.",
+        "Each token is represented by an ID that the model can process.",
+        "The model generates a reply by predicting the next token repeatedly.",
+        "A model’s context window is measured in tokens and limits how much input and generated text it can handle at once."
+      ],
+      "misconceptions": [
+        "One token always equals one word.",
+        "The model writes a complete response in one step rather than generating it token by token.",
+        "The context window counts only the user’s message, not the conversation and generated reply."
+      ],
+      "must_keep": [
+        "Tokens are pieces of text, not necessarily words.",
+        "The model generates text by predicting tokens one at a time.",
+        "Token counts affect context limits, cost, and response time."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Tokens are text pieces ChatGPT-style models use, not always whole words.",
+    "For example, a long word might split into smaller pieces.",
+    "A tokenizer cuts text into pieces, including words and punctuation.",
+    "Each piece gets an ID, a number the model can use. It predicts the next token repeatedly to build a reply.",
+    "The context window limits the tokens in the conversation and reply together.",
+    "Token counts decide how much fits, and affect cost and response time."
+  ],
+  "plan_obj": {
+    "title": "Why Tokens Matter",
+    "parts": [
+      {
+        "voice_text": "Tokens are pieces of text that models like ChatGPT process.",
+        "image_prompt": "One blank paper strip cut into three unequal pieces on a plain background. Simple flat ink illustration."
+      },
+      {
+        "voice_text": "A long word can split into pieces, like a cut paper strip.",
+        "image_prompt": "One long blank paper strip cut into two pieces on a plain background. Simple flat ink illustration."
+      },
+      {
+        "voice_text": "A tokenizer splits text into tokens, including words, word parts, and punctuation.",
+        "image_prompt": "A paper cutter dividing one blank strip of paper on a plain background. Simple flat ink illustration."
+      },
+      {
+        "voice_text": "Each token gets a number the model can process. It predicts the next token again and again to build a reply.",
+        "image_prompt": "A small computer with one blank paper tile entering and another leaving on a plain background. Simple flat ink illustration."
+      },
+      {
+        "voice_text": "The context window limits how many tokens fit from the conversation and reply.",
+        "image_prompt": "A plain window frame holding two short blank paper strips on a clean background. Simple flat ink illustration."
+      },
+      {
+        "voice_text": "Token counts also affect cost and response time.",
+        "image_prompt": "A small stack of blank paper tiles beside a clock and a coin on a plain background. Simple flat ink illustration."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, simple shapes and a matte paper feel. Each picture has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified that tokens can be word parts and have numbers the model can process.",
+      "Made the context limit include the conversation and reply.",
+      "Simplified pictures and removed requests for visible text."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "The last part repeated the context-window limit. Removed the repetition and kept the point about cost and response time."
+    ]
+  },
+  "after_review": [
+    "Tokens are pieces of text that models like ChatGPT process.",
+    "A long word can split into pieces, like a cut paper strip.",
+    "A tokenizer splits text into tokens, including words, word parts, and punctuation.",
+    "Each token gets a number the model can process. It predicts the next token again and again to build a reply.",
+    "The context window limits how many tokens fit from the conversation and reply.",
+    "That limit controls how much fits at once. Token counts also affect cost and response time."
+  ],
+  "final": [
+    "Tokens are pieces of text that models like ChatGPT process.",
+    "A long word can split into pieces, like a cut paper strip.",
+    "A tokenizer splits text into tokens, including words, word parts, and punctuation.",
+    "Each token gets a number the model can process. It predicts the next token again and again to build a reply.",
+    "The context window limits how many tokens fit from the conversation and reply.",
+    "Token counts also affect cost and response time."
+  ],
+  "code": {
+    "words": 76,
+    "target_words": 75,
+    "part_words": [
+      10,
+      12,
+      12,
+      21,
+      13,
+      8
+    ],
+    "filler": [],
+    "issues": [
+      "Uneven parts: words per part [10, 12, 12, 21, 13, 8]"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "context window"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"Tokens are pieces of text that models like ChatGPT process.\" -> Accurate, but a definition is a weak opening for a fast-scrolling viewer.",
+      "\"like a cut paper strip\" -> The image does little to explain how a word becomes tokens.",
+      "\"The context window limits how many tokens fit from the conversation and reply.\" -> It introduces a technical term and uses the vague word \"fit\" instead of plainly saying how much text the model can handle at once.",
+      "\"Token counts also affect cost and response time.\" -> It covers the point, but ends as a list rather than a memorable payoff."
+    ],
+    "missing": [],
+    "better_hook": "One word can become several pieces when ChatGPT reads it.",
+    "verdict": "Accurate and complete, but the definition-first hook and vague explanation of the context limit need sharpening."
+  }
+}

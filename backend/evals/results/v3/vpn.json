@@ -1,0 +1,152 @@
+{
+  "id": "vpn",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.1069,
+  "request": "Does a VPN make you anonymous? Funny style please.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Does a VPN make you anonymous?",
+    "seconds": 20,
+    "parts": 4,
+    "style": "funny",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A funny style fits the question you asked for.",
+      "Twenty seconds keeps this single question focused.",
+      "Coral gives the delivery a bright, energetic feel.",
+      "The upbeat track supports the light tone without overpowering the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "No. A VPN can hide your usual IP address from websites by routing your traffic through a VPN server, but it does not make you anonymous: the VPN provider and other tracking methods can still link activity to you.",
+      "key_facts": [
+        "A VPN creates an encrypted connection, called a tunnel, between your device and the VPN provider’s server.",
+        "Websites usually see the VPN server’s IP address instead of your usual IP address.",
+        "Your internet provider can generally see that you connected to a VPN, while the VPN provider can see your real IP address and may see where your traffic goes.",
+        "Logging into accounts, cookies and browser fingerprinting can still identify or track you. A new IP address is not an invisibility cloak."
+      ],
+      "misconceptions": [
+        "A VPN makes you completely anonymous online.",
+        "A VPN prevents websites from recognizing you when you log in.",
+        "A VPN provider cannot see anything about your connection."
+      ],
+      "must_keep": [
+        "A VPN usually replaces the IP address websites see; it does not erase your identity.",
+        "The VPN provider becomes a party you must trust.",
+        "Accounts and other tracking methods can still link activity to you."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "errors": [
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "draft": [
+    "Does a VPN make you anonymous? Nice try.",
+    "Its encrypted tunnel reaches a server. Websites usually see that server's address.",
+    "Your internet provider sees the VPN. Its operator sees your address, maybe destinations.",
+    "Trust it. Logins, cookies and fingerprints identify you. New address, same you."
+  ],
+  "plan_obj": {
+    "title": "Does a VPN Make You Anonymous?",
+    "parts": [
+      {
+        "voice_text": "A VPN hides your online address, not your identity.",
+        "image_prompt": "A laptop wears oversized sunglasses, but its signed-in profile remains visible on screen. Playful flat editorial illustration with thick outlines and warm colors. No text."
+      },
+      {
+        "voice_text": "It scrambles traffic to its provider; websites usually see the provider's address.",
+        "image_prompt": "A laptop connects through an enclosed tunnel to a VPN provider's computer. The computer connects to a website, which sees the provider's address rather than the laptop's. Playful flat editorial illustration with thick outlines. No text."
+      },
+      {
+        "voice_text": "Your internet provider sees VPN use; VPN operators see your address, maybe destinations.",
+        "image_prompt": "An internet provider observes a connection to a VPN server. Beside the server, its operator can see the laptop's connection and possible onward routes. Playful flat editorial illustration with thick outlines. No text."
+      },
+      {
+        "voice_text": "Trust that provider; logins, cookies and browser clues still give you away.",
+        "image_prompt": "A website recognizes the same user through a signed-in profile, a cookie and browser clues, despite a swapped address card. Playful flat editorial illustration with thick outlines. No text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, simple shapes and a matte paper feel. Each scene uses playful visual humour while showing a clear step in the same connection.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the answer explicit and kept the VPN, provider and tracking limits within the word budget.",
+      "Aligned each picture with its narration."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "Replaced the sunglasses joke with a concrete hook about what a VPN hides.",
+      "Replaced unexplained technical terms with plain words and clarified that the VPN provider can see your address.",
+      "Made the ending pay off the hook by naming ways you can still be recognized."
+    ]
+  },
+  "after_review": [
+    "VPNs cannot make you anonymous, even with sunglasses.",
+    "A VPN encrypts traffic to its server. Websites usually see that server's IP address instead.",
+    "Internet providers see VPN connections. VPN operators see your address, perhaps destinations.",
+    "Trust them. Logins, cookies and browser fingerprints identify you. New address, same you."
+  ],
+  "final": [
+    "A VPN hides your online address, not your identity.",
+    "It scrambles traffic to its provider; websites usually see the provider's address.",
+    "Your internet provider sees VPN use; VPN operators see your address, maybe destinations.",
+    "Trust that provider; logins, cookies and browser clues still give you away."
+  ],
+  "code": {
+    "words": 46,
+    "target_words": 46,
+    "part_words": [
+      9,
+      12,
+      13,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 3,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 3,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [
+      "traffic",
+      "cookies"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“Your internet provider sees VPN use” -> Usually true, but too absolute; say it can generally tell.",
+      "“browser clues” -> Too vague for a viewer hearing this once."
+    ],
+    "missing": [
+      "The requested funny style; the script has no joke or playful image."
+    ],
+    "better_hook": "A VPN changes your online address, but your logins still yell your name.",
+    "verdict": "A tight, mostly accurate explanation that needs plainer language and the humor the owner requested."
+  }
+}

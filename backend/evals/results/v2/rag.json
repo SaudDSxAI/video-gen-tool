@@ -1,0 +1,165 @@
+{
+  "id": "rag",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0987,
+  "request": "Make a short on what RAG (retrieval-augmented generation) is and why a plain LLM is not enough.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What RAG (retrieval-augmented generation) is and why a plain LLM is not enough",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the two ideas approachable without jargon.",
+      "Thirty seconds gives each idea room while keeping the Short focused.",
+      "Coral's bright voice keeps the explanation engaging.",
+      "The upbeat music fits the accessible tech tone; it will loop if the track is shorter than the video."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "RAG, or retrieval-augmented generation, lets a language model search for relevant information and use it as context when answering. A plain LLM relies on what it learned during training and what is in the prompt, so it may lack current or specialized information and can give confident but incorrect answers.",
+      "key_facts": [
+        "Retrieval means finding relevant passages in an external collection of documents.",
+        "Augmentation means adding those passages to the model’s prompt as context for the question.",
+        "Generation means the LLM writes an answer using that context alongside what it has learned; RAG does not require retraining the model.",
+        "A plain LLM’s training does not automatically give it access to new or private documents. RAG can supply that information, but the answer still depends on the quality of the retrieved material and the model’s use of it."
+      ],
+      "misconceptions": [
+        "RAG guarantees a correct answer.",
+        "RAG always searches the live internet.",
+        "RAG updates the model’s training or permanently teaches it the retrieved facts.",
+        "A plain LLM cannot answer any question without RAG."
+      ],
+      "must_keep": [
+        "RAG retrieves relevant information and puts it in the prompt before the LLM answers.",
+        "It helps when needed information is missing from the model’s training or the original prompt.",
+        "Retrieved information can be wrong or misused, so RAG does not eliminate errors."
+      ],
+      "uncertain": [],
+      "examples": [
+        "A company assistant could retrieve passages from its current policy documents before answering an employee’s question."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Why can RAG answer questions a plain language model misses?",
+    "RAG, retrieval augmented generation, finds relevant passages in stored documents.",
+    "It adds those passages to your question before the model answers.",
+    "The model uses them alongside earlier learning, without learning them permanently.",
+    "A plain model may lack private documents; bad passages can still mislead.",
+    "For current company rules, RAG draws on documents, not memory alone."
+  ],
+  "plan_obj": {
+    "title": "Why RAG Looks Things Up",
+    "parts": [
+      {
+        "voice_text": "Can a text-writing program sound certain yet get new facts wrong?",
+        "image_prompt": "One closed document beside a computer, on a clean plain background. Flat editorial ink illustration with thick dark outlines and soft colors. No readable text."
+      },
+      {
+        "voice_text": "A language model, a text-writing program, uses past training and your question.",
+        "image_prompt": "A computer beside a closed document and a blank question card. Clean plain background, flat editorial ink illustration with thick dark outlines and soft colors. No readable text."
+      },
+      {
+        "voice_text": "Retrieval-augmented generation, or RAG, finds relevant passages in outside documents.",
+        "image_prompt": "One open document with a passage marked by a plain color block, beside a computer. Clean plain background, flat editorial ink style and no readable text."
+      },
+      {
+        "voice_text": "It adds those passages to your question before the language model answers.",
+        "image_prompt": "One computer with a blank question card and a blank document card beside it. Clean plain background, flat editorial ink style and no readable text."
+      },
+      {
+        "voice_text": "The program answers using passages and past learning, without changing its training.",
+        "image_prompt": "One open document beside a computer showing a blank answer card. Clean plain background, flat editorial ink style and no readable text."
+      },
+      {
+        "voice_text": "Check RAG's sources: bad passages or misreading them can still give wrong answers.",
+        "image_prompt": "One damaged document beside a computer, on a clean plain background. Flat editorial ink illustration with thick dark outlines and soft colors. No readable text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes and a matte paper feel. Each picture has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified how RAG finds and supplies passages without changing training.",
+      "Added the limit that unreliable sources can still mislead the answer.",
+      "Aligned each picture with its narration."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "The company-handbook example came before the explanation and took space needed for the core answer; replaced it with why a plain language model can miss information.",
+      "The draft repeated the passage-finding step; separated finding, adding, and using passages.",
+      "The ending was mostly a caveat; made checking sources a concrete takeaway."
+    ]
+  },
+  "after_review": [
+    "A language model can sound certain without seeing new facts.",
+    "Retrieval augmented generation, or RAG, gives models relevant passages before answering.",
+    "For current company rules, it can check a handbook.",
+    "It finds passages in outside documents without changing the model's training.",
+    "It adds passages to your question, then answers using them and earlier learning.",
+    "RAG fills gaps in training or your question, but bad sources still mislead."
+  ],
+  "final": [
+    "Can a text-writing program sound certain yet get new facts wrong?",
+    "A language model, a text-writing program, uses past training and your question.",
+    "Retrieval-augmented generation, or RAG, finds relevant passages in outside documents.",
+    "It adds those passages to your question before the language model answers.",
+    "The program answers using passages and past learning, without changing its training.",
+    "Check RAG's sources: bad passages or misreading them can still give wrong answers."
+  ],
+  "code": {
+    "words": 70,
+    "target_words": 69,
+    "part_words": [
+      11,
+      12,
+      10,
+      12,
+      12,
+      13
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 4,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“new facts” -> Vague: viewers may not realize the problem is information missing from the model’s training or question.",
+      "“A language model, a text-writing program” -> Repeats the hook’s wording instead of stating that limitation directly."
+    ],
+    "missing": [
+      "An explicit reason a plain language model may not be enough: it may lack current, specialized, or private information."
+    ],
+    "better_hook": "An AI can sound certain about facts it has never seen.",
+    "verdict": "Accurate and well focused, but it leaves the reason a plain language model needs retrieved information too implicit."
+  }
+}

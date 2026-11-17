@@ -1,0 +1,164 @@
+{
+  "id": "llm_tokens",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0417,
+  "request": "What are tokens in ChatGPT-style models and why do they matter?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What are tokens in ChatGPT-style models, and why do they matter?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the question approachable without jargon.",
+      "Thirty seconds gives enough room to cover both what tokens are and why they matter.",
+      "Nova keeps the explanation lively and clear.",
+      "The upbeat track suits a short tech explainer."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Tokens are the units of text a ChatGPT-style model processes: a tokenizer turns text into token IDs, which may represent whole words, parts of words, punctuation, or spaces. They matter because the model generates text token by token, and token counts determine how much fits in its context window and often affect cost.",
+      "key_facts": [
+        "A tokenizer splits text into tokens and assigns each token an ID for the model to process.",
+        "A token is not necessarily a word: it can represent a whole word, part of a word, punctuation, or spacing.",
+        "The model uses tokens in its context to predict the next token; generated token IDs are then turned back into text.",
+        "A context window is the amount of text the model can handle at once, measured in tokens; token counts also commonly determine usage charges."
+      ],
+      "misconceptions": [
+        "One token always equals one word.",
+        "Tokens are always individual letters.",
+        "Every ChatGPT-style model splits the same text into identical tokens.",
+        "The model generates an entire response at once rather than token by token."
+      ],
+      "must_keep": [
+        "Tokens are the model's units for processing text, not simply words.",
+        "The model predicts and generates tokens one at a time.",
+        "Token counts matter for context limits and often for cost."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "errors": [
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "judge: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "draft": [
+    "Tokens aren't always whole words.",
+    "They're text pieces ChatGPT-style models process.",
+    "A tokenizer splits text and gives each piece a number.",
+    "A piece can hold a word, part of running, punctuation, or spacing.",
+    "Using earlier pieces, the model predicts the next one, then turns its number into text.",
+    "The context window limits tokens held at once. Token counts often affect cost."
+  ],
+  "plan_obj": {
+    "title": "Why Tokens Matter",
+    "parts": [
+      {
+        "voice_text": "Tokens aren't always whole words.",
+        "image_prompt": "A single printed word separated into two uneven pieces. Close-up, straight-on view on a plain background, soft lighting and flat teal and tangerine fills, with thick dark ink outlines and a matte paper feel."
+      },
+      {
+        "voice_text": "They're text pieces ChatGPT-style models process.",
+        "image_prompt": "A simple computer with a small row of separate text-shaped blocks entering it. Medium shot from a slight angle on a plain background, gentle lighting, flat mint and deep teal fills, thick dark ink outlines and a matte paper feel."
+      },
+      {
+        "voice_text": "A tokenizer splits text and gives each piece a number.",
+        "image_prompt": "A single paper strip passing through a simple cutting machine and emerging as separate numbered-looking tiles with no markings. Side view on a plain background, even lighting, flat tangerine and off-white fills, thick dark ink outlines and a matte paper feel."
+      },
+      {
+        "voice_text": "A piece can hold a word, part of running, punctuation, or spacing.",
+        "image_prompt": "One close-up row of four differently sized text-shaped tiles: one full word-shaped mark, one partial word-shaped mark, one punctuation-shaped mark, and one blank gap tile. Straight-on view on a plain background, soft lighting, flat teal and mint fills, thick dark ink outlines and a matte paper feel."
+      },
+      {
+        "voice_text": "Using earlier pieces, the model predicts the next one, then turns its number into text.",
+        "image_prompt": "A simple computer showing a short row of text-shaped blocks with one new block appearing at the end. Close three-quarter view on a plain background, warm lighting, flat tangerine and deep teal fills, thick dark ink outlines and a matte paper feel."
+      },
+      {
+        "voice_text": "The context window limits tokens held at once. Token counts often affect cost.",
+        "image_prompt": "A single computer window containing text-shaped tiles, filled to its visible edge, beside a small stack of coins. Wide straight-on view on a plain background, calm lighting, flat deep teal and tangerine fills, thick dark ink outlines and a matte paper feel."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, and a matte paper feel. Each image uses a plain background and one clear subject.",
+    "unsure_claims": [],
+    "review_notes": [],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "The final check could not run."
+    ]
+  },
+  "after_review": [
+    "Tokens aren't always whole words.",
+    "They're text pieces ChatGPT-style models process.",
+    "A tokenizer splits text and gives each piece a number.",
+    "A piece can hold a word, part of running, punctuation, or spacing.",
+    "Using earlier pieces, the model predicts the next one, then turns its number into text.",
+    "The context window limits tokens held at once. Token counts often affect cost."
+  ],
+  "final": [
+    "Tokens aren't always whole words.",
+    "They're text pieces ChatGPT-style models process.",
+    "A tokenizer splits text and gives each piece a number.",
+    "A piece can hold a word, part of running, punctuation, or spacing.",
+    "Using earlier pieces, the model predicts the next one, then turns its number into text.",
+    "The context window limits tokens held at once. Token counts often affect cost."
+  ],
+  "code": {
+    "words": 61,
+    "target_words": 69,
+    "part_words": [
+      5,
+      6,
+      10,
+      12,
+      15,
+      13
+    ],
+    "filler": [],
+    "issues": [
+      "Uneven parts: words per part [5, 6, 10, 12, 15, 13]"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [
+      "context window"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"A piece can hold a word, part of running\" -> \"Hold\" is an awkward way to describe a token, and \"part of running\" is hard to picture without showing a split.",
+      "\"The context window limits tokens held at once\" -> This does not clearly say it means how much text the model can handle at one time.",
+      "\"Token counts often affect cost\" -> Accurate, but abrupt as a final takeaway."
+    ],
+    "missing": [],
+    "better_hook": "ChatGPT counts pieces of text, not words—and that sets its limits.",
+    "verdict": "Accurate and tightly focused, but the opening and final payoff need more punch, and the context limit needs a plainer explanation."
+  }
+}

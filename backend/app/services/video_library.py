@@ -1,0 +1,938 @@
+"""
+The video library: ONE folder per video, inside the project's `videos/` folder.
+
+    videos/
+      <video-slug>/                      a standalone video
+        video.json                       what the video is (title, channel, versions, links)
+        <slug>_v01.mp4                   every render, numbered, never overwritten
+        <slug>_v01_publish.mp4           the upload-ready copy of v01 (loudness fixed)
+        <slug>_v01_thumbnail.png         a designed thumbnail for v01
+        <slug>_v01_poster.jpg            a still frame of v01 (made automatically)
+        <slug>_v01_script.md             the script used for v01
+        <slug>_v01_captions.srt          ...any related file follows the same pattern
+        assets/                          inputs: voice, pictures, music, timing json, scripts in progress
+        jobs/                            raw results of app jobs (voice lines, pictures) for this video
+        work/                            QA sheets, tests, transfer files, old drafts
+      <playlist-slug>/                   a playlist
+        playlist.json                    title, channel, order of the videos
+        assets/                          playlist-level files (research, photos, shared docs)
+        <video-slug>/                    each video of the playlist: same layout as a standalone video
+
+Rules
+- Names are descriptive slugs (lowercase, a-z 0-9 and hyphens), plus `_vNN` (two digits, more when needed).
+- Every new render gets the NEXT free version number. An existing file is never replaced (we link, then
+  check, so two renders at the same moment still get different numbers).
+- Files belonging to a version share its prefix: `<slug>_vNN` + `_<kind>` + extension.
+
+Only the Python standard library is used, so the command line tool (tools/video.py) and the app share this file.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import logging
+import tempfile
+import threading
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+MANIFEST = "video.json"
+PLAYLIST_MANIFEST = "playlist.json"
+ASSETS, JOBS, WORK = "assets", "jobs", "work"
+VIDEO_EXTS = {".mp4", ".mov", ".webm", ".mkv"}
+# kinds of files that belong to one version (the part after _vNN_)
+VERSION_KINDS = ("publish", "preview", "thumbnail", "poster", "script", "captions", "notes", "text")
+# File names (10 Nov 2026, Saud): the version number comes FIRST: v03_<slug>.mp4, v03_<slug>_publish.mp4, v03_<slug>_thumbnail.png
+_VERSION_RE = re.compile(r"^v(?P<num>\d{2,})_(?P<slug>[a-z0-9][a-z0-9-]*)(?:_(?P<kind>[a-z0-9-]+))?(?P<ext>\.[A-Za-z0-9]+)$")
+# older names (before 10 Nov 2026): <slug>_v03_publish.mp4 -- still understood, renamed by tools/video.py rename-files
+_LEGACY_RE = re.compile(r"^(?P<slug>.+?)_v(?P<num>\d{2,})(?:_(?P<kind>[a-z0-9-]+))?(?P<ext>\.[A-Za-z0-9]+)$")
+_lock = threading.Lock()
+
+
+def videos_root() -> Path:
+    return Path(os.environ.get("VIDEOS_ROOT") or PROJECT_ROOT / "videos")
+
+
+CHANNEL_MANIFEST = "channel.json"
+# channel name -> its folder inside videos/ (videos/<Channel>/NNN_<slug>/)
+CHANNEL_DIRS = {"Easy Go": "Easy Go", "Saud Ahmad": "Saud Ahmad", "LearnDigit": "LearnDigit"}
+MOVES_FILE = "_migration/moves_2026-11-02.json"
+_NUM_RE = re.compile(r"^(\d{3,})_")
+
+
+def channel_dir(channel: str | None) -> Path | None:
+    """videos/<Channel>/ for a known channel (made when missing), else None."""
+    name = CHANNEL_DIRS.get((channel or "").strip())
+    if not name:
+        return None
+    p = videos_root() / name
+    p.mkdir(parents=True, exist_ok=True)
+    mf = p / CHANNEL_MANIFEST
+    if not mf.exists():
+        _write_json(mf, {"channel": channel.strip(), "created": now_iso()})
+    return p
+
+
+def iter_channel_dirs() -> list[Path]:
+    root = videos_root()
+    if not root.exists():
+        return []
+    return sorted(p for p in root.iterdir() if p.is_dir() and (p / CHANNEL_MANIFEST).exists())
+
+
+def _containers() -> list[Path]:
+    """Folders that hold videos and playlists directly: videos/ itself and each channel folder."""
+    root = videos_root()
+    return ([root] if root.exists() else []) + iter_channel_dirs()
+
+
+def numbered_name(parent: Path, slug: str) -> str:
+    """Next clean number in this channel folder: 001_<slug>, 002_<slug> ... (newest sorts last)."""
+    nums = [int(m.group(1)) for c in (parent.iterdir() if parent.exists() else []) if (m := _NUM_RE.match(c.name))]
+    return f"{max(nums + [0]) + 1:03d}_{slug}"
+
+
+_moves_cache: dict = {"at": 0.0, "map": {}}
+
+
+def remap_rel(rel: str) -> str:
+    """Old path inside videos/ (before the 2 Nov 2026 move into channel folders) -> its new path."""
+    if time.time() - _moves_cache["at"] > 30:
+        _moves_cache.update(at=time.time(), map=_read_json(videos_root() / MOVES_FILE))
+    rel = rel.strip("/")
+    best = ""
+    for old in _moves_cache["map"]:
+        if (rel == old or rel.startswith(old + "/")) and len(old) > len(best):
+            best = old
+    return _moves_cache["map"][best] + rel[len(best):] if best else rel
+
+
+def studio_root() -> Path:
+    """The Remotion code project (was called `flagship`)."""
+    return Path(os.environ.get("STUDIO_ROOT") or PROJECT_ROOT / "studio")
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+
+def slugify(text: str, max_len: int = 60) -> str:
+    text = (text or "").lower().replace("&", " and ").replace("%", " percent ")
+    text = re.sub(r"['’`]", "", text)
+    slug = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+    slug = slug[:max_len].rstrip("-")
+    return slug or "untitled-video"
+
+
+_NOISE_RE = re.compile(r"[_-](publish|final|norm|preview|raw|v\d+)$", re.I)
+
+
+def base_stem(stem: str) -> str:
+    """'cpu-gpu-npu-tpu-raw' -> 'cpu-gpu-npu-tpu'; 'reel-x-v2' -> 'reel-x'; 'x_v03_final' -> 'x'.
+    A render name with such a tail is another render of the SAME video, never a new video."""
+    prev = None
+    while prev != stem:
+        prev = stem
+        stem = _NOISE_RE.sub("", stem)
+        stem = re.sub(r"^v\d+[_-]", "", stem)
+    return stem or prev
+
+
+def version_tag(n: int) -> str:
+    return f"v{n:02d}"
+
+
+def parse_versioned(name: str) -> tuple[str, int, str | None, str] | None:
+    """'v02_what-is-a-relay_thumbnail.png' (or old 'what-is-a-relay_v02_thumbnail.png') -> ('what-is-a-relay', 2, 'thumbnail', '.png')"""
+    m = _VERSION_RE.match(name) or _LEGACY_RE.match(name)
+    if not m:
+        return None
+    return m["slug"], int(m["num"]), m["kind"], m["ext"].lower()
+
+
+# ---------------------------------------------------------------- manifests
+def _read_json(p: Path) -> dict:
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_json(p: Path, data: dict) -> None:
+    tmp = p.with_name(p.name + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, p)
+
+
+class VideoFolder:
+    """One video's folder (standalone, or inside a playlist)."""
+
+    def __init__(self, path: Path):
+        self.path = Path(path)
+
+    def __repr__(self) -> str:
+        return f"VideoFolder({self.path})"
+
+    def __eq__(self, other) -> bool:
+        return isinstance(other, VideoFolder) and other.path == self.path
+
+    @property
+    def manifest_path(self) -> Path:
+        return self.path / MANIFEST
+
+    def manifest(self) -> dict:
+        return _read_json(self.manifest_path)
+
+    def save(self, data: dict) -> None:
+        data["updated"] = now_iso()
+        _write_json(self.manifest_path, data)
+
+    @property
+    def slug(self) -> str:
+        return self.manifest().get("slug") or self.path.name
+
+    @property
+    def playlist(self) -> str | None:
+        parent = self.path.parent
+        if not (parent / PLAYLIST_MANIFEST).exists():
+            return None
+        return _read_json(parent / PLAYLIST_MANIFEST).get("slug") or parent.name
+
+    @property
+    def rel(self) -> str:
+        return self.path.relative_to(videos_root()).as_posix()
+
+    def versions(self) -> dict[int, dict[str, Path]]:
+        """{version number: {kind ('video' for the render itself): path}}"""
+        out: dict[int, dict[str, Path]] = {}
+        slug = self.slug
+        if not self.path.exists():
+            return out
+        for f in self.path.iterdir():
+            if not f.is_file():
+                continue
+            p = parse_versioned(f.name)
+            if not p or p[0] != slug:
+                continue
+            _, num, kind, ext = p
+            if kind is None:
+                kind = "video" if ext in VIDEO_EXTS else ext.lstrip(".")
+            out.setdefault(num, {})[kind] = f
+        return dict(sorted(out.items()))
+
+    def latest_version(self) -> int:
+        nums = list(self.versions())
+        hist = [int(v.get("version", 0)) for v in self.manifest().get("versions", [])]
+        return max(nums + hist + [0])
+
+    def file_name(self, version: int, kind: str | None, ext: str) -> str:
+        ext = ext if ext.startswith(".") else "." + ext
+        return f"{version_tag(version)}_{self.slug}{'_' + kind if kind else ''}{ext.lower()}"
+
+    def version_glob(self, version: int, kind: str) -> list[Path]:
+        """Files of one version and kind, new names (v03_slug_kind.*) and old ones (slug_v03_kind.*)."""
+        tag = version_tag(version)
+        return sorted(set(self.path.glob(f"{tag}_{self.slug}_{kind}.*")) | set(self.path.glob(f"{self.slug}_{tag}_{kind}.*")))
+
+
+# ---------------------------------------------------------------- finding and creating
+def iter_playlists() -> list[Path]:
+    out: list[Path] = []
+    for c in _containers():
+        out += sorted(p for p in c.iterdir() if p.is_dir() and (p / PLAYLIST_MANIFEST).exists())
+    return out
+
+
+def iter_videos() -> list[VideoFolder]:
+    found: list[VideoFolder] = []
+    for c in _containers():
+      for p in sorted(c.iterdir()):
+        if not p.is_dir() or p.name.startswith((".", "_")) or (p / CHANNEL_MANIFEST).exists():
+            continue
+        if (p / MANIFEST).exists():
+            found.append(VideoFolder(p))
+        elif (p / PLAYLIST_MANIFEST).exists():
+            found += [VideoFolder(e) for e in sorted(p.iterdir()) if e.is_dir() and (e / MANIFEST).exists()]
+    return found
+
+
+def find_video(ref: str, playlist: str | None = None) -> VideoFolder:
+    """Find a video by slug, by 'playlist/slug', by a name it was rendered under before, or by app video id."""
+    ref = ref.strip().strip("/")
+    if "/" in ref and not playlist:
+        playlist, ref = ref.split("/", 1)
+    matches = []
+    for v in iter_videos():
+        if playlist and v.playlist != playlist:
+            continue
+        m = v.manifest()
+        names = {v.path.name, m.get("slug", "")} | set(m.get("aliases") or []) | set(m.get("app_video_ids") or [])
+        if ref in names:
+            matches.append(v)
+    if not matches:
+        raise LookupError(f"no video folder called {ref!r}" + (f" in playlist {playlist!r}" if playlist else ""))
+    if len(matches) > 1:
+        raise LookupError(f"{ref!r} matches several videos: " + ", ".join(m.rel for m in matches))
+    return matches[0]
+
+
+def find_by_app_id(app_video_id: str) -> VideoFolder | None:
+    for v in iter_videos():
+        if app_video_id in (v.manifest().get("app_video_ids") or []):
+            return v
+    return None
+
+
+def ensure_playlist(title: str, slug: str | None = None, channel: str | None = None, **extra) -> Path:
+    slug = slug or slugify(title)
+    p = next((q for q in iter_playlists() if q.name == slug or _read_json(q / PLAYLIST_MANIFEST).get("slug") == slug), None)
+    if p is None:
+        parent = channel_dir(channel)
+        p = parent / numbered_name(parent, slug) if parent else videos_root() / slug
+    (p / ASSETS).mkdir(parents=True, exist_ok=True)
+    mf = p / PLAYLIST_MANIFEST
+    data = _read_json(mf) or {"title": title, "slug": slug, "channel": channel, "videos": [], "created": now_iso()}
+    for k, v in extra.items():
+        if v is not None:
+            data[k] = v
+    data["updated"] = now_iso()
+    _write_json(mf, data)
+    return p
+
+
+def ensure_video(title: str, slug: str | None = None, playlist: str | None = None, channel: str | None = None,
+                 **extra) -> VideoFolder:
+    """Return the folder for this video, creating it (and its manifest) when it does not exist yet."""
+    slug = slugify(slug or title)
+    existing = None
+    for cand in iter_videos():
+        if (cand.path.name == slug or cand.manifest().get("slug") == slug) and \
+                (not playlist or cand.playlist == slugify(playlist)):
+            existing = cand
+            break
+    if playlist:
+        parent = existing.path.parent if existing else ensure_playlist(playlist.replace("-", " ").title(),
+                                                                      slug=slugify(playlist), channel=channel)
+    else:
+        parent = existing.path.parent if existing else (channel_dir(channel) or videos_root())
+    if existing:
+        path = existing.path
+    elif playlist or parent == videos_root():
+        path = parent / slug
+    else:
+        path = parent / numbered_name(parent, slug)
+    v = VideoFolder(path)
+    for sub in (ASSETS, JOBS, WORK):
+        (path / sub).mkdir(parents=True, exist_ok=True)
+    with _lock:
+        data = v.manifest()
+        if not data:
+            data = {"title": title, "slug": slug, "channel": channel, "playlist": slugify(playlist) if playlist else None,
+                    "status": "draft", "created": now_iso(), "aliases": [], "app_video_ids": [], "versions": []}
+        for k, val in extra.items():
+            if val is None:
+                continue
+            if isinstance(data.get(k), list) and isinstance(val, list):
+                data[k] = list(dict.fromkeys(data[k] + val))
+            else:
+                data[k] = val
+        if channel and not data.get("channel"):
+            data["channel"] = channel
+        v.save(data)
+        if playlist:
+            pm = parent / PLAYLIST_MANIFEST
+            pdata = _read_json(pm)
+            if slug not in pdata.get("videos", []):
+                pdata.setdefault("videos", []).append(slug)
+                pdata["updated"] = now_iso()
+                _write_json(pm, pdata)
+    return v
+
+
+def link_app_video(v: VideoFolder, app_video_id: str) -> None:
+    with _lock:
+        data = v.manifest()
+        ids = data.setdefault("app_video_ids", [])
+        if app_video_id not in ids:
+            ids.append(app_video_id)
+            v.save(data)
+
+
+# ---------------------------------------------------------------- adding files
+def _place(src: Path, dest_dir: Path, make_name, start: int, move: bool) -> tuple[Path, int]:
+    """Put src at dest_dir/make_name(n) for the first free n >= start. Never replaces a file:
+    os.link fails when the name is taken, then the next number is tried."""
+    n = start
+    while True:
+        dest = dest_dir / make_name(n)
+        try:
+            os.link(src, dest)
+        except FileExistsError:
+            n += 1
+            continue
+        except OSError:            # no hard links here (other disk): copy with an exclusive create instead
+            try:
+                with open(dest, "xb") as out, open(src, "rb") as inp:
+                    shutil.copyfileobj(inp, out, 1024 * 1024)
+                shutil.copystat(src, dest)
+            except FileExistsError:
+                n += 1
+                continue
+        if move:
+            try:
+                src.unlink()
+            except OSError:
+                pass
+        return dest, n
+
+
+def add_version(v: VideoFolder, src: Path, *, kind: str | None = None, move: bool = True, source: str = "remotion",
+                version: int | None = None, notes: str | None = None, **info) -> tuple[Path, int]:
+    """File a new render (or other per-version file) under the next free version number.
+    kind=None -> the render itself (<slug>_vNN.mp4); kind='preview' -> <slug>_vNN_preview.mp4.
+    A given version= is used as is (and must be free) -- for migrated files that already had a number."""
+    src = Path(src)
+    if not src.is_file() or src.stat().st_size == 0:
+        raise ValueError(f"render output is missing or empty: {src}")
+    ext = src.suffix.lower() or ".mp4"
+    with _lock:
+        start = version if version is not None else v.latest_version() + 1
+        if version is not None and (v.path / v.file_name(version, kind, ext)).exists():
+            raise FileExistsError(f"{v.file_name(version, kind, ext)} already exists")
+        dest, n = _place(src, v.path, lambda k: v.file_name(k, kind, ext), start, move)
+        data = v.manifest()
+        entry = {"version": n, "file": dest.name, "kind": kind or "render", "source": source, "created": now_iso(),
+                 "size_bytes": dest.stat().st_size}
+        dur = probe_duration(dest) if ext in VIDEO_EXTS else None
+        if dur:
+            entry["duration_seconds"] = round(dur, 2)
+        if notes:
+            entry["notes"] = notes
+        entry.update({k: val for k, val in info.items() if val is not None})
+        data.setdefault("versions", []).append(entry)
+        v.save(data)
+    if ext in VIDEO_EXTS and kind in (None, "preview", "publish"):
+        make_poster(v, n)
+    return dest, n
+
+
+def add_related(v: VideoFolder, src: Path, kind: str, version: int | None = None, move: bool = False) -> Path:
+    """A file that belongs to one version (thumbnail, script, captions, publish copy...).
+    Default version = the latest. If that name is taken, the file is NOT replaced: an error is raised."""
+    src = Path(src)
+    version = version or v.latest_version() or 1
+    dest = v.path / v.file_name(version, kind, src.suffix or ".bin")
+    if dest.exists():
+        raise FileExistsError(f"{dest.name} already exists (pick another --version or kind)")
+    (shutil.move if move else shutil.copy2)(str(src), str(dest))
+    return dest
+
+
+def add_asset(v: VideoFolder, src: Path, sub: str = ASSETS, move: bool = False, name: str | None = None) -> Path:
+    """Inputs (voice, pictures, music...) keep their own names inside assets/ (or jobs/, work/)."""
+    src = Path(src)
+    dest_dir = v.path / sub
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / (name or src.name)
+    if dest.exists():
+        stem, ext = dest.stem, dest.suffix
+        i = 2
+        while (dest_dir / f"{stem}-{i}{ext}").exists():
+            i += 1
+        dest = dest_dir / f"{stem}-{i}{ext}"
+    (shutil.move if move else (shutil.copytree if src.is_dir() else shutil.copy2))(str(src), str(dest))
+    return dest
+
+
+# ---------------------------------------------------------------- helpers using ffmpeg (optional)
+def probe_duration(path: Path) -> float | None:
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                           capture_output=True, text=True, timeout=60)
+        return float(r.stdout.strip())
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def make_poster(v: VideoFolder, version: int, at: float | None = None) -> Path | None:
+    """A still frame (<slug>_vNN_poster.jpg) so the app can show something before a real thumbnail exists."""
+    vid = v.versions().get(version, {})
+    src = vid.get("video") or vid.get("publish") or vid.get("preview")
+    if not src:
+        return None
+    dest = v.path / v.file_name(version, "poster", ".jpg")
+    if dest.exists():
+        return dest
+    dur = probe_duration(src) or 2.0
+    t = at if at is not None else min(max(dur * 0.25, 0.5), dur - 0.1)
+    try:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", str(src), "-frames:v", "1",
+                        "-vf", "scale='min(720,iw)':-2", "-q:v", "3", str(dest)], capture_output=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return dest if dest.exists() else None
+
+
+def loudnorm(v: VideoFolder, version: int | None = None, target: float = -14.0, tp: float = -1.5) -> Path:
+    """Make <slug>_vNN_publish.mp4 from <slug>_vNN.mp4: two-pass loudness fix, picture copied as is."""
+    version = version or max((n for n, k in v.versions().items() if "video" in k), default=0)
+    src = v.versions().get(version, {}).get("video")
+    if not src:
+        raise LookupError(f"{v.slug}: no render for version {version}")
+    dest = v.path / v.file_name(version, "publish", ".mp4")
+    if dest.exists():
+        raise FileExistsError(f"{dest.name} already exists")
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(src), "-af", f"loudnorm=I={target}:TP={tp}:LRA=11:print_format=json",
+                        "-f", "null", "-"], capture_output=True, text=True, timeout=1800)
+    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr, re.S)
+    if not m:
+        raise RuntimeError("loudness measurement failed")
+    j = json.loads(m.group(0))
+    af = (f"loudnorm=I={target}:TP={tp}:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
+          f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
+    with tempfile.TemporaryDirectory(dir=v.path) as td:
+        tmp = Path(td) / "publish.mp4"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", af, "-c:v", "copy", "-c:a", "aac",
+                        "-b:a", "192k", "-ar", "48000", str(tmp)], check=True, timeout=3600)
+        os.link(tmp, dest)          # fails (instead of replacing) if the name was taken meanwhile
+    with _lock:
+        data = v.manifest()
+        data.setdefault("versions", []).append({"version": version, "file": dest.name, "kind": "publish", "source": "loudnorm",
+                                                "created": now_iso(), "size_bytes": dest.stat().st_size,
+                                                "loudness": f"{target} LUFS, TP {tp}"})
+        v.save(data)
+    return dest
+
+
+# ---------------------------------------------------------------- loose renders (studio/out and the like)
+def playlist_channel(v: VideoFolder) -> str | None:
+    """The channel of the playlist this video sits in (None if it is not in one)."""
+    parent = v.path.parent
+    if parent == videos_root():
+        return None
+    if (parent / CHANNEL_MANIFEST).exists():
+        return _read_json(parent / CHANNEL_MANIFEST).get("channel") or None
+    ch = _read_json(parent / PLAYLIST_MANIFEST).get("channel")
+    if not ch and (parent.parent / CHANNEL_MANIFEST).exists():
+        ch = _read_json(parent.parent / CHANNEL_MANIFEST).get("channel")
+    return ch or None
+
+
+def guess_home(name: str) -> tuple[str | None, str | None, str]:
+    """A render with a name the library does not know yet (e.g. dt_ard_reel_i2c): find the videos whose old
+    names share the longest start with it (at least two parts, e.g. dt_ard_reel_...) and use their playlist and
+    channel. Returns (playlist slug or None, channel or None, the rest of the name after the shared start)."""
+    parts = re.split(r"[_\-]+", name.lower())
+    best, hits = 0, []
+    for v in iter_videos():
+        m = v.manifest()
+        for alias in [v.slug] + list(m.get("aliases") or []):
+            ap = re.split(r"[_\-]+", str(alias).lower())
+            k = 0
+            while k < min(len(ap), len(parts) - 1) and ap[k] == parts[k]:
+                k += 1
+            if k >= 2 and k >= best:
+                if k > best:
+                    best, hits = k, []
+                hits.append(v)
+    if not hits:
+        return None, None, name
+    homes = {}
+    for v in hits:
+        key = (v.playlist, v.manifest().get("channel") or playlist_channel(v))
+        homes[key] = homes.get(key, 0) + 1
+    (playlist, channel), _ = max(homes.items(), key=lambda kv: kv[1])
+    return playlist, channel, "_".join(parts[best - 1:]) if best >= 3 else "_".join(parts[best:])
+
+
+def file_loose_render(path: Path, *, create_missing: bool = True, source: str = "remotion") -> tuple[Path, int] | None:
+    """A render that landed outside the library (e.g. `npx remotion render ... out/relay.mp4`):
+    find its video by the file name (manifest 'aliases' or slug) and file it as the next version."""
+    path = Path(path)
+    stem = path.stem
+    kind = None
+    for suffix in ("_publish", "_final", "_norm", "_preview"):
+        if stem.endswith(suffix):
+            stem, kind = stem[: -len(suffix)], ("publish" if suffix != "_preview" else "preview")
+            break
+    base = base_stem(stem)           # 'x-raw', 'x-v2', 'x_v03_final' all belong to the video called 'x'
+    v = None
+    for cand in (stem, slugify(stem), base, slugify(base)):
+        try:
+            v = find_video(cand)
+            break
+        except LookupError:
+            continue
+    if v is None:
+        if not create_missing:
+            return None
+        playlist, channel, rest = guess_home(base)
+        title = (rest or base).replace("_", " ").replace("-", " ").strip().capitalize()
+        v = ensure_video(title, slug=slugify(base), playlist=playlist, channel=channel,
+                         aliases=[stem], status="draft")
+    if kind == "publish":
+        # an upload-ready copy of the newest render that has no publish copy yet; otherwise a new version
+        latest = max((n for n, k in v.versions().items() if "video" in k and "publish" not in k), default=None)
+        if latest is not None:
+            dest = v.path / v.file_name(latest, "publish", path.suffix)
+            if not dest.exists():
+                _place(path, v.path, lambda k: v.file_name(k, "publish", path.suffix), latest, move=True)
+                with _lock:
+                    data = v.manifest()
+                    data.setdefault("versions", []).append({"version": latest, "file": dest.name, "kind": "publish",
+                                                            "source": source, "created": now_iso()})
+                    v.save(data)
+                return dest, latest
+    return add_version(v, path, kind=kind if kind == "preview" else None, move=True, source=source,
+                       original_name=path.name)
+
+
+def _quarantine(f: Path) -> Path:
+    """A finished video whose name matches no video folder goes to videos/_unsorted/ (one place, no new folder)."""
+    d = videos_root() / "_unsorted"
+    d.mkdir(parents=True, exist_ok=True)
+    dest = d / f"{f.stem}__{time.strftime('%Y%m%d-%H%M%S')}{f.suffix}"
+    shutil.move(str(f), str(dest))
+    logging.getLogger("video_library").warning("render %s matches no video folder: moved to %s", f.name, dest)
+    return dest
+
+
+def sweep(folder: Path, min_age: float = 15.0) -> list[tuple[Path, int]]:
+    """File every finished video in `folder` (unchanged for min_age seconds) into the library."""
+    done = []
+    if not folder.exists():
+        return done
+    for f in sorted(folder.iterdir()):
+        if not f.is_file() or f.suffix.lower() not in VIDEO_EXTS or f.name.startswith("."):
+            continue
+        st = f.stat()
+        if time.time() - st.st_mtime < min_age or st.st_size == 0:
+            continue
+        if probe_duration(f) is None and shutil.which("ffprobe"):
+            continue          # still being written, or broken
+        r = file_loose_render(f, create_missing=False)
+        if r is None:
+            _quarantine(f)          # unknown name: park it in videos/_unsorted, NEVER make a new video folder
+            continue
+        done.append(r)
+    return done
+
+
+# ---------------------------------------------------------------- one folder, numbered versions, latest on top
+_CARRY_KINDS = ("thumbnail", "script", "captions", "notes", "text")
+
+
+def latest_upload(v: VideoFolder) -> Path | None:
+    """The file to upload: the upload-ready copy (_publish) of the highest version, else its render."""
+    vers = v.versions()
+    for n in sorted(vers, reverse=True):
+        k = vers[n]
+        if "publish" in k:
+            return k["publish"]
+        if "video" in k:
+            return k["video"]
+    return None
+
+
+def tidy_video(v: VideoFolder) -> list[Path]:
+    """Keep only the NEWEST version's files at the top of the video's folder. Files of older versions
+    move to old/ (nothing is deleted). Thumbnail/script/text/captions made for an older version are first
+    copied to the newest number so the folder stays complete."""
+    vers = v.versions()
+    if len(vers) < 2:
+        return []
+    latest = max(vers)
+    moved: list[Path] = []
+    with _lock:
+        for n in sorted(vers):
+            if n == latest:
+                continue
+            for kind, f in vers[n].items():
+                if kind in _CARRY_KINDS and kind not in vers[latest] and f.exists():
+                    carry = v.path / v.file_name(latest, kind, f.suffix)
+                    if not carry.exists():
+                        shutil.copy2(f, carry)
+        old = v.path / "old"
+        for n in sorted(vers):
+            if n == latest:
+                continue
+            for kind, f in vers[n].items():
+                if not f.exists():
+                    continue
+                old.mkdir(exist_ok=True)
+                dest = old / f.name
+                if dest.exists():
+                    dest = old / f"{f.stem}__{time.strftime('%H%M%S')}{f.suffix}"
+                shutil.move(str(f), str(dest))
+                moved.append(dest)
+    return moved
+
+
+_ROOT_OK = {"_migration", "_unsorted", "Clients", "README.md", ".DS_Store"}
+
+
+def check_library(slug: str | None = None) -> list[tuple[str, str]]:
+    """Health check of the whole library (or one video). Returns [(level, message)], level FAIL or WARN.
+    Nothing is changed. Rules: a video has exactly ONE folder, inside its channel folder; the folder has a
+    channel; only the newest version sits at the top; no loose videos outside folders."""
+    out: list[tuple[str, str]] = []
+    root = videos_root()
+    chan_names = {p.name for p in iter_channel_dirs()}
+    if root.exists():
+        for p in sorted(root.iterdir()):
+            if p.name in chan_names or p.name in _ROOT_OK:
+                continue
+            out.append(("FAIL", f"stray item at the top of videos/: {p.name} (every video belongs in a channel folder)"))
+        for c in iter_channel_dirs():          # a folder in a channel without video.json is invisible to the app
+            for p in sorted(c.iterdir()):
+                if p.is_dir() and not p.name.startswith((".", "_")) and not (p / MANIFEST).exists() \
+                        and not (p / PLAYLIST_MANIFEST).exists():
+                    out.append(("FAIL", f"{c.name}/{p.name}: no video.json (the app and tidy cannot see it)"))
+    groups: dict[tuple[str, str], list[VideoFolder]] = {}
+    for v in iter_videos():
+        m = v.manifest()
+        parent_ch = next((n for n in chan_names if (root / n) in v.path.parents), None)
+        key = (parent_ch or "-", base_stem(v.slug))
+        groups.setdefault(key, []).append(v)
+        if not m.get("channel"):
+            out.append(("FAIL", f"{v.rel}: video.json has no channel"))
+        elif parent_ch and m.get("channel") != parent_ch:
+            out.append(("FAIL", f"{v.rel}: video.json says channel {m.get('channel')!r} but it sits in {parent_ch!r}"))
+    for (ch, base), vs in groups.items():
+        if len(vs) > 1:
+            out.append(("FAIL", f"{len(vs)} folders for one video '{base}': " + ", ".join(x.rel for x in vs)))
+    seen_other = {(base_stem(v.slug)): v for v in iter_videos()}
+    del seen_other
+    for v in iter_videos():
+        if slug and slug not in (v.slug, v.path.name):
+            continue
+        vers = v.versions()
+        for f in sorted(v.path.iterdir()) if v.path.exists() else []:
+            if f.is_file() and f.suffix.lower() in VIDEO_EXTS:
+                pv = parse_versioned(f.name)
+                if pv and pv[0] == v.slug and pv[2] == "final":
+                    out.append(("WARN", f"{v.rel}: '{f.name}' is a hand-named upload file; it should end _publish (render with render.sh)"))
+                if not pv or pv[0] != v.slug:
+                    out.append(("WARN", f"{v.rel}: video file '{f.name}' is not named vNN_{v.slug}.mp4 (the app and tidy ignore it)"))
+        if not vers:
+            continue
+        latest = max(vers)
+        older = [n for n in vers if n != latest]
+        if older:
+            out.append(("WARN", f"{v.rel}: older versions v{', v'.join(f'{n:02d}' for n in older)} still at the top (run tidy)"))
+        if slug and "publish" not in vers[latest]:
+            out.append(("WARN", f"{v.rel}: v{latest:02d} has no upload-ready _publish file yet (run finish)"))
+    out_dir = studio_root() / "out"
+    if out_dir.exists():
+        for f in out_dir.iterdir():
+            if f.is_file() and f.suffix.lower() in VIDEO_EXTS:
+                out.append(("WARN", f"loose video in studio/out: {f.name}"))
+    if slug and not any(m_.slug == slug or m_.path.name == slug for m_ in iter_videos()):
+        out.append(("FAIL", f"no video folder called {slug!r}"))
+    return out
+
+
+# ---------------------------------------------------------------- reading the library (for the app)
+def _file_info(p: Path) -> dict:
+    st = p.stat()
+    return {"name": p.name, "path": p.relative_to(videos_root()).as_posix(), "size_bytes": st.st_size,
+            "modified": datetime.fromtimestamp(st.st_mtime, timezone.utc).replace(microsecond=0).isoformat()}
+
+
+def describe(v: VideoFolder, with_files: bool = False) -> dict:
+    m = v.manifest()
+    vers = v.versions()
+    versions = []
+    for n, kinds in vers.items():
+        versions.append({"version": n, "tag": version_tag(n), "files": {k: _file_info(p) for k, p in kinds.items()}})
+    latest = versions[-1] if versions else None
+
+    def pick(*kinds):
+        for ver in reversed(versions):
+            for k in kinds:
+                if k in ver["files"]:
+                    return ver["files"][k]["path"]
+        return None
+    out = {
+        "slug": v.slug, "path": v.rel, "title": m.get("title") or v.slug, "channel": m.get("channel"),
+        "playlist": v.playlist, "status": m.get("status"), "episode": m.get("episode"),
+        "app_video_ids": m.get("app_video_ids") or [], "remotion": m.get("remotion"),
+        "latest_version": latest["version"] if latest else None, "versions": versions,
+        "thumbnail": pick("thumbnail") or pick("poster"), "video": pick("publish", "video"),
+        "script": pick("script"), "updated": m.get("updated"), "created": m.get("created"),
+        "asset_count": sum(1 for _ in (v.path / ASSETS).rglob("*") if _.is_file()) if (v.path / ASSETS).exists() else 0,
+    }
+    if out["script"] is None:
+        for cand in sorted((v.path / ASSETS).glob("script*")) if (v.path / ASSETS).exists() else []:
+            if cand.is_file():
+                out["script"] = cand.relative_to(videos_root()).as_posix()
+    if with_files:
+        files = []
+        for p in sorted(v.path.rglob("*")):
+            if p.is_file() and not p.name.startswith("."):
+                files.append(_file_info(p))
+        out["files"] = files
+        out["notes"] = m.get("notes")
+        out["description"] = m.get("description")
+    return out
+
+
+def library() -> dict:
+    """Everything, grouped: playlists (with their videos in order) and standalone videos."""
+    playlists = []
+    for p in iter_playlists():
+        pm = _read_json(p / PLAYLIST_MANIFEST)
+        vids = {c.name: describe(VideoFolder(c)) for c in p.iterdir() if c.is_dir() and (c / MANIFEST).exists()}
+        order = [s for s in pm.get("videos", []) if s in vids] + sorted(s for s in vids if s not in pm.get("videos", []))
+        playlists.append({"slug": pm.get("slug") or p.name, "path": p.relative_to(videos_root()).as_posix(), "title": pm.get("title") or p.name, "channel": pm.get("channel"),
+                          "description": pm.get("description"), "videos": [vids[s] for s in order],
+                          "asset_count": sum(1 for _ in (p / ASSETS).rglob("*") if _.is_file()) if (p / ASSETS).exists() else 0})
+    standalone = [describe(v) for v in iter_videos() if not v.playlist]
+    standalone.sort(key=lambda d: d.get("updated") or "", reverse=True)
+    return {"root": str(videos_root()), "playlists": playlists, "videos": standalone}
+
+
+def safe_path(rel: str) -> Path:
+    """Resolve a path inside videos/ (refuses anything that points outside)."""
+    root = videos_root().resolve()
+    p = (root / rel).resolve()
+    if not p.exists():
+        p = (root / remap_rel(rel)).resolve()
+    if p != root and root not in p.parents:
+        raise PermissionError("outside the videos folder")
+    return p
+
+
+# ---------------------------------------------------------------- the app's own renders, uploads and jobs
+_index_cache: dict = {"at": 0.0, "map": {}}
+_channel_cache: dict = {"at": 0.0, "map": {}}
+
+
+def app_id_index(max_age: float = 10.0) -> dict[str, str]:
+    """{app video id: folder path inside videos/} (cached for a few seconds)."""
+    if time.time() - _index_cache["at"] > max_age:
+        m: dict[str, str] = {}
+        for v in iter_videos():
+            for i in v.manifest().get("app_video_ids") or []:
+                m[i] = v.rel
+        _index_cache.update(at=time.time(), map=m)
+    return _index_cache["map"]
+
+
+PICTURE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+def pictures() -> list[dict]:
+    """Every picture inside the video folders (assets/ and jobs/), grouped by video. Thumbnails and posters are left out."""
+    import os
+    out = []
+    for v in iter_videos():
+        m = v.manifest()
+        files = []
+        for sub in ("jobs", "assets"):
+            base = v.path / sub
+            if not base.exists():
+                continue
+            for dp, dn, fn in os.walk(base):
+                dn[:] = [d for d in dn if d not in ("fonts", "node_modules", "sfx")]
+                for f in sorted(fn):
+                    low = f.lower()
+                    if os.path.splitext(low)[1] not in PICTURE_EXT or "thumbnail" in low or "poster" in low:
+                        continue
+                    p = Path(dp) / f
+                    try:
+                        st = p.stat()
+                    except OSError:
+                        continue
+                    rel = p.relative_to(videos_root()).as_posix()
+                    files.append({"name": f, "path": rel, "size_bytes": st.st_size, "group": p.parent.relative_to(v.path).as_posix()})
+        if files:
+            out.append({"slug": v.slug, "path": v.rel, "title": m.get("title") or v.slug,
+                        "channel": m.get("channel") or playlist_channel(v), "count": len(files), "files": files})
+    out.sort(key=lambda x: x["title"].lower())
+    return out
+
+
+def channel_index(max_age: float = 10.0) -> dict[str, str]:
+    """{app video id: channel name} read from each video's own folder (video.json, else its playlist). Cached a few seconds."""
+    if time.time() - _channel_cache["at"] > max_age:
+        m: dict[str, str] = {}
+        for v in iter_videos():
+            ch = v.manifest().get("channel") or playlist_channel(v)
+            if ch:
+                for i in v.manifest().get("app_video_ids") or []:
+                    m[i] = ch
+        _channel_cache.update(at=time.time(), map=m)
+    return _channel_cache["map"]
+
+
+def file_app_video(app_video_id: str, title: str, video_bytes: bytes, poster_bytes: bytes | None = None, *,
+                   source: str = "app", channel: str | None = None) -> tuple[Path, int]:
+    """Called by the app right after it renders (or receives) a video: the file goes into the video's own
+    folder as the next version. The folder is found by the app video id, else by the title (made if new)."""
+    v = find_by_app_id(app_video_id)
+    if v is None:
+        v = ensure_video(title, channel=channel, app_video_ids=[app_video_id], source=source)
+    else:
+        link_app_video(v, app_video_id)
+    tmpdir = v.path / ".rendering"
+    tmpdir.mkdir(exist_ok=True)
+    fd, tmp = tempfile.mkstemp(suffix=".mp4", dir=tmpdir)
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(video_bytes)
+    try:
+        dest, n = add_version(v, Path(tmp), move=True, source=source, app_video_id=app_video_id)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        try:
+            tmpdir.rmdir()
+        except OSError:
+            pass
+    poster = v.path / v.file_name(n, "poster", ".jpg")
+    if poster_bytes and not poster.exists():
+        try:
+            with open(poster, "xb") as fh:
+                fh.write(poster_bytes)
+        except OSError:
+            pass
+    _index_cache["at"] = 0.0
+    return dest, n
+
+
+def link_file_to_app(path: Path, app_video_id: str) -> VideoFolder | None:
+    """A file inside videos/ was imported into the app: remember the app id in its video's manifest."""
+    try:
+        p = Path(path).resolve()
+        root = videos_root().resolve()
+        if root not in p.parents:
+            return None
+        for parent in p.parents:
+            if parent == root:
+                break
+            if (parent / MANIFEST).exists():
+                v = VideoFolder(parent)
+                link_app_video(v, app_video_id)
+                _index_cache["at"] = 0.0
+                return v
+    except OSError:
+        return None
+    return None
+
+
+def jobs_dir_for(tag: str | None, job_name: str) -> Path | None:
+    """Where an app job tagged with a video ("video": "<tag>") keeps its results: <video>/jobs/<job name>.
+    The tag can be the slug, 'playlist/slug' or one of the video's aliases (old names). None if unknown."""
+    if not tag:
+        return None
+    try:
+        v = find_video(tag)
+    except LookupError:
+        return None
+    return v.path / JOBS / job_name

@@ -1,0 +1,199 @@
+{
+  "id": "quantum",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0864,
+  "request": "Mind-blowing facts about quantum computers, 45 seconds.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Mind-blowing facts about quantum computers",
+    "seconds": 45,
+    "parts": 9,
+    "style": "wow",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "The wow style fits the request for mind-blowing facts.",
+      "Forty-five seconds gives the topic the length requested, with nine quick scenes.",
+      "Nova’s energetic delivery keeps the pace lively.",
+      "The upbeat music fits that energy; its singing status and duration are not listed."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Quantum computers use qubits, entanglement and interference to produce results in ways ordinary computers cannot. They can offer major speedups for certain problems, but they are not faster at everything, and their fragile quantum states make them difficult to build.",
+      "key_facts": [
+        "A qubit can be in a superposition: a quantum state described by amplitudes for both 0 and 1 until it is measured.",
+        "The state of n qubits can require 2^n amplitudes to describe, but measuring them does not reveal all those amplitudes.",
+        "Entanglement links qubits so their joint state cannot be fully described as separate states for each qubit.",
+        "Quantum algorithms use interference to increase the chances of useful measurement results and decrease the chances of others.",
+        "Quantum states are easily disturbed by noise, so reliable computation requires ways to detect and correct errors."
+      ],
+      "misconceptions": [
+        "A quantum computer tries every possible answer at once and lets you read them all.",
+        "Quantum computers are faster than ordinary computers at every task.",
+        "Entanglement allows faster-than-light messages.",
+        "A quantum computation always gives the right answer on a single measurement."
+      ],
+      "must_keep": [
+        "Explain superposition without claiming that measurement reveals every possibility.",
+        "Explain that interference—not simply having many possible states—is central to quantum algorithms.",
+        "Limit claims of speedup to certain problems."
+      ],
+      "uncertain": [],
+      "examples": [
+        "A sufficiently capable quantum computer could simulate some quantum systems more efficiently than a classical computer."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "A quantum computer can hold a vast quantum state, yet measuring it gives only one result.",
+    "How can that happen? Its basic unit, the qubit, works differently from an ordinary bit.",
+    "Before measurement, a qubit's state has an amplitude for both zero and one.",
+    "Add qubits, and describing their combined state can require twice as many amplitudes each time.",
+    "You might expect to read out every possibility. Measurement does not reveal all those amplitudes.",
+    "Entanglement makes this stranger. Some qubits have a shared state you cannot describe separately.",
+    "The real trick is interference. Quantum algorithms make useful results more likely and others less likely.",
+    "That can speed up certain problems, not everything. But noise easily disturbs these delicate states.",
+    "Reliable machines must detect and correct errors. Their power comes from shaping probabilities, not reading every answer."
+  ],
+  "plan_obj": {
+    "title": "The Quantum Computer Surprise",
+    "parts": [
+      {
+        "voice_text": "A quantum computer can hold a vast quantum state, yet measuring it gives only one result.",
+        "image_prompt": "A large branching quantum-state diagram narrows into one small result dot on a measurement device. Wide composition, straight-on view, dramatic lighting, flat editorial ink illustration with thick outlines and matte paper texture."
+      },
+      {
+        "voice_text": "How can that happen? Its basic unit, the qubit, works differently from an ordinary bit.",
+        "image_prompt": "A single qubit shown as a circular state diagram beside an ordinary bit shown in one fixed position. Close view, balanced composition, crisp lighting, flat editorial ink illustration with thick outlines and matte paper texture."
+      },
+      {
+        "voice_text": "Before measurement, a qubit's state has an amplitude for both zero and one.",
+        "image_prompt": "One qubit state diagram with two distinct paths leading toward two possible measurement positions. Tight overhead composition, soft lighting, flat editorial ink illustration with thick outlines and matte paper texture."
+      },
+      {
+        "voice_text": "Add qubits, and describing their combined state can require twice as many amplitudes each time.",
+        "image_prompt": "A row of linked qubits above a branching state diagram that grows wider beneath each added qubit. Wide angled view, high-contrast lighting, flat editorial ink illustration with thick outlines and matte paper texture."
+      },
+      {
+        "voice_text": "You might expect to read out every possibility. Measurement does not reveal all those amplitudes.",
+        "image_prompt": "A broad diagram of possible quantum states enters a measurement device, while only one result emerges. Side view with strong size contrast, restrained lighting, flat editorial ink illustration with thick outlines and matte paper texture."
+      },
+      {
+        "voice_text": "Entanglement makes this stranger. Entangled qubits share a joint state you cannot describe as separate qubit states.",
+        "image_prompt": "Two qubit state diagrams connect into one inseparable joint diagram rather than two independent diagrams. Close symmetrical composition, clear lighting, flat editorial ink illustration with thick outlines and matte paper texture."
+      },
+      {
+        "voice_text": "The real trick is interference. Quantum algorithms make useful results more likely and others less likely.",
+        "image_prompt": "Quantum paths flow through a circuit diagram, combining into a strong path toward one result and a faint path toward another. Dynamic overhead view, sharp lighting, flat editorial ink illustration with thick outlines and matte paper texture."
+      },
+      {
+        "voice_text": "That can speed up certain problems, not everything. But noise easily disturbs these delicate states.",
+        "image_prompt": "For one task, a quantum circuit pulls ahead of an ordinary circuit, while noise scatters its delicate paths. Medium view, tense contrast, flat editorial ink illustration with thick outlines and matte paper texture."
+      },
+      {
+        "voice_text": "Reliable machines must detect and correct errors. With those errors under control, interference can deliver speedups on certain problems.",
+        "image_prompt": "A quantum circuit routes a disturbed path through an error-checking section, then directs clean paths toward a small set of likely results. Wide three-quarter view, focused lighting, flat editorial ink illustration with thick outlines and matte paper texture."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills and a matte paper feel. Each picture uses one bold subject and a striking contrast in scale or structure.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified that entangled qubits cannot be described as separate states.",
+      "Made the speedup and noise visible together in the eighth picture."
+    ],
+    "palette": "deep_space",
+    "brief": "",
+    "audit_notes": [
+      "The ending repeated the earlier points about measurement and probabilities. Changed it to connect error correction with the limited potential for speedups."
+    ]
+  },
+  "after_review": [
+    "A quantum computer can hold a vast quantum state, yet measuring it gives only one result.",
+    "How can that happen? Its basic unit, the qubit, works differently from an ordinary bit.",
+    "Before measurement, a qubit's state has an amplitude for both zero and one.",
+    "Add qubits, and describing their combined state can require twice as many amplitudes each time.",
+    "You might expect to read out every possibility. Measurement does not reveal all those amplitudes.",
+    "Entanglement makes this stranger. Entangled qubits share a joint state you cannot describe as separate qubit states.",
+    "The real trick is interference. Quantum algorithms make useful results more likely and others less likely.",
+    "That can speed up certain problems, not everything. But noise easily disturbs these delicate states.",
+    "Reliable machines must detect and correct errors. Their power comes from shaping probabilities, not reading every answer."
+  ],
+  "final": [
+    "A quantum computer can hold a vast quantum state, yet measuring it gives only one result.",
+    "How can that happen? Its basic unit, the qubit, works differently from an ordinary bit.",
+    "Before measurement, a qubit's state has an amplitude for both zero and one.",
+    "Add qubits, and describing their combined state can require twice as many amplitudes each time.",
+    "You might expect to read out every possibility. Measurement does not reveal all those amplitudes.",
+    "Entanglement makes this stranger. Entangled qubits share a joint state you cannot describe as separate qubit states.",
+    "The real trick is interference. Quantum algorithms make useful results more likely and others less likely.",
+    "That can speed up certain problems, not everything. But noise easily disturbs these delicate states.",
+    "Reliable machines must detect and correct errors. With those errors under control, interference can deliver speedups on certain problems."
+  ],
+  "code": {
+    "words": 141,
+    "target_words": 112,
+    "part_words": [
+      16,
+      15,
+      13,
+      15,
+      15,
+      17,
+      16,
+      15,
+      19
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 141 words, target about 112 (45s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 2,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 2,
+      "owner": 4,
+      "density": 3
+    },
+    "filler": [
+      "How can that happen?",
+      "Entanglement makes this stranger."
+    ],
+    "jargon": [
+      "quantum state",
+      "qubit and bit",
+      "amplitude",
+      "entanglement and joint state",
+      "interference",
+      "quantum algorithms"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"The real trick is interference. Quantum algorithms make useful results more likely and others less likely.\" -> Names the crucial mechanism without explaining how it works in plain language.",
+      "\"With those errors under control, interference can deliver speedups on certain problems.\" -> Repeats the earlier speedup claim instead of landing a new payoff.",
+      "\"A quantum computer can hold a vast quantum state\" -> Opens with an abstract phrase that may lose a viewer before the surprising fact lands.",
+      "The roughly 141-word script requires about 188 words per minute to fit 45 seconds, leaving little room to absorb unfamiliar ideas."
+    ],
+    "missing": [],
+    "better_hook": "Ten quantum bits can need over a thousand numbers to describe—but reveal only one result.",
+    "verdict": "Factually strong and on topic, but too jargon-heavy and fast for a 45-second video aimed at nonexperts."
+  }
+}

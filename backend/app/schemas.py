@@ -1,6 +1,8 @@
 """All request/response shapes in one place -- small app, easier to scan."""
 from datetime import datetime
 
+from typing import Literal
+
 from pydantic import BaseModel, EmailStr, Field
 
 
@@ -28,6 +30,8 @@ class UserOut(BaseModel):
 # ---------- Settings ----------
 class SettingsOut(BaseModel):
     has_api_key: bool
+    has_elevenlabs_key: bool = False
+    storage: str = "local"
 
 
 # ---------- Clients ----------
@@ -213,7 +217,146 @@ class UsageSummary(BaseModel):
     total_images: int
     total_voice_parts: int
     total_voiceovers: int
+    total_videos: int = 0
     estimated_cost_total: float
     estimated_cost_images: float
     estimated_cost_voice: float
+    estimated_cost_videos: float = 0.0   # captions (Whisper) + AI writing for videos
     by_client: list[dict]
+
+
+# ---------- Media (files brought in from outside the tool) ----------
+class MediaAssetOut(BaseModel):
+    id: str
+    kind: str
+    filename: str
+    url: str | None = None
+    mime_type: str
+    size_bytes: int
+    duration_seconds: float | None = None
+    width: int | None = None
+    height: int | None = None
+    client_id: str | None = None
+    created_at: datetime
+    # music only
+    music_tags: dict | None = None
+    analysis_status: str | None = None
+    credit: str | None = None
+
+    class Config:
+        from_attributes = True
+
+
+# ---------- Videos ----------
+class SceneInput(BaseModel):
+    """One picture in the video: either one of the tool's generated images,
+    or a file the user uploaded."""
+    source: Literal["generated", "media"]
+    image_id: str | None = None   # generated: the ImageGeneration id
+    index: int = 0                # generated: which of that generation's images
+    media_id: str | None = None   # media: the uploaded file's id
+    duration: float | None = Field(default=None, gt=0, le=180)  # optional weight; scenes are scaled to fit the audio
+
+
+class AudioInput(BaseModel):
+    source: Literal["voiceover", "media"]
+    voiceover_id: str | None = None  # voiceover: a merged voiceover from the Voice studio
+    media_id: str | None = None      # media: an uploaded audio file
+
+
+class MusicInput(BaseModel):
+    """Background music: an uploaded audio file, cropped to start..end seconds."""
+    media_id: str
+    start: float = Field(default=0.0, ge=0)
+    end: float | None = Field(default=None, gt=0)   # None = to the end of the file
+    volume: float = Field(default=0.02, ge=0.02, le=1.0)
+
+
+class VideoCreate(BaseModel):
+    title: str = Field(default="Untitled video", max_length=255)
+    client_id: str | None = None
+    scenes: list[SceneInput] = Field(min_length=1, max_length=12)
+    audio: AudioInput
+    music: MusicInput | None = None
+    captions: bool = False
+    script_text: str | None = None
+    topic: str | None = None
+    render: bool = True
+
+
+class VideoUpdate(BaseModel):
+    title: str | None = Field(default=None, max_length=255)
+    script_text: str | None = None
+    captions_enabled: bool | None = None
+    animated: bool | None = None
+    drawing: bool | None = None
+    music_volume: float | None = Field(default=None, ge=0.02, le=1.0)
+    remove_music: bool | None = None
+    meta_title: str | None = Field(default=None, max_length=100)
+    meta_description: str | None = Field(default=None, max_length=5000)
+    reels_caption: str | None = Field(default=None, max_length=2200)
+    meta_tags: list[str] | None = None
+    youtube_privacy: Literal["private", "unlisted", "public"] | None = None
+
+
+class VideoSceneOut(BaseModel):
+    image_url: str | None = None
+    duration: float | None = None
+    clip_url: str | None = None      # the owner's own clip that starts at this scene (own-video mode)
+    clip_to: int | None = None       # 1-based last scene that clip covers
+    covered_by: int | None = None    # 1-based first scene of the clip that covers this scene (not the first one)
+
+
+class VideoOut(BaseModel):
+    id: str
+    title: str
+    channel: str | None = None            # from the video's own folder (video.json); the app falls back to the first tag
+    client_id: str | None = None
+    source_type: str
+    topic: str | None = None
+    script_text: str | None = None
+    status: str
+    progress_percent: int
+    progress_text: str | None = None
+    error_message: str | None = None
+    file_url: str | None = None
+    thumbnail_url: str | None = None
+    audio_url: str | None = None
+    duration_seconds: float | None = None
+    width: int | None = None
+    height: int | None = None
+    size_bytes: int | None = None
+    cost_estimate: float
+    captions_enabled: bool
+    animated: bool = False
+    drawing: bool = False
+    social_posts: dict | None = None
+    posted: dict | None = None            # hand-set "posted" marks per platform (youtube, instagram, facebook, tiktok)
+    reels_caption: str | None = None
+    stats: dict | None = None
+    stats_updated_at: datetime | None = None
+    writing_notes: dict | None = None
+    music_url: str | None = None
+    music_start: float = 0.0
+    music_end: float | None = None
+    music_volume: float = 0.02
+    scenes: list[VideoSceneOut] = []
+    meta_title: str | None = None
+    meta_description: str | None = None
+    meta_tags: list[str] | None = None
+    youtube_privacy: str
+    youtube_status: str
+    youtube_video_id: str | None = None
+    youtube_url: str | None = None
+    youtube_error: str | None = None
+    youtube_uploaded_at: datetime | None = None
+    youtube_upload_count: int = 0
+    only_on_this_computer: bool = False   # files are not in cloud storage (S3)
+    folder: str | None = None             # this video's folder inside videos/ (renders, scripts, thumbnails, assets)
+    warnings: list[str] = []
+    created_at: datetime
+
+
+class PostedIn(BaseModel):
+    platform: str
+    posted: bool

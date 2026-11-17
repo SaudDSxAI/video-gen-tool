@@ -1,0 +1,160 @@
+{
+  "id": "gpu_vs_cpu",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0756,
+  "request": "GPU vs CPU: why AI needs GPUs.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "GPU vs CPU: why AI needs GPUs",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the comparison easy to follow. Thirty seconds gives the idea room without dragging. Nova’s energetic delivery keeps the explanation lively. The upbeat track fits the tech topic and stays quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "AI does not always need a GPU. Large neural networks often run much faster on GPUs because their calculations involve many matrix operations that a GPU can perform in parallel; CPUs remain useful for other parts of the work.",
+      "key_facts": [
+        "A CPU is a general-purpose processor designed to handle varied tasks, including tasks that must happen in sequence.",
+        "A GPU has many processing units that can perform similar calculations at the same time; this is called parallel processing.",
+        "Neural networks rely heavily on matrix operations—calculations across large grids of numbers—during both training and inference.",
+        "GPUs speed up many of those operations through parallel processing and high memory bandwidth, which moves data to the processing units quickly."
+      ],
+      "misconceptions": [
+        "AI cannot run without a GPU.",
+        "A GPU is faster than a CPU at every kind of task.",
+        "GPUs replace CPUs entirely when running AI.",
+        "All AI methods benefit equally from GPUs."
+      ],
+      "must_keep": [
+        "AI does not strictly need GPUs; the advantage is especially important for large neural networks.",
+        "The main reason is parallel processing of matrix operations.",
+        "CPUs and GPUs are suited to different kinds of work."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Does AI need a graphics processor to run?",
+    "No. A central processor handles varied jobs, including steps in order.",
+    "A graphics processor does similar calculations together, called parallel processing.",
+    "Large neural networks use matrix operations, calculations across number grids, to learn and answer.",
+    "Like people sorting cards together, graphics processors work on grids simultaneously.",
+    "They move numbers quickly too, speeding large networks while central processors handle other jobs."
+  ],
+  "plan_obj": {
+    "title": "Why AI Often Runs Faster on GPUs",
+    "parts": [
+      {
+        "voice_text": "AI runs without graphics processors, so why use them?",
+        "image_prompt": "A central processor chip working alone beside a small grid of numbers, with no graphics processor present. Simple flat ink illustration."
+      },
+      {
+        "voice_text": "Central processors handle varied jobs, including steps done in order.",
+        "image_prompt": "A central processor chip beside two different-shaped tiles arranged in a short row. Clean background, simple flat ink illustration."
+      },
+      {
+        "voice_text": "Graphics processors have many working parts calculating at the same time.",
+        "image_prompt": "A graphics processor chip beside several matching tiles placed side by side. Clean background, simple flat ink illustration."
+      },
+      {
+        "voice_text": "Large neural networks, layered AI systems, repeatedly calculate across number grids.",
+        "image_prompt": "A single neat grid of numbered squares on a plain background. Simple flat ink illustration, with a few squares shaded."
+      },
+      {
+        "voice_text": "Graphics processors split those grid calculations across their working parts, speeding large networks.",
+        "image_prompt": "A number grid divided among several working parts inside a graphics processor chip. Simple flat ink illustration."
+      },
+      {
+        "voice_text": "They also deliver numbers quickly; central processors still handle other jobs.",
+        "image_prompt": "Numbers flowing into a graphics processor's working parts beside a central processor handling different-shaped tiles. Clean background, simple flat ink illustration."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes and a matte paper feel. Each picture has a plain background and one clear subject.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified that AI can run without a graphics processor and that the speed advantage concerns large neural networks.",
+      "Added the role of fast number movement and kept the two processors’ jobs distinct.",
+      "Simplified the pictures to match the picture brief."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "The card-sorting comparison repeated the point about doing calculations at once. Replaced it with the specific reason this helps large neural networks.",
+      "The opening and card-sorting images no longer matched the narration. Updated both prompts."
+    ]
+  },
+  "after_review": [
+    "AI runs without graphics processors, so why use them?",
+    "Central processors handle varied jobs, including steps done in order.",
+    "Graphics processors do similar calculations together, called parallel processing.",
+    "Large neural networks, layered AI systems, use matrix operations on number grids.",
+    "Like people sorting cards together, graphics processors tackle grid calculations at once.",
+    "They move numbers quickly to working parts, speeding large networks while central processors handle other jobs."
+  ],
+  "final": [
+    "AI runs without graphics processors, so why use them?",
+    "Central processors handle varied jobs, including steps done in order.",
+    "Graphics processors have many working parts calculating at the same time.",
+    "Large neural networks, layered AI systems, repeatedly calculate across number grids.",
+    "Graphics processors split those grid calculations across their working parts, speeding large networks.",
+    "They also deliver numbers quickly; central processors still handle other jobs."
+  ],
+  "code": {
+    "words": 65,
+    "target_words": 69,
+    "part_words": [
+      9,
+      10,
+      11,
+      11,
+      13,
+      11
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 4,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“Central processors” and “graphics processors” -> the script never names CPUs or GPUs, the terms viewers expect from the topic.",
+      "“They also deliver numbers quickly” -> vague about what moves the numbers or why that helps.",
+      "“They also deliver numbers quickly; central processors still handle other jobs” -> the final line joins two separate points instead of landing one clear takeaway."
+    ],
+    "missing": [
+      "Explicitly identify the CPU and GPU by name."
+    ],
+    "better_hook": "Why do large AI models often run faster on GPUs than CPUs?",
+    "verdict": "Accurate and efficient, but name the two processors and give the ending a sharper payoff."
+  }
+}

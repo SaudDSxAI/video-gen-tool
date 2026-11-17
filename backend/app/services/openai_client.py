@@ -7,10 +7,12 @@ import base64
 
 from openai import AsyncOpenAI
 
+from app.services.pricing import TEXT_MODEL
+
 IMAGE_MODEL = "gpt-image-2.5-sunburst"  # OpenAI's most capable image model as of Sep 2026.
 # Swap to "gpt-image-2.5-flare" for faster/cheaper generation if quality this good isn't needed.
 TTS_MODEL = "gpt-4o-mini-tts"
-ENHANCE_MODEL = "gpt-5.6-luna"  # OpenAI's small/cheap text model -- used only to rewrite prompts.
+ENHANCE_MODEL = TEXT_MODEL  # the same single text model as all other writing (see services/pricing.py)
 
 # Every voice OpenAI currently ships for TTS. If OpenAI adds more later,
 # add the name here and it shows up in the picker automatically.
@@ -67,7 +69,7 @@ async def enhance_prompt(api_key: str, prompt: str) -> str:
             {"role": "system", "content": PROMPT_ENHANCER_INSTRUCTIONS},
             {"role": "user", "content": prompt},
         ],
-        temperature=0.7,
+        reasoning_effort="low",   # reasoning models don't accept a temperature
     )
     expanded = (response.choices[0].message.content or "").strip()
     return expanded or prompt

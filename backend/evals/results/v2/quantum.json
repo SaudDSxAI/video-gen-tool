@@ -1,0 +1,191 @@
+{
+  "id": "quantum",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.1042,
+  "request": "Mind-blowing facts about quantum computers, 45 seconds.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Mind-blowing facts about quantum computers",
+    "seconds": 45,
+    "parts": 9,
+    "style": "wow",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "The wow style fits the request for mind-blowing facts.",
+      "The requested 45 seconds allows room for several distinct ideas, with nine pictures to keep the pace moving.",
+      "Nova gives the video a bright, energetic voice.",
+      "The upbeat music matches that energy and can sit quietly behind the narration."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Quantum computers use qubits and quantum interference to make useful answers more likely when measured. They can outperform ordinary computers on certain problems, but they are not faster at everything, and their qubits are easily disturbed.",
+      "key_facts": [
+        "A qubit can be in a superposition: a quantum state that combines the possibilities measured as 0 and 1.",
+        "The state of n qubits is described by 2^n amplitudes, but measuring them does not reveal all those amplitudes.",
+        "Entanglement lets qubits share a joint quantum state that cannot be described as separate states for each qubit.",
+        "Quantum algorithms use interference to strengthen paths toward useful answers and weaken others.",
+        "Noise disrupts quantum states, so controlling errors is essential to reliable computation."
+      ],
+      "misconceptions": [
+        "A quantum computer simply tries every answer at once and reads them all out.",
+        "Quantum computers are faster than ordinary computers for every task.",
+        "Entangled qubits can send messages faster than light.",
+        "Today’s quantum computers can already run large, error-free calculations."
+      ],
+      "must_keep": [
+        "Explain superposition without claiming that all possible answers can be read out.",
+        "Name interference as the way quantum algorithms favor useful outcomes.",
+        "State that any speed advantage depends on the problem and that errors matter."
+      ],
+      "uncertain": [],
+      "examples": [
+        "Shor’s algorithm shows how a sufficiently capable quantum computer could factor large integers much faster than known classical methods."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Quantum computers can make unwanted answers cancel each other out.",
+    "You might expect that trick to work everywhere, but it doesn't.",
+    "Its qubits, the basic units, can combine zero and one possibilities.",
+    "That's superposition, yet measurement gives only one result.",
+    "Each added qubit doubles the numbers describing their shared state.",
+    "Entanglement links qubits into one state that cannot be described separately.",
+    "Quantum algorithms use interference to make useful answers likelier when measured.",
+    "Noise easily disturbs those states, making error control essential.",
+    "For the right problems, carefully guided chances can beat ordinary computing."
+  ],
+  "plan_obj": {
+    "title": "How Quantum Computers Tilt the Odds",
+    "parts": [
+      {
+        "voice_text": "Quantum computers can make paths to unwanted answers cancel.",
+        "image_prompt": "Wave-shaped paths converge around a quantum processor. Some cancel, while one path remains strong. Flat editorial ink, thick outlines, matte paper texture, dramatic contrast, no text."
+      },
+      {
+        "voice_text": "You might expect them to speed up everything, yet they cannot.",
+        "image_prompt": "A quantum processor sits between two contrasting problem patterns. One forms a clear path to a result; the other stays scattered. Flat editorial ink, thick outlines, matte paper texture, no text."
+      },
+      {
+        "voice_text": "A qubit, a quantum computer's basic unit, combines zero and one possibilities.",
+        "image_prompt": "One qubit at the center of a simple device diagram, with two distinct possibilities joining in one state. Flat editorial ink, thick outlines, matte paper texture, no text."
+      },
+      {
+        "voice_text": "Measuring it gives one result, not every possibility at once.",
+        "image_prompt": "A detector measures a qubit shown with two combined possibilities. Only one solid result emerges. Flat editorial ink, thick outlines, matte paper texture, no text."
+      },
+      {
+        "voice_text": "Each added qubit doubles the numbers needed to describe the group.",
+        "image_prompt": "A row of qubits above groups of plain marks. Each new qubit corresponds to twice as many marks, with none shown as a readable character. Flat editorial ink, thick outlines, matte paper texture, no text."
+      },
+      {
+        "voice_text": "Some qubits become linked, sharing a state no separate descriptions can capture.",
+        "image_prompt": "Two qubits enclosed in one connected shape that cannot be split into two complete states. Flat editorial ink, thick outlines, matte paper texture, no text."
+      },
+      {
+        "voice_text": "Interference strengthens paths toward useful results and weakens others before measurement.",
+        "image_prompt": "Paths pass through a quantum processor toward a detector. Some paths reinforce one result while others weaken. Flat editorial ink, thick outlines, matte paper texture, no text."
+      },
+      {
+        "voice_text": "Stray disturbances can spoil those states, so controlling errors matters.",
+        "image_prompt": "Stray disturbances bend delicate paths inside a quantum processor, while a control system helps keep them aligned. Flat editorial ink, thick outlines, matte paper texture, no text."
+      },
+      {
+        "voice_text": "When errors stay controlled, quantum computers can beat ordinary ones on certain problems.",
+        "image_prompt": "A controlled quantum processor and an ordinary computer tackle the same abstract problem. The quantum processor has a clear path to the result. Flat editorial ink, thick outlines, matte paper texture, strong contrast, no text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, flat fills and a matte paper feel. Each image uses strong contrast to make one surprising step in the explanation clear.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified that superposition does not reveal every possibility when measured.",
+      "Kept the speed advantage limited to certain problems and tied reliability to error control.",
+      "Aligned the opening and pictures with the explanation of interference."
+    ],
+    "palette": "deep_space",
+    "brief": "",
+    "audit_notes": [
+      "Clarified what a qubit is and removed technical terms that were not explained.",
+      "Replaced an unexplained reference to quantum algorithms with a plain-language explanation of interference.",
+      "Made the effect of disturbances clearer and tied the ending to both errors and the limits of quantum speed."
+    ]
+  },
+  "after_review": [
+    "Quantum computers can make paths to unwanted answers cancel.",
+    "You might expect them to speed up everything, yet they cannot.",
+    "A qubit, the basic unit, can combine zero and one possibilities.",
+    "That is superposition, yet measurement gives only one result.",
+    "Each added qubit doubles the numbers describing their shared state.",
+    "Entanglement links qubits into one state that cannot be described separately.",
+    "Quantum algorithms use interference to make useful answers likelier when measured.",
+    "Noise easily disturbs those states, making error control essential.",
+    "On the right problems, controlled quantum computers can beat ordinary ones."
+  ],
+  "final": [
+    "Quantum computers can make paths to unwanted answers cancel.",
+    "You might expect them to speed up everything, yet they cannot.",
+    "A qubit, a quantum computer's basic unit, combines zero and one possibilities.",
+    "Measuring it gives one result, not every possibility at once.",
+    "Each added qubit doubles the numbers needed to describe the group.",
+    "Some qubits become linked, sharing a state no separate descriptions can capture.",
+    "Interference strengthens paths toward useful results and weakens others before measurement.",
+    "Stray disturbances can spoil those states, so controlling errors matters.",
+    "When errors stay controlled, quantum computers can beat ordinary ones on certain problems."
+  ],
+  "code": {
+    "words": 99,
+    "target_words": 103,
+    "part_words": [
+      9,
+      11,
+      12,
+      10,
+      11,
+      12,
+      11,
+      10,
+      13
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 4,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [
+      "state"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"paths to unwanted answers cancel\" -> The opening is intriguing but too abstract to grasp immediately.",
+      "\"Each added qubit doubles the numbers needed to describe the group\" -> The doubling is striking, but viewers are not told why those numbers matter.",
+      "\"sharing a state no separate descriptions can capture\" -> This is hard to understand on a single listen."
+    ],
+    "missing": [],
+    "better_hook": "A quantum computer can make wrong answers cancel each other out.",
+    "verdict": "Accurate and focused, but its most surprising facts need plainer language and a stronger payoff."
+  }
+}

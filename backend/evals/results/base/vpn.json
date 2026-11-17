@@ -1,0 +1,154 @@
+{
+  "id": "vpn",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.076,
+  "request": "Does a VPN make you anonymous? Funny style please.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Does a VPN make you anonymous?",
+    "seconds": 20,
+    "parts": 4,
+    "style": "funny",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A funny style fits the requested tone without losing the question. Twenty seconds keeps this single idea sharp. Coral gives the delivery a bright, lively feel. The upbeat music matches that energy and stays quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "No. A VPN encrypts your connection to a VPN server and makes websites see the server’s IP address instead of yours, but it does not make you anonymous: the VPN provider and websites can still have other ways to identify or track you.",
+      "key_facts": [
+        "A VPN creates an encrypted tunnel between your device and a VPN server.",
+        "Websites generally see the VPN server’s IP address, not your home or mobile IP address.",
+        "Your internet provider can see that you connected to a VPN, while the VPN provider handles your traffic and may see connection information.",
+        "Logging in, accepting tracking cookies, or having a recognizable browser fingerprint can identify you despite the VPN."
+      ],
+      "misconceptions": [
+        "A VPN makes you completely anonymous online.",
+        "A VPN prevents a website from recognizing you when you log in.",
+        "A VPN hides everything you do from the VPN provider.",
+        "A VPN replaces the protection that HTTPS provides between your browser and a website."
+      ],
+      "must_keep": [
+        "A VPN hides your IP address from websites by substituting the VPN server’s IP address.",
+        "A VPN does not prevent identification through accounts, cookies, or browser fingerprinting.",
+        "Using a VPN shifts some trust from your internet provider to the VPN provider."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Does a VPN make you anonymous? Nope. It’s no invisibility cloak.",
+    "It encrypts your connection to a VPN server. Websites see the server’s IP address, not yours.",
+    "Your internet provider sees that connection. The VPN provider handles your traffic and may see connection details.",
+    "Logins, cookies, and browser fingerprints can still identify you. A VPN shifts trust, not your identity."
+  ],
+  "plan_obj": {
+    "title": "Does a VPN Make You Anonymous?",
+    "parts": [
+      {
+        "voice_text": "Anonymous with a VPN? No, that cloak has holes.",
+        "image_prompt": "A device wearing a comically small cloak remains plainly visible beside a VPN server. Playful flat editorial ink illustration with thick dark outlines and a matte paper texture."
+      },
+      {
+        "voice_text": "It creates an encrypted tunnel to its server. Websites generally see the server’s IP address, not yours.",
+        "image_prompt": "A device connects to a VPN server through an enclosed tunnel. Beyond the server, a website sees the server’s address marker while the device’s different marker stays hidden. Playful flat editorial ink with thick dark outlines."
+      },
+      {
+        "voice_text": "Your internet provider sees the VPN connection. The VPN provider handles traffic and may see connection details.",
+        "image_prompt": "An internet provider can see a tunnel leading to a VPN server. Beside the server, the VPN provider handles the onward connection and has a small stack of blank connection records. Flat editorial ink with gentle visual humour."
+      },
+      {
+        "voice_text": "Some trust shifts from your internet provider to the VPN provider. Logins, cookies, and browser fingerprints can still identify you.",
+        "image_prompt": "A website recognizes a device through a signed-in profile silhouette, a cookie, and a distinctive browser pattern, despite the VPN server between them. The device still wears its tiny cloak. Playful flat editorial ink with thick dark outlines."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, and a matte paper feel. Each scene uses a playful visual comparison while keeping the network structure clear.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified the encrypted tunnel and whose IP address websites generally see.",
+      "Made the provider’s visibility and the shift in trust explicit.",
+      "Kept the closing joke while making clear that a VPN does not prevent identification."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The ending used an unclear comparison with “magic” and did not say where trust shifts from. Clarified the trust shift and ended with the ways a VPN user can still be identified."
+    ]
+  },
+  "after_review": [
+    "Anonymous with a VPN? No, that cloak has holes.",
+    "It creates an encrypted tunnel to its server. Websites generally see the server’s IP address, not yours.",
+    "Your internet provider sees the VPN connection. The VPN provider handles traffic and may see connection details.",
+    "Logins, cookies, and browser fingerprints can identify you. Trust shifts to the VPN provider, not magic."
+  ],
+  "final": [
+    "Anonymous with a VPN? No, that cloak has holes.",
+    "It creates an encrypted tunnel to its server. Websites generally see the server’s IP address, not yours.",
+    "Your internet provider sees the VPN connection. The VPN provider handles traffic and may see connection details.",
+    "Some trust shifts from your internet provider to the VPN provider. Logins, cookies, and browser fingerprints can still identify you."
+  ],
+  "code": {
+    "words": 63,
+    "target_words": 50,
+    "part_words": [
+      9,
+      17,
+      17,
+      20
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 63 words, target about 50 (20s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 2,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 3,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "encrypted tunnel",
+      "server",
+      "IP address",
+      "traffic",
+      "cookies",
+      "browser fingerprints"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“No, that cloak has holes.” -> The only joke is mild, so the requested funny style barely comes through.",
+      "“It creates an encrypted tunnel to its server.” -> Too many unexplained terms for a viewer hearing this once.",
+      "“Some trust shifts from your internet provider to the VPN provider.” -> Important point, but phrased abstractly after the previous two sentences already describe the shift.",
+      "“Logins, cookies, and browser fingerprints can still identify you.” -> The ending gives the right answer but piles up unexplained terms instead of landing a memorable payoff.",
+      "Entire script -> About 63 words plus several technical terms is rushed for 20 seconds."
+    ],
+    "missing": [
+      "A consistently funny style."
+    ],
+    "better_hook": "A VPN hides your internet address, but your logins still yell your name.",
+    "verdict": "Factually solid, but too technical and only faintly funny for a 20-second Short."
+  }
+}

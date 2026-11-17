@@ -1,0 +1,147 @@
+{
+  "id": "vpn",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0905,
+  "request": "Does a VPN make you anonymous? Funny style please.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Does a VPN make you anonymous?",
+    "seconds": 20,
+    "parts": 4,
+    "style": "funny",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A funny style fits the requested tone. Twenty seconds keeps this single question focused. Coral’s bright voice suits a playful delivery. The upbeat track fits the energy, though its singing status is not listed."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "No. A VPN can hide your home IP address from websites and your browsing destinations from your local network, but it does not make you anonymous: the VPN provider can see your connection, and websites may identify you in other ways.",
+      "key_facts": [
+        "A VPN encrypts traffic between your device and a VPN server.",
+        "Websites see the VPN server’s IP address instead of your home IP address.",
+        "Your internet provider can see that you connected to a VPN; the VPN provider can see your IP address and may see which sites you contact.",
+        "Logging in, cookies and browser fingerprinting can still link your activity to you."
+      ],
+      "misconceptions": [
+        "A VPN makes you invisible online.",
+        "A VPN provider cannot see anything about your activity.",
+        "A different IP address prevents a website from recognizing your account or browser."
+      ],
+      "must_keep": [
+        "A VPN changes which IP address websites see; it does not guarantee anonymity.",
+        "A VPN shifts some visibility from your internet provider to the VPN provider.",
+        "Accounts, cookies and browser fingerprinting can still identify you."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Anonymous with a VPN? Cute disguise, but no.",
+    "A virtual private network encrypts your connection; websites see its server's address.",
+    "Your provider sees the VPN; its operator sees your address, perhaps destinations.",
+    "Logins, cookies, browser fingerprints identify you. New IP, same name tag."
+  ],
+  "plan_obj": {
+    "title": "VPNs and Anonymity",
+    "parts": [
+      {
+        "voice_text": "Can websites recognize you through a VPN disguise?",
+        "image_prompt": "A laptop wearing an oversized fake mustache while a website appears to recognize it. Playful editorial illustration with warm lighting and no text."
+      },
+      {
+        "voice_text": "A VPN (virtual private network) scrambles messages to its server; sites see its address, not yours.",
+        "image_prompt": "A laptop sends messages through a protected path to a VPN server. A website sees the server’s address instead of the laptop’s. Playful editorial illustration with no text."
+      },
+      {
+        "voice_text": "Internet providers see VPNs; VPN companies see your address and may see sites.",
+        "image_prompt": "A home laptop connects to a VPN server. The internet provider sees the VPN connection, while the VPN company sees where it came from and may see the websites contacted. Playful editorial illustration with no text."
+      },
+      {
+        "voice_text": "Logins, cookies, and browser fingerprinting—distinctive browser details—can identify you.",
+        "image_prompt": "A laptop arrives at a website by a new path. A signed-in profile, a cookie and distinctive browser details match its earlier visit. Playful editorial illustration with no text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, expressive situations and a matte paper feel. Each image uses a different viewpoint while keeping the same playful visual language.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified what each provider can see while keeping the anonymity answer clear.",
+      "Kept the disguise joke and aligned each picture with its narration."
+    ],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "Replaced the joke-led opening with a sharper question about whether websites can still recognize you.",
+      "Replaced unexplained technical wording with plain language while keeping the change of address and the VPN provider’s visibility clear.",
+      "Removed the repeated disguise joke and made the ending a concrete takeaway."
+    ]
+  },
+  "after_review": [
+    "Anonymous with a VPN? Nice mustache, but no.",
+    "A virtual private network encrypts traffic to its server. Sites see its IP address.",
+    "Your internet provider sees the VPN, not sites. VPN providers see your address, perhaps sites.",
+    "Logins, cookies and browser fingerprinting can still identify you. Nice disguise."
+  ],
+  "final": [
+    "Can websites recognize you through a VPN disguise?",
+    "A VPN (virtual private network) scrambles messages to its server; sites see its address, not yours.",
+    "Internet providers see VPNs; VPN companies see your address and may see sites.",
+    "Logins, cookies, and browser fingerprinting—distinctive browser details—can identify you."
+  ],
+  "code": {
+    "words": 46,
+    "target_words": 46,
+    "part_words": [
+      8,
+      16,
+      13,
+      9
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 3,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 2,
+      "owner": 3,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "cookies"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“Can websites recognize you through a VPN disguise?” -> The phrasing is awkward and delays the answer to the owner’s question.",
+      "“sites see its address, not yours” -> “Address” is vague; the distinction is between the VPN server’s IP address and your home IP address.",
+      "“Internet providers see VPNs” -> This does not clearly say that your internet provider can see you connected to a VPN, while the VPN provider gains some visibility.",
+      "“Logins, cookies, and browser fingerprinting—distinctive browser details—can identify you.” -> The script ends with a list instead of a clear, funny payoff."
+    ],
+    "missing": [
+      "An explicit “no”: a VPN does not make you anonymous.",
+      "A distinctly funny style."
+    ],
+    "better_hook": "A VPN is a fake mustache online, not an invisibility cloak.",
+    "verdict": "The facts are mostly sound, but the script needs a direct answer, plainer wording, and an actual joke."
+  }
+}

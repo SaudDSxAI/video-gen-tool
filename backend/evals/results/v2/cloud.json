@@ -1,0 +1,163 @@
+{
+  "id": "cloud",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.064,
+  "request": "What is 'the cloud' actually? Where do my photos go?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What is the cloud, and where do my photos go?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes this everyday tech question easy to follow.",
+      "Thirty seconds gives both questions room without dragging.",
+      "Coral keeps the explanation warm and lively.",
+      "The upbeat music fits the approachable tone and will stay quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "The cloud is a name for computers and storage run by a service provider and reached over the internet. When you upload or sync photos, copies are stored on physical drives in data centers; whether copies also stay on your phone depends on your settings.",
+      "key_facts": [
+        "The cloud is remote computing and storage, not a place in the sky.",
+        "Uploading or syncing sends photo data over the internet to the service provider.",
+        "The provider stores that data on physical drives in data centers and connects it to your account.",
+        "A cloud copy and a copy on your phone are separate; syncing or deleting one can affect the other, depending on the service and settings."
+      ],
+      "misconceptions": [
+        "Cloud photos are stored somewhere nonphysical.",
+        "Uploading a photo always removes it from your phone.",
+        "Every cloud photo exists on just one drive in one location.",
+        "A cloud copy is automatically a separate, permanent backup."
+      ],
+      "must_keep": [
+        "Cloud photos are stored on real hardware run by a provider.",
+        "Photos reach that hardware over the internet.",
+        "What remains on the phone, and what happens when a photo is deleted, depends on the sync settings."
+      ],
+      "uncertain": [
+        "The exact storage locations, number of copies, and deletion behavior vary by provider, service, and settings."
+      ],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Where do your photos actually go in the cloud?",
+    "The cloud is another company's computers and storage, reached through the internet.",
+    "Uploading sends your photo through the internet to that company's computers.",
+    "Physical drives in large buildings store it under your account.",
+    "Like keeping a print at home, your phone may keep its copy.",
+    "Your settings decide what stays on your phone and what deleting changes."
+  ],
+  "plan_obj": {
+    "title": "Where Cloud Photos Go",
+    "parts": [
+      {
+        "voice_text": "Your cloud photos aren't floating in the sky.",
+        "image_prompt": "A physical storage drive beside a printed photo on a plain background. Flat editorial ink illustration, thick dark outlines, matte paper texture, ocean turquoise and sand palette."
+      },
+      {
+        "voice_text": "The cloud is a company's computers and storage reached through the internet.",
+        "image_prompt": "A computer beside a storage drive on a clean, plain background. Flat editorial ink illustration, thick dark outlines, matte paper texture, deep indigo and ocean turquoise palette."
+      },
+      {
+        "voice_text": "Uploading sends your photo over the internet to that company's computers.",
+        "image_prompt": "A phone showing one photo, connected by a single line to a distant computer. Plain background, flat editorial ink illustration, thick dark outlines, matte texture, orange accents."
+      },
+      {
+        "voice_text": "Real drives in data centers, buildings full of computers, store photos linked to your account.",
+        "image_prompt": "A physical storage drive inside a simple data center room. Clean background, flat editorial ink illustration, thick dark outlines, matte texture, cool turquoise lighting."
+      },
+      {
+        "voice_text": "Your phone may keep a separate copy; syncing means keeping copies matched.",
+        "image_prompt": "A phone and a distant storage drive each showing a copy of the same photo. Plain background, flat editorial ink illustration, thick dark outlines, matte texture, warm sand palette."
+      },
+      {
+        "voice_text": "Check your sync settings: they decide what stays and whether deleting affects both copies.",
+        "image_prompt": "A close view of a phone showing one photo and a simple settings switch. Plain background, flat editorial ink illustration, thick dark outlines, matte texture, ocean turquoise palette."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, and a matte paper feel. Each picture has a clean background and one clear subject.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Added a clear hook about physical storage.",
+      "Clarified that uploading sends photos over the internet to physical drives linked to an account.",
+      "Made phone copies and the effect of deleting depend on sync settings.",
+      "Aligned the pictures with the revised narration."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The print analogy could make the cloud copy seem like a physical print; clarified that the phone may keep a separate copy and updated the image.",
+      "Explained “data centers” and “syncing” in plain words.",
+      "Made the ending a concrete reminder to check settings before deleting photos."
+    ]
+  },
+  "after_review": [
+    "Your cloud photos aren't floating in the sky.",
+    "The cloud is another company's computers and storage reached over the internet.",
+    "Uploading a photo sends it there over the internet.",
+    "Physical drives in data centers store it and link it to your account.",
+    "Like a print kept elsewhere, your phone may keep its own copy.",
+    "Sync settings decide what stays on your phone and whether deleting affects both copies."
+  ],
+  "final": [
+    "Your cloud photos aren't floating in the sky.",
+    "The cloud is a company's computers and storage reached through the internet.",
+    "Uploading sends your photo over the internet to that company's computers.",
+    "Real drives in data centers, buildings full of computers, store photos linked to your account.",
+    "Your phone may keep a separate copy; syncing means keeping copies matched.",
+    "Check your sync settings: they decide what stays and whether deleting affects both copies."
+  ],
+  "code": {
+    "words": 72,
+    "target_words": 69,
+    "part_words": [
+      8,
+      12,
+      11,
+      15,
+      12,
+      14
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 5,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 5,
+      "ending": 4,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“they decide what stays and whether deleting affects both copies” -> Deletion behavior also depends on the service, not just the sync settings."
+    ],
+    "missing": [],
+    "better_hook": "Your cloud photos are stored on real drives in someone else’s building.",
+    "verdict": "Clear and tightly focused; qualify the final line so it doesn’t make sync settings sound like the only factor."
+  }
+}

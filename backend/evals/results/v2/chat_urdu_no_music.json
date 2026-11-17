@@ -1,0 +1,249 @@
+{
+  "id": "chat_urdu_no_music",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.0821,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "mujhe cybersecurity pe video chahiye, password ke baare mein"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: a cybersecurity video about *passwords*.\n\n→ What should the video say about passwords?"
+    },
+    {
+      "role": "owner",
+      "text": "strong password kaise banaye, 3 tips"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: *3 tips* on creating a strong password.\n\n→ Which tips do you want to include?"
+    },
+    {
+      "role": "owner",
+      "text": "music nahi chahiye, aur captions bhi off"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: *no music* and *captions off*.\n\n→ Which three password tips do you want to include?"
+    }
+  ],
+  "decisions": {
+    "topic": "How to create a strong password: 3 tips",
+    "music": "none",
+    "captions": "off"
+  },
+  "msg": 3,
+  "replies": [
+    {
+      "owner": "mujhe cybersecurity pe video chahiye, password ke baare mein",
+      "reply": "Noted: a cybersecurity video about *passwords*.\n\n→ What should the video say about passwords?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "Passwords in cybersecurity"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → Passwords in cybersecurity"
+      ]
+    },
+    {
+      "owner": "strong password kaise banaye, 3 tips",
+      "reply": "Noted: *3 tips* on creating a strong password.\n\n→ Which tips do you want to include?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "How to create a strong password: 3 tips"
+        }
+      ],
+      "notes": [
+        "• *Changed:* Topic → How to create a strong password: 3 tips"
+      ]
+    },
+    {
+      "owner": "music nahi chahiye, aur captions bhi off",
+      "reply": "Noted: *no music* and *captions off*.\n\n→ Which three password tips do you want to include?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "music",
+          "value": "none"
+        },
+        {
+          "op": "set",
+          "key": "captions",
+          "value": "off"
+        }
+      ],
+      "notes": [
+        "• *Added:* Music → none",
+        "• *Added:* Captions → off"
+      ]
+    }
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: How to create a strong password: 3 tips\n- Music: none\n- Captions: off\n\nThe planning conversation (follow what the owner agreed to):\nOwner: mujhe cybersecurity pe video chahiye, password ke baare mein\nOwner: strong password kaise banaye, 3 tips\nOwner: music nahi chahiye, aur captions bhi off",
+  "brief": "- Topic: How to create a strong password: 3 tips",
+  "owner_points": [],
+  "vplan": {
+    "topic": "How to create a strong password: 3 tips",
+    "seconds": 30,
+    "parts": 6,
+    "style": "howto",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": null,
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A quick how-to fits the three-tip format.",
+      "Thirty seconds gives each tip room to land without dragging.",
+      "Nova’s energetic delivery keeps the advice engaging.",
+      "There’s no music because you asked for none."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: How to create a strong password: 3 tips",
+    "facts": {
+      "core_answer": "Create a strong password by making it long, hard to predict, and unique to each account. A password manager can generate a random password, or you can use a long passphrase made from randomly chosen words.",
+      "key_facts": [
+        "Length matters: aim for at least 15 characters; longer passwords are generally harder to guess.",
+        "Unpredictability matters: use randomly generated characters or randomly chosen words, not names, common phrases, or predictable patterns.",
+        "Uniqueness matters: use a different password for every account so one compromised password cannot unlock others."
+      ],
+      "misconceptions": [
+        "Adding a symbol to a short, predictable password automatically makes it strong.",
+        "A familiar quote or song lyric is a good passphrase just because it is long.",
+        "It is safe to reuse a strong password across accounts."
+      ],
+      "must_keep": [
+        "Make it long.",
+        "Make it unpredictable.",
+        "Use a unique password for each account."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    },
+    "music_name": null,
+    "music_labels": null
+  },
+  "locked": [
+    "captions",
+    "music",
+    "topic"
+  ],
+  "draft": [
+    "A strong password makes your account harder for strangers to break into.",
+    "First, use at least fifteen characters to make guessing harder.",
+    "Next, choose random words or have a password manager generate characters.",
+    "Then, use a different password for every account to contain leaks.",
+    "Avoid familiar quotes and names; their patterns make them predictable.",
+    "Go long, random, and unique. Try making one today."
+  ],
+  "plan_obj": {
+    "title": "Three Tips for a Strong Password",
+    "parts": [
+      {
+        "voice_text": "Could one stolen password unlock all your accounts?",
+        "image_prompt": "One dotted password strip beside several account cards, each with a lock, suggesting the risk of reusing a password. No readable text. Flat editorial ink illustration, thick dark outlines, matte paper texture, clean background, warm lighting, deep navy and coral palette."
+      },
+      {
+        "voice_text": "First, use at least fifteen characters to make guessing harder.",
+        "image_prompt": "Overhead view of hands adding more solid dots to a long password field on a device. Flat editorial ink illustration, thick dark outlines, matte paper texture, sparse background, crisp lighting, sunny yellow and navy palette."
+      },
+      {
+        "voice_text": "Choose random words, or have a password-making app generate random characters.",
+        "image_prompt": "Angled view of a hand selecting shuffled word blocks beside a device displaying a generated row of varied abstract character marks. No readable text. Flat editorial ink illustration, thick dark outlines, matte paper texture, clean background, soft lighting, coral and peach palette."
+      },
+      {
+        "voice_text": "Give each account its own password, so one stolen password cannot unlock others.",
+        "image_prompt": "Wide view of hands placing three different dotted password strips into three separate account cards. One card has an open lock while the other two remain closed. Flat editorial ink illustration, thick dark outlines, matte paper texture, clean background, even lighting, navy and yellow palette."
+      },
+      {
+        "voice_text": "Avoid familiar quotes and names because they make passwords easier to guess.",
+        "image_prompt": "Close view of a hand setting aside a book of familiar sayings and a portrait photo, then choosing shuffled blocks instead. No readable text. Flat editorial ink illustration, thick dark outlines, matte paper texture, clean background, focused lighting, peach and navy palette."
+      },
+      {
+        "voice_text": "For your next account, choose a long, random password you haven't used before.",
+        "image_prompt": "Overhead view of hands saving a long, irregular row of password dots to one account card, with other cards holding visibly different rows. Flat editorial ink illustration, thick dark outlines, matte paper texture, clean background, bright lighting, coral and sunny yellow palette."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, and a matte paper feel. Each image shows one clear action against a clean background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Sharpened the opening around the risk of a guessed password.",
+      "Clarified random selection and why each account needs its own password.",
+      "Removed a semicolon and aligned the pictures with their lines."
+    ],
+    "palette": "coral_navy",
+    "brief": "- Topic: How to create a strong password: 3 tips",
+    "audit_notes": [
+      "Replaced the general opening with a sharper question and updated its image.",
+      "Replaced the unexplained term “password manager” with plain language.",
+      "Shortened the account-specific tip to fit the per-part length target.",
+      "Replaced the repetitive, generic ending with a concrete action."
+    ]
+  },
+  "after_review": [
+    "A guessed password can let a stranger into your account.",
+    "First, use at least fifteen characters to make guessing harder.",
+    "Next, pick randomly chosen words or let a password manager generate characters.",
+    "Then, use a different password for each account so one stolen password cannot unlock others.",
+    "Avoid familiar quotes and names because they make passwords easier to guess.",
+    "Go long, random, and unique. Try making one today."
+  ],
+  "final": [
+    "Could one stolen password unlock all your accounts?",
+    "First, use at least fifteen characters to make guessing harder.",
+    "Choose random words, or have a password-making app generate random characters.",
+    "Give each account its own password, so one stolen password cannot unlock others.",
+    "Avoid familiar quotes and names because they make passwords easier to guess.",
+    "For your next account, choose a long, random password you haven't used before."
+  ],
+  "code": {
+    "words": 67,
+    "target_words": 69,
+    "part_words": [
+      8,
+      10,
+      11,
+      13,
+      12,
+      13
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 5,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "\"Could one stolen password unlock all your accounts? First, use at least fifteen characters\" -> The hook raises password reuse, but the first tip switches to length before addressing it.",
+      "\"First\" -> The other two tips are not signposted, making the three-tip structure less clear when heard once."
+    ],
+    "missing": [],
+    "better_hook": "Is your password long, unpredictable, and yours alone?",
+    "verdict": "Accurate, concise, and ready to use, with a small flow issue between the hook and first tip."
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "id": "5g",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0635,
+  "request": "45 second video: how is 5G different from 4G, really?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How is 5G different from 4G, really?",
+    "seconds": 45,
+    "parts": 9,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style keeps the comparison easy to follow without jargon.",
+      "The requested 45 seconds gives the question room to breathe, with nine short scenes.",
+      "Nova’s energetic delivery keeps the explanation lively.",
+      "The upbeat track fits the tech topic as quiet background music."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": null
+  },
+  "draft": [
+    "Five G can be faster than four G, but why?",
+    "Both connect your phone to nearby towers using radio waves.",
+    "Five G can use a wider slice of those waves.",
+    "That wider slice can carry more information at once.",
+    "It can also use higher radio frequencies, which may need closer towers.",
+    "Its newer design can shorten the wait before information starts moving.",
+    "Imagine downloading a movie while others nearby use their phones.",
+    "But the result depends on your phone, signal, and nearby network.",
+    "Five G's real advantage is more room and quicker responses when coverage is good."
+  ],
+  "plan_obj": {
+    "title": "Five G Versus Four G",
+    "parts": [
+      {
+        "voice_text": "Your phone can lag even with a strong signal.",
+        "image_prompt": "One smartphone showing a frozen video frame and full signal bars. Clean, plain background. No text."
+      },
+      {
+        "voice_text": "Five G is a newer way for phones to connect than four G.",
+        "image_prompt": "One smartphone beside one mobile tower on a clean, plain background. No text."
+      },
+      {
+        "voice_text": "On a crowded train, five G may load a video sooner.",
+        "image_prompt": "One passenger on a train watching a video on a phone. Simple, uncluttered scene with no text."
+      },
+      {
+        "voice_text": "Both send information through radio waves between phones and nearby towers.",
+        "image_prompt": "One phone and one nearby mobile tower with a few radio waves between them. Clean, plain background."
+      },
+      {
+        "voice_text": "Five G can use wider radio channels, like wider roads for signals.",
+        "image_prompt": "One broad road stretching across a clean, plain background. No signs or markings."
+      },
+      {
+        "voice_text": "More information can travel at once, even with many phones nearby.",
+        "image_prompt": "One mobile tower and two nearby phones. Clean, plain background."
+      },
+      {
+        "voice_text": "Its design can also cut the wait before information starts arriving.",
+        "image_prompt": "One smartphone with a video image just beginning to appear. Clean, plain background. No text."
+      },
+      {
+        "voice_text": "Some five G signals reach less far, so nearby towers matter.",
+        "image_prompt": "One smartphone beside a nearby mobile tower. Clean, plain background."
+      },
+      {
+        "voice_text": "With good coverage, five G carries more and responds sooner.",
+        "image_prompt": "One smartphone receiving a clear signal from a nearby mobile tower. Clean, plain background."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, simple fills, and a matte paper feel. Each image has one clear subject on a plain background, with varied framing and angles.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made five G the focus early and moved the example after the answer.",
+      "Clarified the gains in capacity and response time without promising them everywhere.",
+      "Simplified the pictures to match each line."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The final check could not run."
+    ]
+  },
+  "after_review": [
+    "Your phone can lag even with a strong signal.",
+    "Five G is a newer way for phones to connect than four G.",
+    "On a crowded train, five G may load a video sooner.",
+    "Both send information through radio waves between phones and nearby towers.",
+    "Five G can use wider radio channels, like wider roads for signals.",
+    "More information can travel at once, even with many phones nearby.",
+    "Its design can also cut the wait before information starts arriving.",
+    "Some five G signals reach less far, so nearby towers matter.",
+    "With good coverage, five G carries more and responds sooner."
+  ],
+  "final": [
+    "Your phone can lag even with a strong signal.",
+    "Five G is a newer way for phones to connect than four G.",
+    "On a crowded train, five G may load a video sooner.",
+    "Both send information through radio waves between phones and nearby towers.",
+    "Five G can use wider radio channels, like wider roads for signals.",
+    "More information can travel at once, even with many phones nearby.",
+    "Its design can also cut the wait before information starts arriving.",
+    "Some five G signals reach less far, so nearby towers matter.",
+    "With good coverage, five G carries more and responds sooner."
+  ],
+  "code": {
+    "words": 99,
+    "target_words": 103,
+    "part_words": [
+      9,
+      13,
+      11,
+      11,
+      12,
+      11,
+      11,
+      11,
+      10
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "errors": [
+    "judge: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [
+      "Five G is a newer way for phones to connect than four G."
+    ],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "\"Your phone can lag even with a strong signal.\" -> Relatable, but it takes another sentence to reveal that this is about 5G versus 4G.",
+      "\"With good coverage, five G carries more and responds sooner.\" -> Too certain: good coverage alone does not guarantee that 5G beats 4G. The line also repeats the two benefits just explained."
+    ],
+    "missing": [],
+    "better_hook": "Five G can beat four G—but not everywhere.",
+    "verdict": "A clear, focused comparison that needs a sharper opening and a less absolute takeaway."
+  }
+}

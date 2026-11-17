@@ -1,0 +1,167 @@
+{
+  "id": "ml_vs_dl",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0849,
+  "request": "ML vs DL: the difference between machine learning and deep learning, with use cases.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Machine learning vs deep learning: the difference and their use cases",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the comparison easy to follow. Thirty seconds gives room for the difference and use cases. Nova’s bright voice keeps the explanation engaging. The upbeat track suits an accessible tech video."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Deep learning is a type of machine learning, not a separate alternative. Machine learning covers methods that learn patterns from data; deep learning uses neural networks with multiple layers to learn those patterns and is especially useful for images, audio, and text, while other methods often work well with structured data.",
+      "key_facts": [
+        "Machine learning trains a model on data so it can identify patterns and make predictions without a separate rule written for every case.",
+        "Deep learning is a subset of machine learning that uses artificial neural networks with multiple layers.",
+        "Those layers can learn useful features from data, reducing the need to define every feature by hand.",
+        "Deep learning often needs more data and computing power than other machine-learning methods, but this is not a fixed rule."
+      ],
+      "misconceptions": [
+        "Machine learning and deep learning are unrelated approaches.",
+        "All machine learning uses neural networks.",
+        "Deep learning needs no data preparation or human decisions.",
+        "Deep learning is always more accurate than other machine-learning methods."
+      ],
+      "must_keep": [
+        "Deep learning is a subset of machine learning.",
+        "Its defining approach is a neural network with multiple layers.",
+        "Use cases depend on the data and task; deep learning is not automatically the best choice."
+      ],
+      "uncertain": [],
+      "examples": [
+        "A gradient-boosted tree can flag suspicious transactions using structured transaction data.",
+        "A deep neural network can classify objects in images."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Deep learning is one kind of machine learning, not its opposite.",
+    "Machine learning finds patterns in data to predict without a rule for every case.",
+    "Deep learning uses neural networks, layers of connected units that learn patterns.",
+    "Those layers find useful details without people listing every detail themselves.",
+    "For example, deep learning can identify objects in photos.",
+    "It often needs more data and computing power, but not always. Other methods can suit data in neat rows, so the task decides what fits."
+  ],
+  "plan_obj": {
+    "title": "Machine Learning and Deep Learning",
+    "parts": [
+      {
+        "voice_text": "Deep learning is a kind of machine learning, just as apples are fruit.",
+        "image_prompt": "One apple beside a pear on a clean, plain background. Simple shapes and soft, even lighting."
+      },
+      {
+        "voice_text": "Machine learning learns patterns from data to predict without a rule for every case.",
+        "image_prompt": "A simple sorting device placing a patterned card beside a matching card on a plain background. No text."
+      },
+      {
+        "voice_text": "Deep learning uses neural networks with multiple layers that learn patterns.",
+        "image_prompt": "Three transparent layers stacked together, with a few visible connections between them, on a plain background."
+      },
+      {
+        "voice_text": "Those layers find useful details without people naming every detail themselves.",
+        "image_prompt": "One photograph of a dog beneath a transparent sheet that highlights the dog's ears. Plain background."
+      },
+      {
+        "voice_text": "It often suits images, sound, and writing, like spotting objects in photos.",
+        "image_prompt": "One clear photograph of a dog on a plain background, with the dog as its main subject."
+      },
+      {
+        "voice_text": "It often needs more data and computing power than other methods, but not always. Other methods often work well with structured data; the choice depends on the data and task.",
+        "image_prompt": "One photograph beside one card with tidy rows of colored squares. Clean, plain background and no text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, and a matte paper feel. Each picture has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Added a familiar comparison and clarified that deep learning belongs to machine learning.",
+      "Clarified how layered neural networks learn useful details and where each approach can fit.",
+      "Simplified picture ideas to match their lines and the picture brief."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "Made the defining feature of deep learning explicit: neural networks with multiple layers.",
+      "Clarified what deep learning's resource needs are compared with, and made the ending reflect that the choice depends on both data and task."
+    ]
+  },
+  "after_review": [
+    "Deep learning is a kind of machine learning, just as apples are fruit.",
+    "Machine learning learns patterns from data to predict without a rule for every case.",
+    "Deep learning uses neural networks, layers of connected parts that learn patterns.",
+    "Those layers find useful details without people naming every detail themselves.",
+    "It often suits images, sound, and writing, like spotting objects in photos.",
+    "It often needs more data and computer power, but not always. Other methods suit neat rows, depending on the task."
+  ],
+  "final": [
+    "Deep learning is a kind of machine learning, just as apples are fruit.",
+    "Machine learning learns patterns from data to predict without a rule for every case.",
+    "Deep learning uses neural networks with multiple layers that learn patterns.",
+    "Those layers find useful details without people naming every detail themselves.",
+    "It often suits images, sound, and writing, like spotting objects in photos.",
+    "It often needs more data and computing power than other methods, but not always. Other methods often work well with structured data; the choice depends on the data and task."
+  ],
+  "code": {
+    "words": 91,
+    "target_words": 75,
+    "part_words": [
+      13,
+      14,
+      11,
+      11,
+      12,
+      30
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 91 words, target about 75 (30s)",
+      "Uneven parts: words per part [13, 14, 11, 11, 12, 30]"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 4,
+      "owner": 4,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [
+      "neural networks",
+      "structured data"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"Other methods often work well with structured data\" -> names a kind of data, but gives no task those methods would be used for."
+    ],
+    "missing": [
+      "A clear use case for machine-learning methods other than deep learning; this could replace the photo example to keep the script to one example."
+    ],
+    "better_hook": "Deep learning isn't separate from machine learning—it's one kind of it.",
+    "verdict": "Accurate and tightly structured, but the opening could grab harder and the non-deep-learning use case needs to be more concrete."
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "id": "rag",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0732,
+  "request": "Make a short on what RAG (retrieval-augmented generation) is and why a plain LLM is not enough.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What RAG (retrieval-augmented generation) is and why a plain LLM is not enough",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the concept approachable without jargon.",
+      "Thirty seconds gives both questions room while keeping the short focused.",
+      "Nova’s energetic delivery should keep the explanation lively.",
+      "The upbeat track suits a short tech explainer and stays quiet behind the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Retrieval-augmented generation (RAG) is a method that finds relevant information in an external source and gives it to a large language model (LLM) as context for its answer. A plain LLM may lack current or source-specific information and can give confident but incorrect answers; RAG can help, though it does not guarantee accuracy.",
+      "key_facts": [
+        "Retrieval means searching a source, such as a collection of documents, for information relevant to the question.",
+        "Augmented means adding the retrieved information to the context the LLM receives.",
+        "Generation means the LLM uses that context to compose an answer.",
+        "A plain LLM relies on its training and the context it is given; it does not automatically check an external source before answering."
+      ],
+      "misconceptions": [
+        "RAG always searches the live web.",
+        "RAG retrains the LLM or permanently adds the retrieved information to its knowledge.",
+        "RAG guarantees a correct answer; the retrieved material or the model's use of it can still be wrong.",
+        "A plain LLM is never useful without RAG."
+      ],
+      "must_keep": [
+        "RAG retrieves relevant external information and supplies it as context for generation.",
+        "A plain LLM does not automatically have current or source-specific information.",
+        "RAG can improve answers but does not guarantee accuracy."
+      ],
+      "uncertain": [],
+      "examples": [
+        "A company assistant can retrieve a current policy document before answering a question about that policy."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "RAG, or retrieval-augmented generation, gives a language model outside information to help it answer. A plain model does not check outside sources automatically.",
+    "Like checking a handbook, a company assistant might find a current policy before answering.",
+    "Retrieval means searching a source for information that matches the question.",
+    "Augmented means adding what was found to the information the model receives.",
+    "Generation means the model uses that information to write an answer.",
+    "Without that information, a model may miss current or source-specific details. RAG can help, but its answers can still be wrong."
+  ],
+  "plan_obj": {
+    "title": "What RAG Adds to a Language Model",
+    "parts": [
+      {
+        "voice_text": "Retrieval-augmented generation, or RAG, finds relevant information in an external source and gives it to a large language model as context for an answer.",
+        "image_prompt": "A page from an open folder being placed beside a tablet on a clean, plain background. Flat editorial ink illustration, thick dark outlines, matte paper feel, deep teal and off-white."
+      },
+      {
+        "voice_text": "A plain model relies on its training and the context it receives; it does not automatically check an external source. It may lack current or source-specific information.",
+        "image_prompt": "A tablet beside a closed document folder on a clean, plain background. Flat editorial ink illustration, thick dark outlines, matte paper feel, warm tangerine and off-white."
+      },
+      {
+        "voice_text": "Retrieval means searching a source for information relevant to the question.",
+        "image_prompt": "A magnifying glass over a page in an open document on a clean, plain background. Flat editorial ink illustration, thick dark outlines, matte paper feel, mint and deep teal."
+      },
+      {
+        "voice_text": "Augmented means adding what was found to the context the model receives.",
+        "image_prompt": "A selected page being placed beside a tablet on a clean, plain background. Flat editorial ink illustration, thick dark outlines, matte paper feel, tangerine and mint."
+      },
+      {
+        "voice_text": "Generation means the model uses that context to compose an answer.",
+        "image_prompt": "A tablet showing a few plain lines beside a source page on a clean, plain background. Flat editorial ink illustration, thick dark outlines, matte paper feel, deep teal and off-white."
+      },
+      {
+        "voice_text": "A company assistant can retrieve a current policy document before answering a question about it. That can improve its answer, but accuracy is not guaranteed.",
+        "image_prompt": "A tablet showing an answer as plain lines beside an open policy document on a clean, plain background. Flat editorial ink illustration, thick dark outlines, matte paper feel, muted mint and tangerine."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills and a matte paper feel. Each image has one clear subject on a plain background, with a different viewpoint and mood.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified what a language model is and how outside information reaches it.",
+      "Made clear that plain models do not automatically check sources and that this method cannot guarantee accuracy.",
+      "Matched each picture to its narration and kept the backgrounds simple."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "The company-policy example appeared before the explanation was complete. Moved it to the end and used its former part to explain why a plain LLM may lack current or source-specific information.",
+      "The opening’s description of a language model was imprecise. Replaced it with a clearer definition of RAG.",
+      "The ending’s accuracy limit was detached from the example. Connected them and updated the affected image prompts."
+    ]
+  },
+  "after_review": [
+    "Retrieval augmented generation finds relevant information outside a language model and gives it to the model for an answer. A language model is a program that puts words together to answer questions.",
+    "Like checking a handbook, a company assistant might find a current policy before answering.",
+    "Retrieval means searching a source for information that matches the question.",
+    "Augmented means adding what was found to the information the model receives.",
+    "Generation means the model uses that information to write an answer.",
+    "A plain model does not automatically check your documents or new information. This method can help, but its answers can still be wrong."
+  ],
+  "final": [
+    "Retrieval-augmented generation, or RAG, finds relevant information in an external source and gives it to a large language model as context for an answer.",
+    "A plain model relies on its training and the context it receives; it does not automatically check an external source. It may lack current or source-specific information.",
+    "Retrieval means searching a source for information relevant to the question.",
+    "Augmented means adding what was found to the context the model receives.",
+    "Generation means the model uses that context to compose an answer.",
+    "A company assistant can retrieve a current policy document before answering a question about it. That can improve its answer, but accuracy is not guaranteed."
+  ],
+  "code": {
+    "words": 110,
+    "target_words": 75,
+    "part_words": [
+      24,
+      27,
+      11,
+      12,
+      11,
+      25
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 110 words, target about 75 (30s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 3
+    },
+    "filler": [],
+    "jargon": [
+      "large language model",
+      "context",
+      "source-specific"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“Retrieval-augmented generation, or RAG, finds…” -> Opens with a dense definition instead of a reason to care.",
+      "“Retrieval means searching…” and “Augmented means adding…” -> Repeat the explanation already given in the first sentence.",
+      "“Retrieval-augmented generation…” -> At about 110 words, the script requires a rushed read for 30 seconds, especially with several long technical terms."
+    ],
+    "missing": [],
+    "better_hook": "An AI can sound certain without ever checking the facts.",
+    "verdict": "Accurate and on topic, but the dry opening, repeated definitions, and rushed length hold it back."
+  }
+}

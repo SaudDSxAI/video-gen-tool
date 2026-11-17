@@ -1,0 +1,145 @@
+{
+  "id": "ssd_hdd",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0633,
+  "request": "SSD vs hard drive, explain like I'm 10.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "SSD vs hard drive, explained like I'm 10",
+    "seconds": 30,
+    "parts": 6,
+    "style": "kid",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "The kid style keeps the comparison easy to understand.",
+      "Thirty seconds gives both options room without dragging.",
+      "Nova's bright voice suits a simple, energetic explanation.",
+      "The upbeat music fits that energy and stays quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": null
+  },
+  "errors": [
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "draft": [
+    "An SSD stays still. A hard drive spins.",
+    "Both keep your files when the power is off.",
+    "First, a hard drive spins a disk holding your files.",
+    "Then its arm finds the right spot, like finding a page.",
+    "An SSD gets files from chips using electricity, with no moving arm.",
+    "A game often loads faster from an SSD. No spinning means less waiting."
+  ],
+  "plan_obj": {
+    "title": "SSD versus Hard Drive",
+    "parts": [
+      {
+        "voice_text": "Inside one drive, a tiny arm hunts for your game.",
+        "image_prompt": "A simple open hard drive with one large round disk and a small arm above it. Friendly rounded shapes, plain background, no text."
+      },
+      {
+        "voice_text": "That’s a hard drive; an SSD, or solid-state drive, stores files on chips.",
+        "image_prompt": "A hard drive with a round disk beside an SSD with a few large chips. Simple rounded shapes, no text."
+      },
+      {
+        "voice_text": "The disk spins, bringing saved spots around toward its arm.",
+        "image_prompt": "One large hard drive disk turning, with a few colored spots on its surface. Simple shapes, no text."
+      },
+      {
+        "voice_text": "Its arm moves to the right spot, like finding a page.",
+        "image_prompt": "A hard drive arm reaching toward one colored spot on the disk. A small open book sits nearby. No text."
+      },
+      {
+        "voice_text": "An SSD reads chips with electricity and has no moving parts.",
+        "image_prompt": "One large SSD with a few chips and bright dots moving along simple paths. Rounded shapes, no text."
+      },
+      {
+        "voice_text": "An SSD skips the hunt, so games usually load faster.",
+        "image_prompt": "A ready-to-play game screen beside a simple SSD. Bright, friendly colors and no text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, rounded shapes, flat fills and a matte paper feel. Each picture has one big, friendly subject with very few details.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the opening focus on storage and separated the explanation into three steps.",
+      "Kept the faster-loading payoff while removing repeated ideas."
+    ],
+    "palette": "cobalt_lemon",
+    "brief": "",
+    "audit_notes": [
+      "The opening was vague, so I replaced it with a concrete hook about the hard drive’s moving arm.",
+      "The ending repeated the speed claim. I made it explain why an SSD usually loads games faster."
+    ]
+  },
+  "after_review": [
+    "One kind of file storage has a spinning disk inside.",
+    "That is a hard drive. An SSD saves files on chips.",
+    "First, the hard drive spins its disk to bring saved spots around.",
+    "Next, an arm reaches the right spot, like finding a page.",
+    "An SSD reads its chips using electricity, without moving parts.",
+    "An SSD usually loads games faster. No spinning means less waiting."
+  ],
+  "final": [
+    "Inside one drive, a tiny arm hunts for your game.",
+    "That’s a hard drive; an SSD, or solid-state drive, stores files on chips.",
+    "The disk spins, bringing saved spots around toward its arm.",
+    "Its arm moves to the right spot, like finding a page.",
+    "An SSD reads chips with electricity and has no moving parts.",
+    "An SSD skips the hunt, so games usually load faster."
+  ],
+  "code": {
+    "words": 65,
+    "target_words": 69,
+    "part_words": [
+      10,
+      13,
+      10,
+      11,
+      11,
+      10
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 3,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 4,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "solid-state drive",
+      "chips"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“Inside one drive” -> too vague for an opening; viewers do not yet know which drive you mean.",
+      "“The disk spins” -> introduces the disk without first saying that a hard drive has one.",
+      "“An SSD reads chips with electricity” -> could imply a hard drive does not use electricity; the meaningful difference is that an SSD has no moving parts."
+    ],
+    "missing": [],
+    "better_hook": "A hard drive moves a tiny arm to find your game; an SSD doesn’t.",
+    "verdict": "A focused comparison with a useful payoff, but the opening and a few explanations need to be clearer for a 10-year-old."
+  }
+}

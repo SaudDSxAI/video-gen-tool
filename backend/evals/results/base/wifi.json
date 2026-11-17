@@ -1,0 +1,155 @@
+{
+  "id": "wifi",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0606,
+  "request": "How does Wi-Fi send data through the air?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How does Wi-Fi send data through the air?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes this question approachable without jargon.",
+      "Thirty seconds gives the explanation room to breathe.",
+      "Nova’s energetic voice keeps it engaging.",
+      "The upbeat music adds momentum beneath the voice-over."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Wi-Fi sends data by encoding digital information in radio waves. A transmitting antenna radiates the signal through the air, and a receiving antenna detects it so the device can decode the data.",
+      "key_facts": [
+        "Wi-Fi divides data into packets: small units of information sent separately.",
+        "A transmitter modulates a radio signal: it changes properties of the signal to represent digital information.",
+        "An antenna radiates that signal as electromagnetic waves, which travel through the air.",
+        "A receiving antenna picks up the signal, and the receiver demodulates it to recover the data."
+      ],
+      "misconceptions": [
+        "Wi-Fi sends data through the air as sound.",
+        "The radio wave itself is a stream of literal ones and zeros.",
+        "Wi-Fi and the internet are the same thing.",
+        "A Wi-Fi signal guarantees every packet arrives without errors."
+      ],
+      "must_keep": [
+        "Wi-Fi uses radio waves, not sound.",
+        "Data is encoded by changing a radio signal and decoded by a receiver."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "How does Wi-Fi send data through the air? It uses radio waves, not sound.",
+    "Your phone and router use these waves to exchange information.",
+    "Wi-Fi splits data into packets, small pieces sent separately.",
+    "A transmitter changes a radio signal to encode those pieces. Its antenna sends the waves through air.",
+    "Another antenna picks up the waves. A receiver reads the changes to recover the data.",
+    "This lets your phone receive information without a wire."
+  ],
+  "plan_obj": {
+    "title": "How Wi-Fi Sends Data",
+    "parts": [
+      {
+        "voice_text": "Wi-Fi sends data through the air using radio waves, not sound.",
+        "image_prompt": "A home router with one antenna sending a few curved radio waves into open air. Centered on a plain background with crisp outlines and flat colours."
+      },
+      {
+        "voice_text": "Your phone and router use these waves to exchange information.",
+        "image_prompt": "A phone facing a home router, with a few curved radio waves between them. Clean plain background with flat colours."
+      },
+      {
+        "voice_text": "Wi-Fi splits data into packets, like sending one message in separate envelopes.",
+        "image_prompt": "A home router beside two small, separate envelopes. Plain background with thick outlines and flat colours."
+      },
+      {
+        "voice_text": "A transmitter changes a radio signal so it represents each packet. Its antenna sends the waves through the air.",
+        "image_prompt": "A router antenna sending one curved radio wave whose shape changes along its path. Plain background with flat colours."
+      },
+      {
+        "voice_text": "Another antenna picks up the waves. A receiver reads the changes to recover the data.",
+        "image_prompt": "A phone receiving a curved radio wave from outside the frame. Plain background with thick outlines and flat colours."
+      },
+      {
+        "voice_text": "This lets your phone receive information without a wire.",
+        "image_prompt": "A phone standing alone as a few curved radio waves reach it from outside the frame. Plain background with flat colours."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, flat fills and a matte paper feel. Each picture has one clear subject on a plain background, with a different angle and lighting mood.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the opening state the answer directly.",
+      "Added a simple comparison for packets.",
+      "Clarified how changing the signal represents data and simplified the pictures."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": []
+  },
+  "after_review": [
+    "Wi-Fi sends data through the air using radio waves, not sound.",
+    "Your phone and router use these waves to exchange information.",
+    "Wi-Fi splits data into packets, like sending one message in separate envelopes.",
+    "A transmitter changes a radio signal so it represents each packet. Its antenna sends the waves through the air.",
+    "Another antenna picks up the waves. A receiver reads the changes to recover the data.",
+    "This lets your phone receive information without a wire."
+  ],
+  "final": [
+    "Wi-Fi sends data through the air using radio waves, not sound.",
+    "Your phone and router use these waves to exchange information.",
+    "Wi-Fi splits data into packets, like sending one message in separate envelopes.",
+    "A transmitter changes a radio signal so it represents each packet. Its antenna sends the waves through the air.",
+    "Another antenna picks up the waves. A receiver reads the changes to recover the data.",
+    "This lets your phone receive information without a wire."
+  ],
+  "code": {
+    "words": 76,
+    "target_words": 75,
+    "part_words": [
+      11,
+      10,
+      12,
+      19,
+      15,
+      9
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 5,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 3,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“This lets your phone receive information without a wire.” -> Restates the premise instead of landing a payoff about how the receiver recovers the data."
+    ],
+    "missing": [],
+    "better_hook": "How can invisible radio waves carry a message to your phone?",
+    "verdict": "Accurate and easy to follow, but the opening needs more pull and the ending needs a stronger payoff."
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "id": "chat_rag_captions",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.093,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "I want a video on RAG"
+    },
+    {
+      "role": "assistant",
+      "text": "*RAG* is noted.\n\n→ What would you like the video to say about it?"
+    },
+    {
+      "role": "owner",
+      "text": "focus on why we need RAG and why a simple LLM is not enough"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: focus on *why we need RAG* and *why a simple LLM is not enough*.\n\n→ What key point would you like to make?"
+    },
+    {
+      "role": "owner",
+      "text": "captions on"
+    },
+    {
+      "role": "assistant",
+      "text": "*Captions* will be on.\n\n→ What key point would you like to make?"
+    },
+    {
+      "role": "owner",
+      "text": "keep it 30 seconds"
+    },
+    {
+      "role": "assistant",
+      "text": "*30 seconds* noted.\n\n→ What key point would you like to make?"
+    }
+  ],
+  "decisions": {
+    "topic": "RAG",
+    "points": "Why we need RAG and why a simple LLM is not enough",
+    "captions": "on",
+    "length": "30 seconds"
+  },
+  "msg": 4,
+  "replies": [
+    {
+      "owner": "I want a video on RAG",
+      "reply": "*RAG* is noted.\n\n→ What would you like the video to say about it?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "RAG"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → RAG"
+      ]
+    },
+    {
+      "owner": "focus on why we need RAG and why a simple LLM is not enough",
+      "reply": "Noted: focus on *why we need RAG* and *why a simple LLM is not enough*.\n\n→ What key point would you like to make?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "points",
+          "value": "Why we need RAG and why a simple LLM is not enough"
+        }
+      ],
+      "notes": [
+        "• *Added:* Main points → Why we need RAG and why a simple LLM is not enough"
+      ]
+    },
+    {
+      "owner": "captions on",
+      "reply": "*Captions* will be on.\n\n→ What key point would you like to make?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "captions",
+          "value": "on"
+        }
+      ],
+      "notes": [
+        "• *Added:* Captions → on"
+      ]
+    },
+    {
+      "owner": "keep it 30 seconds",
+      "reply": "*30 seconds* noted.\n\n→ What key point would you like to make?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "length",
+          "value": "30 seconds"
+        }
+      ],
+      "notes": [
+        "• *Added:* Length → 30 seconds"
+      ]
+    }
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: RAG\n- Main points: Why we need RAG and why a simple LLM is not enough\n- Length: 30 seconds\n- Captions: on\n\nThe planning conversation (follow what the owner agreed to):\nOwner: I want a video on RAG\nOwner: focus on why we need RAG and why a simple LLM is not enough\nOwner: captions on\nOwner: keep it 30 seconds",
+  "brief": "- Topic: RAG\n- Main points: Why we need RAG and why a simple LLM is not enough",
+  "owner_points": [
+    "Why we need RAG and why a simple LLM is not enough"
+  ],
+  "vplan": {
+    "topic": "RAG",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": true,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style keeps the explanation accessible.",
+      "Thirty seconds matches your requested length, with six pictures to pace it.",
+      "Nova’s energetic delivery keeps the explanation engaging.",
+      "The upbeat track fits the tone and will stay quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: RAG\n- Main points: Why we need RAG and why a simple LLM is not enough",
+    "facts": {
+      "core_answer": "RAG (retrieval-augmented generation) lets a language model look up relevant information in an external source before answering and use that information as context. It helps when a model’s learned knowledge is outdated, lacks private or specialized information, or cannot reliably support an answer on its own.",
+      "key_facts": [
+        "A language model generates answers from patterns learned during training and the information in its current prompt; it does not automatically know every new or private fact.",
+        "Retrieval means searching an external source, such as a document collection, for information relevant to the question.",
+        "Augmented generation means giving the retrieved information to the model as context so it can use it when composing its answer.",
+        "RAG can make answers more grounded in source material, but its accuracy still depends on the sources, what the search finds, and how the model uses it."
+      ],
+      "misconceptions": [
+        "A language model always knows the latest information.",
+        "RAG permanently teaches the model the retrieved material.",
+        "Retrieving a document guarantees that the answer is correct.",
+        "RAG means the model searches the entire internet for every answer."
+      ],
+      "must_keep": [
+        "Explain why a language model alone may lack the information needed for an answer.",
+        "Explain that RAG retrieves relevant information and gives it to the model as context.",
+        "Do not imply that RAG guarantees accuracy."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": [
+        "Why we need RAG and why a simple LLM is not enough"
+      ]
+    }
+  },
+  "locked": [
+    "captions",
+    "length",
+    "topic"
+  ],
+  "draft": [
+    "Why does RAG look things up before answering? RAG means retrieval augmented generation.",
+    "A language model uses learned patterns and the question it receives. It may lack new or private facts.",
+    "First, RAG searches a chosen set of documents for useful information.",
+    "Then it gives what it finds to the model as context. The model uses that information to write an answer.",
+    "That is like checking a reference book before answering a question.",
+    "But poor sources or missed facts can still cause mistakes. RAG helps the model use sources, not guarantee a correct answer."
+  ],
+  "plan_obj": {
+    "title": "Why RAG Looks Things Up",
+    "parts": [
+      {
+        "voice_text": "RAG means retrieval-augmented generation. It helps a language model answer using information from outside its training.",
+        "image_prompt": "A computer beside a document folder on a clean, plain background. Flat editorial ink illustration, thick dark outlines, matte paper feel, deep teal and off-white with a small tangerine accent. No text or readable marks."
+      },
+      {
+        "voice_text": "Imagine asking about a new school rule. The model may not know it.",
+        "image_prompt": "A school entrance with a blank noticeboard on a clean, plain background. Flat editorial ink illustration, thick dark outlines, matte paper feel, muted mint and deep teal. No text or readable marks."
+      },
+      {
+        "voice_text": "A language model uses patterns learned during training and information in your question. A new rule may not be in either.",
+        "image_prompt": "A computer beside a closed document folder on a clean, plain background. Flat editorial ink illustration, thick dark outlines, matte paper feel, tangerine and off-white with deep teal shadows. No text or readable marks."
+      },
+      {
+        "voice_text": "RAG searches documents for information related to your question. It gives what it finds to the model as context, or useful background.",
+        "image_prompt": "One page pulled from a small stack of documents beside a computer on a clean, plain background. Flat editorial ink illustration, thick dark outlines, matte paper feel, mint and off-white with tangerine detail. No text or readable marks."
+      },
+      {
+        "voice_text": "The model uses that context to compose an answer, like checking a reference book before responding.",
+        "image_prompt": "An open reference book beside a computer on a clean, plain background. Flat editorial ink illustration, thick dark outlines, matte paper feel, warm tangerine and deep teal. No text or readable marks."
+      },
+      {
+        "voice_text": "That can help when the model lacks needed information. Accuracy still depends on the sources, what the search finds, and how the model uses it.",
+        "image_prompt": "A computer beside a document page with a torn corner on a clean, plain background. Flat editorial ink illustration, thick dark outlines, matte paper feel, subdued deep teal and mint with a small tangerine accent. No text or readable marks."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, and a matte paper feel. Each picture has one clear subject against a plain background, with a different viewpoint and mood.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Put the definition first and added a familiar school example.",
+      "Clarified why the model may lack facts and how RAG uses retrieved information.",
+      "Kept the accuracy warning and matched each picture to its narration."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "- Topic: RAG\n- Main points: Why we need RAG and why a simple LLM is not enough",
+    "audit_notes": [
+      "The opening repeated the later explanation of retrieval; changed it to introduce RAG’s purpose.",
+      "The school-rule example and the next part repeated the same limitation; made the next part explain why the model may not know the rule.",
+      "The final part described the benefit broadly; tied it to missing information while keeping the accuracy limit."
+    ]
+  },
+  "after_review": [
+    "RAG means retrieval augmented generation. It lets a language model, a program that writes answers, look up facts.",
+    "Imagine asking about a new school rule. The model may not know it.",
+    "A language model uses learned patterns and your question. It may lack new or private facts.",
+    "RAG searches documents for facts related to your question. It gives them to the model as context, or useful background.",
+    "The model uses those facts to answer, like checking a reference book first.",
+    "This can give you answers based on outside information. Bad sources, missed facts, or model mistakes can still mislead you."
+  ],
+  "final": [
+    "RAG means retrieval-augmented generation. It helps a language model answer using information from outside its training.",
+    "Imagine asking about a new school rule. The model may not know it.",
+    "A language model uses patterns learned during training and information in your question. A new rule may not be in either.",
+    "RAG searches documents for information related to your question. It gives what it finds to the model as context, or useful background.",
+    "The model uses that context to compose an answer, like checking a reference book before responding.",
+    "That can help when the model lacks needed information. Accuracy still depends on the sources, what the search finds, and how the model uses it."
+  ],
+  "code": {
+    "words": 113,
+    "target_words": 75,
+    "part_words": [
+      16,
+      13,
+      21,
+      22,
+      16,
+      25
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 113 words, target about 75 (30s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 2,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 4,
+      "density": 3
+    },
+    "filler": [
+      "That can help when the model lacks needed information."
+    ],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "\"RAG means retrieval-augmented generation.\" -> A definition-first opening gives viewers little reason to keep watching.",
+      "\"That can help when the model lacks needed information.\" -> Repeats the point already made by the school-rule example.",
+      "\"Accuracy still depends on the sources, what the search finds, and how the model uses it.\" -> An important caveat, but a dense final line to absorb on one hearing.",
+      "The 113-word script likely needs an unusually fast read to fit 30 seconds clearly."
+    ],
+    "missing": [
+      "A comfortably speakable 30-second runtime."
+    ],
+    "better_hook": "What if you ask AI about a school rule it’s never seen?",
+    "verdict": "The explanation is accurate and on-topic, but it needs a stronger opening and a tighter read for 30 seconds."
+  }
+}

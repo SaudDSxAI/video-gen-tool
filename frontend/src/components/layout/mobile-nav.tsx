@@ -3,20 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Sparkles } from "lucide-react";
-import {
-  LayoutDashboard, ImageIcon, Mic, Users, BookMarked, BarChart3, Settings,
-} from "lucide-react";
+import { FolderOpen, Menu, X } from "lucide-react";
+import { Clapperboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { href: "/dashboard", label: "Home", icon: LayoutDashboard },
-  { href: "/images", label: "Images", icon: ImageIcon },
-  { href: "/voice", label: "Voice", icon: Mic },
-  { href: "/clients", label: "Clients", icon: Users },
-  { href: "/library", label: "Library", icon: BookMarked },
-  { href: "/usage", label: "Usage", icon: BarChart3 },
-  { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/folders", label: "Home", icon: Clapperboard },
+  { href: "/folders/open", label: "All projects", icon: FolderOpen },
 ];
 
 export function MobileNav() {
@@ -25,12 +18,10 @@ export function MobileNav() {
 
   return (
     <div className="md:hidden">
-      <div className="flex items-center justify-between border-b border-border bg-bg-elevated/80 px-4 py-3 backdrop-blur">
+      <div className="flex items-center justify-between border-b border-border bg-bg/90 px-4 py-3 backdrop-blur">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-            <Sparkles className="h-3.5 w-3.5" />
-          </div>
-          <span className="text-sm font-semibold text-text">Studio</span>
+          <span className="tally" aria-hidden />
+          <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.22em] text-text">Studio</span>
         </div>
         <button onClick={() => setOpen(true)} className="text-text-muted">
           <Menu className="h-5 w-5" />
@@ -59,7 +50,7 @@ export function MobileNav() {
                     onClick={() => setOpen(false)}
                     className={cn(
                       "flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-medium",
-                      active ? "bg-accent-soft text-accent" : "text-text-muted hover:bg-bg-subtle"
+                      active ? "bg-bg-subtle text-text nav-active" : "text-text-muted hover:bg-bg-subtle"
                     )}
                   >
                     <Icon className="h-4 w-4" />

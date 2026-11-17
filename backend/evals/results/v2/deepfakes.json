@@ -1,0 +1,148 @@
+{
+  "id": "deepfakes",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0768,
+  "request": "Myth buster video on deepfakes: can you always spot them?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "Deepfakes: can you always spot them?",
+    "seconds": 20,
+    "parts": 4,
+    "style": "myth",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A myth-buster format puts your question front and center.",
+      "Twenty seconds keeps the video focused on one idea.",
+      "Nova’s bright voice gives the question energy.",
+      "The upbeat music suits the pace and stays quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "No. Deepfakes are AI-generated or AI-altered images, video, or audio that can convincingly imitate a real person. Some have noticeable flaws, but you cannot always identify them just by looking or listening; checking the source and independent evidence is more reliable than trusting a visual clue.",
+      "key_facts": [
+        "A deepfake uses AI to generate or alter a person's appearance or voice.",
+        "Deepfakes can seem convincing because the AI produces realistic-looking or realistic-sounding details.",
+        "Visible or audible mistakes may reveal a fake, but their absence does not prove the recording is real.",
+        "To assess authenticity, check where the recording came from and whether independent evidence supports it; automated detectors can also make mistakes."
+      ],
+      "misconceptions": [
+        "You can always spot a deepfake by looking for strange eyes, hands, or lip movements.",
+        "If a recording looks and sounds natural, it must be genuine.",
+        "A deepfake detector can give a definitive answer every time.",
+        "Every edited image or video is a deepfake."
+      ],
+      "must_keep": [
+        "The answer is no: you cannot always spot a deepfake by looking or listening.",
+        "A missing visual flaw is not proof of authenticity.",
+        "Check the source and independent evidence rather than relying on a single telltale sign."
+      ],
+      "uncertain": [
+        "Which specific visual or audio clues work best changes as generation and detection tools improve."
+      ],
+      "examples": [
+        "A fake video might make someone appear to say words they never said."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Most people think deepfakes always have visible or audible flaws.",
+    "Not quite. You cannot always spot them by looking or listening.",
+    "AI can alter faces or voices convincingly. Missing flaws prove nothing.",
+    "Fake clips can invent someone's words. Check their source and independent evidence."
+  ],
+  "plan_obj": {
+    "title": "Can You Always Spot a Deepfake?",
+    "parts": [
+      {
+        "voice_text": "Would you always catch a fake voice in a recording?",
+        "image_prompt": "A person listens closely to a voice recording on a phone, unsure whether to trust it. Simple flat editorial ink illustration, thick dark outlines, matte paper texture, warm coral accents against deep navy. No text or symbols."
+      },
+      {
+        "voice_text": "No. You cannot always spot deepfakes by looking or listening.",
+        "image_prompt": "Two nearly identical recordings of a speaking person appear on separate screens. One comes from a camera, while computer tools alter the other. Flat editorial ink illustration, thick dark outlines, matte paper texture, soft peach background. No text or symbols."
+      },
+      {
+        "voice_text": "Deepfakes use artificial intelligence, computer tools that convincingly imitate faces or voices.",
+        "image_prompt": "Computer tools alter a person's face and voice in a recording. Flat editorial ink illustration, thick dark outlines, matte paper texture, deep navy background with warm coral highlights. No text or symbols."
+      },
+      {
+        "voice_text": "Missing flaws don't prove it's real; check the source and independent evidence.",
+        "image_prompt": "A flawless-looking clip on a phone is compared with its original camera recording and a separate recording of the same event. Flat editorial ink illustration, thick dark outlines, matte paper texture, soft peach background with navy and yellow accents. No text or symbols."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes and a matte paper feel. Each picture contrasts an apparent clue with what it can actually tell us.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Explained how deepfakes are made while keeping the myth and correction clear.",
+      "Kept the example brief and ended with a source-checking takeaway."
+    ],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "Replaced the unsupported claim about what most people think with a sharper hook, and updated its image.",
+      "Removed the filler phrase “Not quite.”",
+      "Simplified the explanation of artificial intelligence and removed the unnecessary example."
+    ]
+  },
+  "after_review": [
+    "Most people think deepfakes always have obvious flaws.",
+    "Not quite. You cannot always spot them by looking or listening.",
+    "Artificial intelligence, computer tools, can convincingly make or alter faces and voices, inventing someone's words.",
+    "Missing flaws prove nothing. Check the source and independent evidence."
+  ],
+  "final": [
+    "Would you always catch a fake voice in a recording?",
+    "No. You cannot always spot deepfakes by looking or listening.",
+    "Deepfakes use artificial intelligence, computer tools that convincingly imitate faces or voices.",
+    "Missing flaws don't prove it's real; check the source and independent evidence."
+  ],
+  "code": {
+    "words": 44,
+    "target_words": 46,
+    "part_words": [
+      10,
+      10,
+      12,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“Would you always catch a fake voice in a recording?” -> The opening narrows the topic to audio, though deepfakes can also be images or video.",
+      "“Missing flaws don't prove it's real” -> “Flaws” has not been introduced, and “it's” has no clear referent."
+    ],
+    "missing": [],
+    "better_hook": "A deepfake can fool both your eyes and ears.",
+    "verdict": "Accurate and on topic, but the narrow hook and awkward final phrasing keep it from being publish-ready."
+  }
+}

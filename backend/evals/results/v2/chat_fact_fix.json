@@ -1,0 +1,309 @@
+{
+  "id": "chat_fact_fix",
+  "kind": "chat",
+  "step": "done",
+  "spend": 0.0985,
+  "chat": [
+    {
+      "role": "owner",
+      "text": "make a video on what an operating system does"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: the video is about *what an operating system does*.\n\n→ How long should it be: 20, 30, 45, or 60 seconds?"
+    },
+    {
+      "role": "owner",
+      "text": "hook: your phone is running a manager you never see"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted the *hook*: your phone is running a manager you never see.\n\n→ How long should the video be: 20, 30, 45, or 60 seconds?"
+    },
+    {
+      "role": "owner",
+      "text": "also mention that Android is based on the Linux kernel"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: mention that *Android is based on the Linux kernel*.\n\n→ How long should the video be: 20, 30, 45, or 60 seconds?"
+    },
+    {
+      "role": "owner",
+      "text": "45 seconds, friendly teacher style, captions on"
+    },
+    {
+      "role": "assistant",
+      "text": "Noted: *45 seconds*, *Friendly teacher* style, and *captions on*."
+    }
+  ],
+  "decisions": {
+    "topic": "what an operating system does",
+    "hook": "your phone is running a manager you never see",
+    "facts": "Android is based on the Linux kernel",
+    "length": "45 seconds",
+    "style": "Friendly teacher",
+    "captions": "on"
+  },
+  "msg": 4,
+  "replies": [
+    {
+      "owner": "make a video on what an operating system does",
+      "reply": "Noted: the video is about *what an operating system does*.\n\n→ How long should it be: 20, 30, 45, or 60 seconds?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "topic",
+          "value": "what an operating system does"
+        }
+      ],
+      "notes": [
+        "• *Added:* Topic → what an operating system does"
+      ]
+    },
+    {
+      "owner": "hook: your phone is running a manager you never see",
+      "reply": "Noted the *hook*: your phone is running a manager you never see.\n\n→ How long should the video be: 20, 30, 45, or 60 seconds?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "hook",
+          "value": "your phone is running a manager you never see"
+        }
+      ],
+      "notes": [
+        "• *Added:* Hook → your phone is running a manager you never see"
+      ]
+    },
+    {
+      "owner": "also mention that Android is based on the Linux kernel",
+      "reply": "Noted: mention that *Android is based on the Linux kernel*.\n\n→ How long should the video be: 20, 30, 45, or 60 seconds?",
+      "ops": [
+        {
+          "op": "set",
+          "key": "facts",
+          "value": "Android is based on the Linux kernel"
+        }
+      ],
+      "notes": [
+        "• *Added:* Facts to use → Android is based on the Linux kernel"
+      ]
+    },
+    {
+      "owner": "45 seconds, friendly teacher style, captions on",
+      "reply": "Noted: *45 seconds*, *Friendly teacher* style, and *captions on*.",
+      "ops": [
+        {
+          "op": "set",
+          "key": "length",
+          "value": "45 seconds"
+        },
+        {
+          "op": "set",
+          "key": "style",
+          "value": "Friendly teacher"
+        },
+        {
+          "op": "set",
+          "key": "captions",
+          "value": "on"
+        }
+      ],
+      "notes": [
+        "• *Added:* Length → 45 seconds",
+        "• *Added:* Style → Friendly teacher",
+        "• *Added:* Captions → on"
+      ]
+    }
+  ],
+  "request": "The owner decided these. Follow them exactly, and do not add any topic, use, example or fact the owner did not give:\n- Topic: what an operating system does\n- Hook: your phone is running a manager you never see\n- Style: Friendly teacher\n- Length: 45 seconds\n- Facts to use: Android is based on the Linux kernel\n- Captions: on\n\nThe planning conversation (follow what the owner agreed to):\nOwner: make a video on what an operating system does\nOwner: hook: your phone is running a manager you never see\nOwner: also mention that Android is based on the Linux kernel\nOwner: 45 seconds, friendly teacher style, captions on",
+  "brief": "- Topic: what an operating system does\n- Hook: your phone is running a manager you never see\n- Facts to use: Android is based on the Linux kernel",
+  "owner_points": [
+    "your phone is running a manager you never see",
+    "Android is based on the Linux kernel"
+  ],
+  "vplan": {
+    "topic": "what an operating system does",
+    "seconds": 45,
+    "parts": 9,
+    "style": "teacher",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "normal",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": true,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A friendly teacher style makes the topic approachable.",
+      "Forty-five seconds gives the hook, explanation and requested fact room to breathe.",
+      "Coral offers a warm, clear teaching voice.",
+      "The upbeat music suits the friendly tone and stays quiet under the voice."
+    ],
+    "repeat_note": null,
+    "brief": "- Topic: what an operating system does\n- Hook: your phone is running a manager you never see\n- Facts to use: Android is based on the Linux kernel",
+    "facts": {
+      "core_answer": "An operating system is the software that manages a device’s hardware and provides the basic services apps need to run. It allocates resources such as processing time and memory, handles input and output, and helps keep apps and data protected.",
+      "key_facts": [
+        "The operating system sits between apps and hardware, giving apps a way to use the device.",
+        "It schedules processes: it decides when running programs get time on the processor.",
+        "It manages memory and storage so programs can use them without each controlling the hardware directly.",
+        "It handles input, output and access permissions, such as which apps can use a device feature or read certain data."
+      ],
+      "misconceptions": [
+        "The operating system is only the screen or menus you see.",
+        "The operating system and its kernel are the same thing.",
+        "An app normally controls the device’s hardware directly, without the operating system."
+      ],
+      "must_keep": [
+        "A phone has an operating system working mostly out of sight, like a manager for its apps and hardware.",
+        "Android is based on the Linux kernel; the kernel is part of Android, not the whole operating system."
+      ],
+      "uncertain": [],
+      "examples": [
+        "Android uses the Linux kernel, the core component that helps manage hardware and system resources."
+      ],
+      "owner_points": [
+        "your phone is running a manager you never see",
+        "Android is based on the Linux kernel"
+      ]
+    }
+  },
+  "locked": [
+    "captions",
+    "length",
+    "style",
+    "topic"
+  ],
+  "draft": [
+    "Your phone is running a manager you never see.",
+    "Think of it like a go-between for apps and hardware, the phone's physical parts.",
+    "This operating system is software providing the basic services apps need.",
+    "It shares processing time between running apps.",
+    "It manages memory, their working space, and storage for saved files.",
+    "Apps use both without directly controlling the phone's hardware.",
+    "It handles taps and displays, and checks which apps can access private data.",
+    "Android is based on the Linux kernel, its central hardware-managing component.",
+    "The kernel is one part of the system keeping apps and hardware coordinated."
+  ],
+  "plan_obj": {
+    "title": "The Manager Inside Your Phone",
+    "parts": [
+      {
+        "voice_text": "Your phone is running a manager you never see.",
+        "image_prompt": "A phone cutaway reveals a hidden layer between app icons and physical components. Clean editorial illustration on a plain background."
+      },
+      {
+        "voice_text": "That manager is the operating system: software helping apps use phone parts.",
+        "image_prompt": "A phone cutaway shows app icons resting above one software layer, with physical components beneath it. Clean background."
+      },
+      {
+        "voice_text": "It sits between apps and phone parts, passing requests along.",
+        "image_prompt": "Simple paths connect app icons to phone components through one middle layer, with no direct paths. Clean explanatory diagram."
+      },
+      {
+        "voice_text": "It gives running apps turns on the main chip.",
+        "image_prompt": "Several app icons take turns connecting through the middle layer to one main chip. Show one active path at a time on a clean background."
+      },
+      {
+        "voice_text": "It manages memory, the working space apps use while running.",
+        "image_prompt": "A phone cutaway shows the operating system assigning working space to running apps. Clean background."
+      },
+      {
+        "voice_text": "It manages saved files, so apps needn't control storage directly.",
+        "image_prompt": "App icons reach saved files only through the operating system layer, with no direct paths to physical storage."
+      },
+      {
+        "voice_text": "It handles taps and screen images, and limits access to features and private files.",
+        "image_prompt": "A finger taps a phone screen while paths through the middle layer carry the tap and screen image. Small gates control an app's access to a phone feature and private files. Clean background."
+      },
+      {
+        "voice_text": "Android is based on the Linux kernel, which helps manage phone parts.",
+        "image_prompt": "A phone cutaway shows a distinct core layer next to physical components, enclosed within a larger Android operating system layer. Clean background, no labels."
+      },
+      {
+        "voice_text": "Android's kernel is one part of its operating system, not all of it.",
+        "image_prompt": "A phone cutaway shows apps, the complete operating system with one distinct core section inside it, and physical phone components beneath. Clean background, no labels."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, and a matte paper feel. Each image presents one step of the explanation against a clean background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified the operating system’s role and the kernel’s place within Android.",
+      "Tightened the narration to fit the word budget and aligned the pictures with each part."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "- Topic: what an operating system does\n- Hook: your phone is running a manager you never see\n- Facts to use: Android is based on the Linux kernel",
+    "audit_notes": [
+      "The go-between line was a weak restatement; made it explain how apps reach phone parts.",
+      "The memory and storage lines overlapped; gave each a distinct job.",
+      "The ending repeated the kernel explanation; made the final distinction explicit."
+    ]
+  },
+  "after_review": [
+    "Your phone is running a manager you never see.",
+    "An operating system is software managing phone parts and helping apps run.",
+    "Think of it like a go-between for apps and phone parts.",
+    "It gives running apps turns on the processor, the main chip.",
+    "It manages memory for work and storage for saved files.",
+    "Apps use both without directly controlling the phone's physical parts.",
+    "It handles taps and screens, and limits access to features and private files.",
+    "Android is based on the Linux kernel, its core for managing physical parts.",
+    "Android's kernel is only part of the operating system managing your phone."
+  ],
+  "final": [
+    "Your phone is running a manager you never see.",
+    "That manager is the operating system: software helping apps use phone parts.",
+    "It sits between apps and phone parts, passing requests along.",
+    "It gives running apps turns on the main chip.",
+    "It manages memory, the working space apps use while running.",
+    "It manages saved files, so apps needn't control storage directly.",
+    "It handles taps and screen images, and limits access to features and private files.",
+    "Android is based on the Linux kernel, which helps manage phone parts.",
+    "Android's kernel is one part of its operating system, not all of it."
+  ],
+  "code": {
+    "words": 99,
+    "target_words": 103,
+    "part_words": [
+      9,
+      12,
+      10,
+      9,
+      10,
+      10,
+      14,
+      12,
+      13
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 3,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“It sits between apps and phone parts, passing requests along.” -> Repeats the previous sentence, and “passing requests along” makes the operating system sound more passive than it is.",
+      "“Android's kernel is one part of its operating system, not all of it.” -> Correct, but the final line lands on a distinction rather than the main takeaway: what the operating system does."
+    ],
+    "missing": [],
+    "better_hook": "Your phone is running a manager you never see—and every app depends on it.",
+    "verdict": "Accurate and easy to follow, but it needs a stronger final payoff about the operating system’s job."
+  }
+}

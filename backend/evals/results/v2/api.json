@@ -1,0 +1,157 @@
+{
+  "id": "api",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.064,
+  "request": "What is an API? Use a simple everyday comparison.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What is an API? Use a simple everyday comparison.",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes an unfamiliar term easier to understand.",
+      "Thirty seconds gives the comparison room to land without dragging.",
+      "Coral keeps the explanation bright and approachable.",
+      "The upbeat music fits the friendly, energetic delivery."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "An API (application programming interface) is a defined way for one piece of software to ask another for data or to perform an action. Think of a restaurant menu: it shows what you can order and how to order it, without requiring you to know how the kitchen works.",
+      "key_facts": [
+        "An API is an interface: an agreed way for software to interact.",
+        "It defines the available requests, the information each request needs, and what results may come back.",
+        "The software using the API can request a result without knowing how the other software produces it."
+      ],
+      "misconceptions": [
+        "An API is always a website or an internet connection.",
+        "An API is the data itself, rather than a way to access data or actions.",
+        "The restaurant comparison means an API is literally a person carrying messages."
+      ],
+      "must_keep": [
+        "Spell out application programming interface and explain it as a way for software to interact.",
+        "Use the restaurant menu comparison to show that an API defines what can be requested without exposing how it is done."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "How does an API help programs work together?",
+    "API stands for application programming interface, an agreed way for software to interact.",
+    "A restaurant menu lists orders without showing how the kitchen cooks.",
+    "It sets out what each request needs and what may come back.",
+    "One program asks, and the other returns information or performs an action.",
+    "That lets programs work together without exposing how either one works."
+  ],
+  "plan_obj": {
+    "title": "What an API Does",
+    "parts": [
+      {
+        "voice_text": "How can programs cooperate without seeing how each other works?",
+        "image_prompt": "Two simple software windows side by side on one computer screen, against a plain background. No text."
+      },
+      {
+        "voice_text": "An application programming interface, or API, is an agreed way for software to interact.",
+        "image_prompt": "A close view of two simple software windows meeting at one shared edge on a plain computer screen. No text."
+      },
+      {
+        "voice_text": "A restaurant menu shows what you can order, not how it's cooked.",
+        "image_prompt": "One open restaurant menu with a simple picture of a meal, on a plain table. No text."
+      },
+      {
+        "voice_text": "An API sets out requests, needed details, and possible results.",
+        "image_prompt": "One plain computer screen showing a simple choice, an empty field, and a result area. No text."
+      },
+      {
+        "voice_text": "One program asks. Another returns information or performs an action.",
+        "image_prompt": "Two simple software windows on one screen, one with a request field and the other with a result picture. No text."
+      },
+      {
+        "voice_text": "An API is the menu for software, not the kitchen behind it.",
+        "image_prompt": "A restaurant menu beside a computer screen, with a closed kitchen door in the background. No text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills, and a matte paper feel. Each picture has one clear subject on a plain background, with varied framing and lighting.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the opening a focused hook and clarified what an API defines.",
+      "Kept the menu comparison while explaining requests, results, and hidden inner workings.",
+      "Simplified the pictures to match each part."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The restaurant comparison did not clearly say the menu shows what can be ordered; revised it.",
+      "The ending repeated the opening idea; replaced it with a concrete menu-versus-kitchen takeaway and updated its image prompt."
+    ]
+  },
+  "after_review": [
+    "How can programs cooperate without seeing how each other works?",
+    "An application programming interface, or API, is an agreed way for software to interact.",
+    "A restaurant menu lists orders without showing how food is made.",
+    "An API sets out requests, needed details, and possible results.",
+    "One program asks. Another returns information or performs an action.",
+    "Your apps can get results without seeing how other software works."
+  ],
+  "final": [
+    "How can programs cooperate without seeing how each other works?",
+    "An application programming interface, or API, is an agreed way for software to interact.",
+    "A restaurant menu shows what you can order, not how it's cooked.",
+    "An API sets out requests, needed details, and possible results.",
+    "One program asks. Another returns information or performs an action.",
+    "An API is the menu for software, not the kitchen behind it."
+  ],
+  "code": {
+    "words": 68,
+    "target_words": 69,
+    "part_words": [
+      10,
+      14,
+      12,
+      10,
+      10,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 5,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 4,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“How can programs cooperate without seeing how each other works?” -> Accurate, but abstract for a fast-scrolling viewer; the everyday comparison would make a stronger opening.",
+      "“An API is the menu for software, not the kitchen behind it.” -> Clear takeaway, but it largely repeats the earlier menu comparison."
+    ],
+    "missing": [],
+    "better_hook": "Ever ordered dinner without seeing the kitchen? Software can work the same way.",
+    "verdict": "A clear, accurate explanation that meets the brief, with a hook and ending that could work harder."
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "id": "llm_tokens",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0796,
+  "request": "What are tokens in ChatGPT-style models and why do they matter?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What are tokens in ChatGPT-style models, and why do they matter?",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the question approachable without jargon.",
+      "Thirty seconds gives the two parts of the question room to breathe.",
+      "Nova’s energetic delivery keeps the explanation lively.",
+      "The upbeat music fits that energy while staying quiet beneath the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Tokens are the small units of text that ChatGPT-style models process and generate. They matter because models generate responses token by token, and token counts affect how much text fits in a model’s context window and, often, the cost of using it.",
+      "key_facts": [
+        "A tokenizer divides text into tokens, which may be whole words, parts of words, punctuation, or spaces attached to other text.",
+        "Each token is assigned an ID that the model converts into a numerical representation it can process.",
+        "To produce text, the model predicts one next token at a time based on the tokens in its context.",
+        "A context window limits how many tokens the model can consider at once; token counts also commonly determine API usage charges."
+      ],
+      "misconceptions": [
+        "One token always equals one word.",
+        "Tokens are always single characters.",
+        "A context limit applies only to the latest user message.",
+        "Every product charges users directly per token."
+      ],
+      "must_keep": [
+        "Tokens are units produced by a tokenizer, not necessarily whole words.",
+        "The model generates text by predicting tokens in sequence.",
+        "Token counts matter for context limits and often for cost."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Why can tokens split words? They're text pieces chat models read and write.",
+    "Like cutting paper, a tokenizer splits words into smaller pieces.",
+    "Pieces can be whole words, punctuation, or text with attached spaces.",
+    "Each gets its own number, which becomes numbers the model can use.",
+    "It predicts the next piece from pieces already there, then repeats.",
+    "Its context window limits visible pieces; their count often affects cost."
+  ],
+  "plan_obj": {
+    "title": "Why Tokens Matter",
+    "parts": [
+      {
+        "voice_text": "One word can turn into several tokens, or text pieces.",
+        "image_prompt": "One paper strip cut through the middle of a word-shaped mark, with no readable letters. Clean, plain background."
+      },
+      {
+        "voice_text": "A tokenizer, a text splitter, makes those pieces.",
+        "image_prompt": "Scissors cutting a plain paper strip into two pieces. Clean, plain background. No text."
+      },
+      {
+        "voice_text": "They include words, word parts, punctuation, and attached spaces.",
+        "image_prompt": "Three paper pieces of different lengths, one with a small dot and one with a blank edge. Clean, plain background. No text."
+      },
+      {
+        "voice_text": "Each piece gets a numbered label, then ChatGPT turns it into usable numbers.",
+        "image_prompt": "One plain paper piece beside a simple calculator. Clean, plain background. No visible numbers or text."
+      },
+      {
+        "voice_text": "ChatGPT uses earlier pieces to predict the next token, one at a time.",
+        "image_prompt": "Three plain paper pieces in a row, with the third being placed beside the first two. Clean, plain background. No text."
+      },
+      {
+        "voice_text": "Token counts limit what ChatGPT can consider at once and often affect usage costs.",
+        "image_prompt": "A small open box holding one plain paper piece, with a second piece and a coin beside it. Clean, plain background. No text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, flat fills and a matte paper feel. Each picture has one clear subject on a plain background, with a different composition and camera angle.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified that tokens are not always whole words and named the tokenizer.",
+      "Made the number conversion and next-token prediction clearer.",
+      "Explained the context limit and qualified the cost claim.",
+      "Simplified the pictures to match their lines without readable text."
+    ],
+    "palette": "teal_tangerine",
+    "brief": "",
+    "audit_notes": [
+      "The opening implied tokens split words; changed it to show that a word can become several tokens.",
+      "The paper-cutting analogy repeated the idea without explaining the tokenizer; replaced it with a plain explanation.",
+      "The numbered-label sentence was unclear; clarified how ChatGPT uses it.",
+      "The ending did not clearly connect token counts to both the limit and cost; made that the takeaway."
+    ]
+  },
+  "after_review": [
+    "Tokens can split words. They're text pieces ChatGPT reads and writes.",
+    "A tokenizer cuts text into pieces, like cutting paper.",
+    "Pieces include words, word parts, punctuation, and attached spaces.",
+    "Each gets a number that ChatGPT turns into usable numbers.",
+    "ChatGPT predicts one next token from earlier tokens, then repeats.",
+    "Its context window limits how many tokens ChatGPT considers. More tokens can cost more."
+  ],
+  "final": [
+    "One word can turn into several tokens, or text pieces.",
+    "A tokenizer, a text splitter, makes those pieces.",
+    "They include words, word parts, punctuation, and attached spaces.",
+    "Each piece gets a numbered label, then ChatGPT turns it into usable numbers.",
+    "ChatGPT uses earlier pieces to predict the next token, one at a time.",
+    "Token counts limit what ChatGPT can consider at once and often affect usage costs."
+  ],
+  "code": {
+    "words": 67,
+    "target_words": 69,
+    "part_words": [
+      10,
+      8,
+      9,
+      13,
+      13,
+      14
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“then ChatGPT turns it into usable numbers” -> Too vague to help a viewer understand what happens to the numbered label.",
+      "“Token counts limit what ChatGPT can consider at once” -> The model has a limit on the total tokens it can consider; the wording makes the source of that limit unclear."
+    ],
+    "missing": [],
+    "better_hook": "A single word can count as several tokens to ChatGPT.",
+    "verdict": "Accurate and focused overall, but the opening could grab attention faster and the context-limit explanation needs more precision."
+  }
+}

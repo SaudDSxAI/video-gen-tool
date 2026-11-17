@@ -1,0 +1,152 @@
+{
+  "id": "qr_codes",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.1023,
+  "request": "How does a QR code store information?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How does a QR code store information?",
+    "seconds": 20,
+    "parts": 4,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes this one question easy to follow. Twenty seconds is enough for a focused answer. Coral gives the explanation a bright, engaging voice. The upbeat track fits the lively tech feel."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "A QR code stores information as a pattern of dark and light squares in a two-dimensional grid. A scanner uses the code’s fixed patterns to find and read the grid, then decodes the data bits and uses built-in error correction to recover information if some squares are damaged.",
+      "key_facts": [
+        "The information is converted into bits—binary 0s and 1s—using an encoding mode suited to the content.",
+        "Extra bits are added using Reed–Solomon error correction, which can help recover data from a partly damaged code.",
+        "The bits are placed in a grid of small squares called modules. Other modules form fixed patterns that help a scanner locate and read the grid.",
+        "A reversible mask changes the arrangement of data squares to make the pattern easier to scan. The scanner removes the mask before decoding the information."
+      ],
+      "misconceptions": [
+        "A QR code is a tiny picture of the text it contains.",
+        "Every dark or light square directly represents a letter.",
+        "All squares store data; some are fixed patterns used for reading the code.",
+        "A QR code needs an internet connection to store or reveal its contents."
+      ],
+      "must_keep": [
+        "Information is encoded as bits in a two-dimensional grid of dark and light modules.",
+        "Fixed patterns help a scanner locate and read the grid.",
+        "Reed–Solomon error correction adds redundancy so some damage can be tolerated."
+      ],
+      "uncertain": [],
+      "examples": [
+        "The stored information might be text or a website address."
+      ],
+      "owner_points": []
+    }
+  },
+  "errors": [
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "draft": [
+    "QR codes store information in grids of dark and light squares.",
+    "Information becomes bits suited to its type, filling the grid like a checkerboard.",
+    "Reed Solomon error correction adds spare bits to recover damaged information.",
+    "Fixed shapes guide scanning; a reversible mask flips data squares, then scanners undo it."
+  ],
+  "plan_obj": {
+    "title": "How QR Codes Store Information",
+    "parts": [
+      {
+        "voice_text": "Scratched QR codes can still work. Dark and light squares store bits in grids.",
+        "image_prompt": "One slightly scratched QR code on a plain background. Its dark and light squares and three corner patterns remain clear. Simple illustration."
+      },
+      {
+        "voice_text": "Information becomes zeros and ones; a mask rearranges data squares.",
+        "image_prompt": "One QR code with dark and light squares filling its grid. Plain background, simple illustration, no text."
+      },
+      {
+        "voice_text": "Reed–Solomon error correction adds repair bits; fixed patterns help scanners find the grid.",
+        "image_prompt": "One QR code with a small damaged patch and three clear corner patterns. Plain background, simple illustration."
+      },
+      {
+        "voice_text": "Scanners undo the mask; repair bits recover information despite scratches.",
+        "image_prompt": "One scanner aimed at a slightly damaged QR code. Keep the code and scanner on a plain background, with no screen or text. Simple illustration."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, flat fills and a matte paper feel. Each image has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Clarified how bits become squares and how the scanner reads them.",
+      "Kept damage recovery, fixed patterns, and the reversible mask within the word budget.",
+      "Simplified the pictures to match each part."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "The draft did not clearly connect the squares to the grid or say that fixed patterns help scanners find it. Clarified both.",
+      "The ending made recovery sound like a result of undoing the mask. Separated that step from the repair bits that help with damage."
+    ]
+  },
+  "after_review": [
+    "Scratched QR codes may work. Their grids hold bits as dark and light squares.",
+    "Different encoding modes turn information into bits, zeros and ones.",
+    "Reed Solomon error correction adds repair bits. Fixed patterns guide scanners.",
+    "A mask flips data squares. Scanners undo it and recover damaged messages."
+  ],
+  "final": [
+    "Scratched QR codes can still work. Dark and light squares store bits in grids.",
+    "Information becomes zeros and ones; a mask rearranges data squares.",
+    "Reed–Solomon error correction adds repair bits; fixed patterns help scanners find the grid.",
+    "Scanners undo the mask; repair bits recover information despite scratches."
+  ],
+  "code": {
+    "words": 47,
+    "target_words": 46,
+    "part_words": [
+      14,
+      10,
+      13,
+      10
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 2,
+      "accuracy": 3,
+      "focus": 4,
+      "flow": 3,
+      "ending": 3,
+      "owner": 4,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "bits (explained after first use)",
+      "mask",
+      "Reed–Solomon"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "“Dark and light squares store bits in grids.” -> This comes before bits are explained and could suggest every square stores data.",
+      "“a mask rearranges data squares” -> A mask changes which data squares appear dark or light; it does not move them.",
+      "“fixed patterns help scanners find the grid” -> They also help scanners read it.",
+      "“repair bits recover information” -> The scanner uses the extra bits to recover data; the bits do not act on their own."
+    ],
+    "missing": [],
+    "better_hook": "A QR code turns information into squares your phone can read.",
+    "verdict": "The script covers the core idea, but unexplained jargon and a misleading mask description make it hard to grasp on one listen."
+  }
+}

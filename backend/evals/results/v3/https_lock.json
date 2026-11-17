@@ -1,0 +1,146 @@
+{
+  "id": "https_lock",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.069,
+  "request": "What does the lock icon (HTTPS) in the browser really mean?",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What does the lock icon (HTTPS) in your browser really mean?",
+    "seconds": 20,
+    "parts": 4,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes this browser question approachable. Twenty seconds and four pictures are enough for one focused answer. Coral keeps the explanation lively and clear. The upbeat track fits that energy without overpowering the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "The lock icon traditionally means your browser is using HTTPS: it has checked a certificate for the website’s domain and uses TLS to encrypt the connection and detect tampering in transit. It does not mean the website or its content is trustworthy.",
+      "key_facts": [
+        "HTTPS is HTTP carried over TLS, a protocol that secures the connection between your browser and a website.",
+        "Your browser checks a digital certificate to confirm that the connection is to the domain shown in the address bar.",
+        "TLS encrypts data in transit and helps detect if it is changed along the way.",
+        "The lock says nothing about whether the site’s owner is honest or the content is safe."
+      ],
+      "misconceptions": [
+        "A lock means the website cannot be a scam.",
+        "A lock means everything on the page is accurate or safe.",
+        "HTTPS hides every detail of your visit, including the website’s domain.",
+        "HTTPS keeps information secret from the website itself."
+      ],
+      "must_keep": [
+        "HTTPS protects the connection in transit through encryption and certificate checking.",
+        "The certificate check concerns the domain, not the trustworthiness of the site.",
+        "A lock is not a guarantee that a website is safe."
+      ],
+      "uncertain": [
+        "The exact icon used to indicate HTTPS varies by browser and version; some browsers no longer display a lock."
+      ],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "errors": [
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo",
+    "draft: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "draft": [
+    "The browser lock means HTTPS protects your connection, not the website.",
+    "HTTPS uses TLS to hide traveling information and spot changes.",
+    "Your browser checks a certificate linking that connection to the website address.",
+    "Like sealed mail, a scam can still arrive untouched."
+  ],
+  "plan_obj": {
+    "title": "What the Browser Lock Means",
+    "parts": [
+      {
+        "voice_text": "Scam sites can show a browser lock. It marks HTTPS, a protected connection.",
+        "image_prompt": "A simple browser window with a small lock beside a blank address bar, on a plain background."
+      },
+      {
+        "voice_text": "Your browser checks a certificate, a digital ID matching the address bar.",
+        "image_prompt": "A browser window beside a certificate card, with matching colored marks and no writing, on a plain background."
+      },
+      {
+        "voice_text": "HTTPS scrambles information and detects changes along the way.",
+        "image_prompt": "A sealed envelope with a tamper-evident strip, traveling between a laptop and a website screen on a plain background."
+      },
+      {
+        "voice_text": "A lock secures the connection, not the website’s honesty.",
+        "image_prompt": "An intact sealed envelope holding a fake prize card with no writing, on a plain background."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills and a matte paper feel. Each picture has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Put the certificate check before the explanation of TLS.",
+      "Made clear that a protected connection can still carry a scam.",
+      "Matched each picture to its narration."
+    ],
+    "palette": "ocean_sun",
+    "brief": "",
+    "audit_notes": [
+      "Clarified that the certificate check matches the address bar, not the website’s trustworthiness.",
+      "Replaced unexplained “TLS” with plain language and changed the ending to give a clearer takeaway."
+    ]
+  },
+  "after_review": [
+    "Scam sites can show a browser lock. It marks HTTPS, a protected connection.",
+    "Your browser checks a certificate, digital proof of the website address.",
+    "TLS protects it by scrambling information and detecting changes along the way.",
+    "Like sealed mail, a locked connection can still carry a scam."
+  ],
+  "final": [
+    "Scam sites can show a browser lock. It marks HTTPS, a protected connection.",
+    "Your browser checks a certificate, a digital ID matching the address bar.",
+    "HTTPS scrambles information and detects changes along the way.",
+    "A lock secures the connection, not the website’s honesty."
+  ],
+  "code": {
+    "words": 43,
+    "target_words": 46,
+    "part_words": [
+      13,
+      12,
+      9,
+      9
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 5,
+      "clarity": 4,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 5,
+      "ending": 5,
+      "owner": 5,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“a digital ID matching the address bar” -> The certificate check is for the website’s domain shown there, not the entire address."
+    ],
+    "missing": [],
+    "better_hook": "That browser lock can appear on a scam site.",
+    "verdict": "A sharp, publishable-length explanation; make the certificate line more precise."
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "id": "cookies",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0769,
+  "request": "Explain browser cookies: what they are and why websites ask you to accept them.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What browser cookies are and why websites ask you to accept them",
+    "seconds": 30,
+    "parts": 6,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes this everyday browser question easy to follow.",
+      "Thirty seconds gives enough time to cover both parts of the question.",
+      "Nova keeps the explanation lively and approachable.",
+      "The upbeat music suits the light, accessible tone."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "Browser cookies are small pieces of data that a website asks your browser to store and send back on later visits or requests. Websites ask you to accept cookies because some are used for optional purposes such as analytics or advertising, and applicable privacy rules may require your consent; cookies needed for basic functions may not require it.",
+      "key_facts": [
+        "A cookie is a small piece of data stored by the browser for a website, not a program.",
+        "The browser sends a stored cookie back with matching requests, helping the website recognize a browser or keep track of a session.",
+        "Cookies can support basic functions or optional purposes, including analytics and advertising.",
+        "Cookie prompts let people choose whether to allow certain optional cookies, as required by applicable privacy rules."
+      ],
+      "misconceptions": [
+        "Cookies are programs or viruses.",
+        "Every cookie tracks you for advertising.",
+        "A website always needs consent for every cookie, including those necessary for basic functions.",
+        "Rejecting optional cookies necessarily stops every form of online tracking."
+      ],
+      "must_keep": [
+        "A cookie is browser-stored data that can be sent back to a website.",
+        "Distinguish cookies needed for basic functions from optional cookies.",
+        "Acceptance prompts are tied to choices about optional cookies and applicable privacy rules."
+      ],
+      "uncertain": [
+        "The precise consent requirements and which cookies qualify as necessary vary by jurisdiction and can change."
+      ],
+      "examples": [
+        "A session cookie can help keep you signed in as you move between pages."
+      ],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Why do websites ask you to accept browser cookies?",
+    "Cookies are small pieces of data your browser stores for websites.",
+    "Your browser sends them back with matching requests, like returning a claim ticket.",
+    "This helps websites recognize your browser. Some cookies support basic functions.",
+    "Other cookies help measure visits or support ads. Privacy rules may require your choice about these optional cookies.",
+    "A cookie can keep you signed in between pages. You can limit optional cookies without switching off the basic ones."
+  ],
+  "plan_obj": {
+    "title": "Why Websites Ask About Cookies",
+    "parts": [
+      {
+        "voice_text": "Browser cookies are small pieces of data your browser stores for websites.",
+        "image_prompt": "A browser window holding one small paper-like slip. Plain background, soft peach and deep navy."
+      },
+      {
+        "voice_text": "Your browser sends them back with matching requests to the website.",
+        "image_prompt": "A browser window passing a small paper slip to a website window. Plain background, warm lighting, sunny yellow and deep navy."
+      },
+      {
+        "voice_text": "Like a claim ticket, a cookie helps that website recognize your browser.",
+        "image_prompt": "A hand returning a claim ticket to a counter. Plain background, soft lighting, warm coral and deep navy."
+      },
+      {
+        "voice_text": "Some cookies are needed for basic functions. Others measure visits or support ads.",
+        "image_prompt": "A laptop showing a simple sign-in area and one small advertisement image. Plain background, soft peach and deep navy. No text."
+      },
+      {
+        "voice_text": "Websites ask you to accept optional cookies because privacy rules may require your choice.",
+        "image_prompt": "A laptop showing a simple blank choice panel with two unmarked buttons. Plain background, even lighting, sunny yellow and soft peach."
+      },
+      {
+        "voice_text": "For example, a cookie can keep you signed in between pages. You can decline optional cookies; those needed for basic functions may not require your consent.",
+        "image_prompt": "A browser window showing two overlapping page cards and one small claim ticket. Plain background, calm lighting, deep navy and soft peach. No text."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, flat fills and a matte paper feel. Each image has one clear subject on a plain background, with simple shapes and no readable text.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Put the definition first and explained how cookies return to a website.",
+      "Clarified the difference between basic and optional cookies.",
+      "Linked acceptance requests to privacy rules and optional choices."
+    ],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "The ending implied that refusing optional cookies always leaves basic functions unaffected. Changed it to distinguish optional cookies from those that may not require consent."
+    ]
+  },
+  "after_review": [
+    "Browser cookies are small pieces of data your browser stores for websites.",
+    "Your browser sends them back with matching requests to the website.",
+    "Like a claim ticket, a cookie helps that website recognize your browser.",
+    "Some cookies are needed for basic functions. Others measure visits or support ads.",
+    "Websites ask you to accept optional cookies because privacy rules may require your choice.",
+    "For example, a cookie can keep you signed in between pages. You can refuse optional cookies without blocking those needed for basic functions."
+  ],
+  "final": [
+    "Browser cookies are small pieces of data your browser stores for websites.",
+    "Your browser sends them back with matching requests to the website.",
+    "Like a claim ticket, a cookie helps that website recognize your browser.",
+    "Some cookies are needed for basic functions. Others measure visits or support ads.",
+    "Websites ask you to accept optional cookies because privacy rules may require your choice.",
+    "For example, a cookie can keep you signed in between pages. You can decline optional cookies; those needed for basic functions may not require your consent."
+  ],
+  "code": {
+    "words": 88,
+    "target_words": 75,
+    "part_words": [
+      12,
+      11,
+      12,
+      13,
+      14,
+      26
+    ],
+    "filler": [],
+    "issues": [
+      "Length: 88 words, target about 75 (30s)"
+    ]
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 3,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [
+      "matching requests"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"Browser cookies are small pieces of data your browser stores for websites.\" -> Accurate, but a textbook opening gives viewers little reason to keep watching.",
+      "\"Your browser sends them back with matching requests to the website.\" -> 'Matching requests' is hard to understand on first hearing.",
+      "\"For example, a cookie can keep you signed in between pages.\" -> The example interrupts the explanation of why sites ask for consent; it would fit better after basic functions."
+    ],
+    "missing": [],
+    "better_hook": "That cookie pop-up is usually about cookies a website doesn't need to work.",
+    "verdict": "Accurate and complete, but it needs a stronger opening and a plainer explanation of when cookies are sent back."
+  }
+}

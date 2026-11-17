@@ -1,0 +1,166 @@
+{
+  "id": "algorithms_feed",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0684,
+  "request": "Storytelling style: how the social media feed algorithm decides what you see.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How the social media feed algorithm decides what you see",
+    "seconds": 30,
+    "parts": 6,
+    "style": "story",
+    "image_quality": "medium",
+    "voice": "fable",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A mini story fits the storytelling approach you requested.",
+      "Thirty seconds keeps the explanation short, with six pictures to carry it along.",
+      "Fable suits a lively, conversational narration.",
+      "The upbeat music supports the story without overpowering the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "A social media feed usually gathers posts from accounts you follow and other recommended sources, then ranks eligible posts using predictions about what you’re likely to find relevant or engage with. Your activity, information about each post, platform rules, and your settings all affect what you see.",
+      "key_facts": [
+        "Candidate posts are the pool the feed can choose from, including posts from accounts you follow and, on many platforms, recommended posts.",
+        "Eligibility rules determine which posts can appear; for example, platforms may limit content that breaks their rules.",
+        "Ranking predicts which eligible posts to show first using signals such as your past interactions, the post’s content, and how recent it is.",
+        "Your actions provide feedback: following, watching, liking, skipping, or hiding posts can change later recommendations."
+      ],
+      "misconceptions": [
+        "Every follower sees every post in chronological order.",
+        "One universal algorithm works the same way on every platform.",
+        "A like is the only signal the feed uses.",
+        "The feed knows exactly what you want rather than making predictions."
+      ],
+      "must_keep": [
+        "The feed selects from a pool of posts and ranks them; it does not simply show everything.",
+        "Ranking is personalized using signals from your activity and the posts.",
+        "Different platforms and feed settings can produce different results."
+      ],
+      "uncertain": [
+        "The precise signals and their relative importance vary by platform and change over time."
+      ],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "Your social media feed refreshes, but where did those posts come from?",
+    "Its pool includes followed accounts and recommended posts.",
+    "First, platform rules filter which posts are allowed to appear.",
+    "Then it ranks posts using your activity, their content, and freshness to predict interest.",
+    "Watch or skip a post, and your later recommendations may change.",
+    "Different platforms and settings change the result, so that refresh shows chosen posts."
+  ],
+  "plan_obj": {
+    "title": "Why Your Feed Shows Those Posts",
+    "parts": [
+      {
+        "voice_text": "You refresh your feed, and unfamiliar posts appear first.",
+        "image_prompt": "The same stylized person sits at a kitchen table, looking at a phone as unfamiliar post cards appear near the top of the feed. Thick dark outlines, flat colors, matte paper texture, bright morning light."
+      },
+      {
+        "voice_text": "It gathers posts from accounts you follow and recommended sources.",
+        "image_prompt": "At the same kitchen table, post cards from followed accounts and recommended sources flow toward the person's phone from two separate groups. Thick dark outlines, flat colors, matte paper texture."
+      },
+      {
+        "voice_text": "Platform rules may block posts that break them.",
+        "image_prompt": "Beside the person's phone, a visual filter holds back a post card marked with a crossed-out symbol while other cards pass through. Same kitchen table, thick dark outlines, flat colors, matte paper texture."
+      },
+      {
+        "voice_text": "It ranks what's left using your past actions, post content, and freshness to predict interest.",
+        "image_prompt": "On the same kitchen table, eligible post cards move into an ordered stack beside the phone. The person's earlier taps, pictures on the cards, and simple clock faces connect visually to their order. Thick dark outlines, flat colors, matte paper texture."
+      },
+      {
+        "voice_text": "Watch, like, skip, or hide one, and later recommendations can change.",
+        "image_prompt": "The same person skips a post on the phone at the kitchen table. A later group of recommended cards appears with a changed selection. Thick dark outlines, flat colors, matte paper texture."
+      },
+      {
+        "voice_text": "Switch platforms or feed settings, and you may see different posts.",
+        "image_prompt": "The person refreshes the phone at the same kitchen table. Beside it, two screens with different visual layouts and switch positions show different selections of post cards. No words on the screens. Thick dark outlines, flat colors, matte paper texture."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, simple shapes, and a matte paper feel. The same minimal-faced person sits with a phone at a kitchen table as the feed changes.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Made the opening a concrete feed moment.",
+      "Clarified the pool, rules, ranking, feedback, and effect of settings."
+    ],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "Replaced a repeated use of “rules” and removed an unsupported example from the matching image.",
+      "Made the ending a concrete takeaway about platforms and feed settings."
+    ]
+  },
+  "after_review": [
+    "You refresh your feed, and unfamiliar posts appear first.",
+    "It gathers posts from accounts you follow and recommended sources.",
+    "Platform rules may hold back posts that break their rules.",
+    "It ranks what's left using your past actions, post content, and freshness to predict interest.",
+    "Watch, like, skip, or hide one, and later recommendations can change.",
+    "Different platforms or feed settings can show different posts when you refresh."
+  ],
+  "final": [
+    "You refresh your feed, and unfamiliar posts appear first.",
+    "It gathers posts from accounts you follow and recommended sources.",
+    "Platform rules may block posts that break them.",
+    "It ranks what's left using your past actions, post content, and freshness to predict interest.",
+    "Watch, like, skip, or hide one, and later recommendations can change.",
+    "Switch platforms or feed settings, and you may see different posts."
+  ],
+  "code": {
+    "words": 64,
+    "target_words": 69,
+    "part_words": [
+      9,
+      10,
+      8,
+      15,
+      11,
+      11
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "judge": {
+    "scores": {
+      "hook": 4,
+      "clarity": 4,
+      "accuracy": 4,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 4,
+      "density": 5
+    },
+    "filler": [],
+    "jargon": [
+      "recommended sources"
+    ],
+    "tool_talk": [],
+    "problems": [
+      "\"unfamiliar posts appear first\" -> Suggests this is the usual result of refreshing, though some feeds show only followed accounts or use a different order.",
+      "\"recommended sources\" -> Vague for a viewer hearing it once; say \"other accounts the app suggests.\"",
+      "\"Switch platforms or feed settings\" -> The final shift is abrupt after the example of how your actions affect recommendations."
+    ],
+    "missing": [
+      "A sustained storytelling thread; the opening scene quickly becomes a list of steps."
+    ],
+    "better_hook": "Why is a stranger’s post above your friend’s?",
+    "verdict": "A tight, mostly accurate explanation that needs a more engaging story and a sharper final payoff."
+  }
+}

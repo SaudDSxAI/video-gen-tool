@@ -1,0 +1,141 @@
+{
+  "id": "api",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0555,
+  "request": "What is an API? Use a simple everyday comparison.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "What is an API? Use a simple everyday comparison.",
+    "seconds": 20,
+    "parts": 4,
+    "style": "simple",
+    "image_quality": "medium",
+    "voice": "coral",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A simple style makes the comparison easy to follow. Twenty seconds is enough for one clear idea. Coral’s bright voice keeps the explanation lively. The upbeat track suits the approachable tone."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": {
+      "core_answer": "An API (application programming interface) is a defined way for one piece of software to request data or actions from another. Think of a restaurant menu: it tells you what you can ask for and how to ask, without requiring you to know how the kitchen makes it.",
+      "key_facts": [
+        "An API defines an interface: the requests software can make and the responses it can expect.",
+        "A program uses the API to ask another piece of software for data or to perform an action.",
+        "The software receiving the request handles the work behind the interface, so the caller does not need to know its internal details."
+      ],
+      "misconceptions": [
+        "An API is always a website or an internet connection.",
+        "An API is the entire program behind it, rather than the interface to that program.",
+        "Every API request simply retrieves data; APIs can also request actions."
+      ],
+      "must_keep": [
+        "An API is a defined way for software to communicate with other software.",
+        "In the restaurant comparison, the menu represents what can be requested; the kitchen represents the work hidden behind the interface."
+      ],
+      "uncertain": [],
+      "examples": [],
+      "owner_points": []
+    }
+  },
+  "draft": [
+    "An API lets one program ask another to do something.",
+    "Its full name, application programming interface, works like a restaurant menu.",
+    "Menus set requests and replies. Kitchens handle the work out of sight.",
+    "Programs can get information or request actions without seeing that hidden work."
+  ],
+  "plan_obj": {
+    "title": "What Is an API?",
+    "parts": [
+      {
+        "voice_text": "A menu lets you order without entering the kitchen.",
+        "image_prompt": "A customer ordering from a restaurant menu while the kitchen remains out of sight. No writing."
+      },
+      {
+        "voice_text": "An API, short for application programming interface, lets software talk to software.",
+        "image_prompt": "Two simple devices connected by a menu-shaped card on a plain background. No writing."
+      },
+      {
+        "voice_text": "It defines requests for information or actions and replies to expect.",
+        "image_prompt": "Two devices exchanging a request card and a reply card, with a simple action symbol beside them. No writing."
+      },
+      {
+        "voice_text": "The API is the menu; the other software does the kitchen's work.",
+        "image_prompt": "A restaurant menu in the foreground and cooks working behind a closed kitchen hatch. No writing."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick outlines, flat fills and a matte paper feel. Each picture has one clear subject on a plain background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Replaced the definition opening with a topic-focused hook.",
+      "Clarified requests, expected replies, and the hidden work in the menu comparison.",
+      "Matched each picture to its narration."
+    ],
+    "palette": "coral_navy",
+    "brief": "",
+    "audit_notes": [
+      "The opening was abstract rather than a concrete hook; replaced it with the restaurant moment.",
+      "The comparison did not clearly identify what the API and kitchen represent; made that the closing payoff."
+    ]
+  },
+  "after_review": [
+    "Programs work together without seeing each other's work.",
+    "An API, or application programming interface, defines requests and expected replies.",
+    "A menu shows what to order, not how the kitchen cooks.",
+    "Likewise, your apps request information or actions without seeing how other software works."
+  ],
+  "final": [
+    "A menu lets you order without entering the kitchen.",
+    "An API, short for application programming interface, lets software talk to software.",
+    "It defines requests for information or actions and replies to expect.",
+    "The API is the menu; the other software does the kitchen's work."
+  ],
+  "code": {
+    "words": 44,
+    "target_words": 46,
+    "part_words": [
+      9,
+      12,
+      11,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "errors": [
+    "judge: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 5,
+      "ending": 4,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“A menu lets you order without entering the kitchen.” -> The comparison is clear, but the opening does not reveal the technology topic until the next sentence.",
+      "“It defines requests for information or actions and replies to expect.” -> Accurate, but stiff wording makes it harder to grasp on first hearing."
+    ],
+    "missing": [],
+    "better_hook": "How does one app ask another to do something?",
+    "verdict": "Accurate and well focused, with a useful comparison, but the opening and definition could sound more natural."
+  }
+}

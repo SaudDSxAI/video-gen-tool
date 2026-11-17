@@ -1,0 +1,140 @@
+{
+  "id": "phishing",
+  "kind": "request",
+  "step": "done",
+  "spend": 0.0723,
+  "request": "How to spot a phishing email, 30 seconds, how-to style.",
+  "brief": null,
+  "owner_points": [],
+  "vplan": {
+    "topic": "How to spot a phishing email",
+    "seconds": 30,
+    "parts": 6,
+    "style": "howto",
+    "image_quality": "medium",
+    "voice": "nova",
+    "voice_energy": "energetic",
+    "voice_speed": 1.0,
+    "music_id": "m2",
+    "music_volume": 0.03,
+    "palette": "auto",
+    "language": "English",
+    "captions": false,
+    "write_youtube_text": true,
+    "audience": "general audience",
+    "reasons": [
+      "A how-to style fits the practical topic.",
+      "Thirty seconds keeps the guide quick, with six pictures to pace it.",
+      "Nova gives the video a clear, lively voice.",
+      "The upbeat track supports the pace without overpowering the voice."
+    ],
+    "repeat_note": null,
+    "brief": null,
+    "facts": null
+  },
+  "draft": [
+    "A phishing email can steal passwords through a fake link.",
+    "Check the full sender address. Lookalike addresses can hide behind familiar names.",
+    "Question urgent demands for passwords. Pressure can rush you past warning signs.",
+    "Visit the company's website yourself, not through the email link. Check your account there.",
+    "Don't trust a familiar logo. Scammers can copy one.",
+    "Check the address, resist pressure, visit the site yourself. Try that before clicking."
+  ],
+  "plan_obj": {
+    "title": "Spot a Phishing Email",
+    "parts": [
+      {
+        "voice_text": "A familiar company email could lead to a fake password page.",
+        "image_prompt": "Close view of a hand hovering over a link-shaped button in an email on a phone. A nearby screen shows a password box, suggesting where the link leads. Flat editorial ink illustration, thick dark outlines, flat fills, matte paper feel, clean background, tense lighting, midnight navy and acid lime palette. No readable text, letters or numbers."
+      },
+      {
+        "voice_text": "Check the full sender address: phishing emails can hide lookalikes behind familiar names.",
+        "image_prompt": "Close overhead view of a hand expanding the sender details of an email on a phone. The revealed address appears as abstract marks, with one mismatched mark highlighted beneath a familiar-looking sender icon. Flat editorial ink illustration, thick dark outlines, flat fills, matte paper feel, clean background, focused lighting, navy and white palette. No readable text, letters or numbers."
+      },
+      {
+        "voice_text": "Question urgent demands for passwords. Pressure can rush you past warning signs.",
+        "image_prompt": "Medium close view of a hand pausing above an email on a phone. A password symbol and a bold clock shape within the message convey an urgent demand. Flat editorial ink illustration, thick dark outlines, flat fills, matte paper feel, clean background, stark lighting, signal pink and midnight navy palette. No readable text, letters or numbers."
+      },
+      {
+        "voice_text": "Open the company's site directly to check your account there.",
+        "image_prompt": "Overhead view of hands opening a company website directly in a phone browser while an email remains untouched on a nearby laptop. The phone shows a simple account page with an avatar and neutral status symbol. Flat editorial ink illustration, thick dark outlines, flat fills, matte paper feel, clean background, calm lighting, navy and white palette. No readable text, letters or numbers."
+      },
+      {
+        "voice_text": "Don't trust a familiar logo. Scammers can copy one.",
+        "image_prompt": "Close view of a hand comparing two email cards bearing the same simple invented symbol. One symbol is visibly copied onto the second card. Flat editorial ink illustration, thick dark outlines, flat fills, matte paper feel, clean background, revealing side lighting, pink and navy palette. No readable text, letters or numbers."
+      },
+      {
+        "voice_text": "Never enter a password through an email link, however familiar it looks.",
+        "image_prompt": "Close overhead view of a hand pausing before tapping an email link on a phone. Sender details are open, and a laptop nearby shows a separate browser page. Flat editorial ink illustration, thick dark outlines, flat fills, matte paper feel, clean background, steady bright lighting, navy, lime and white palette. No readable text, letters or numbers."
+      }
+    ],
+    "visual_style": "Flat editorial ink illustrations with thick dark outlines, simple forms and a matte paper feel. Each image shows one clear action on a clean background.",
+    "unsure_claims": [],
+    "review_notes": [
+      "Adjusted the urgency picture so the password demand appears in the email, not as a field inside it.",
+      "Clarified the copied-logo and final pause pictures."
+    ],
+    "palette": "midnight_neon",
+    "brief": "",
+    "audit_notes": [
+      "The opening explained phishing before creating a reason to keep watching. Replaced it with a concrete risk and named phishing in the next part.",
+      "The ending repeated earlier advice. Made it a specific rule about password entry and tightened the website-check line to avoid repetition."
+    ]
+  },
+  "after_review": [
+    "A phishing email can steal passwords through a fake link.",
+    "Check the full sender address. Lookalike addresses can hide behind familiar names.",
+    "Question urgent demands for passwords. Pressure can rush you past warning signs.",
+    "Visit the company's website yourself, not through the email link. Check your account there.",
+    "Don't trust a familiar logo. Scammers can copy one.",
+    "Check the address, resist pressure, visit the site yourself. Try that before clicking."
+  ],
+  "final": [
+    "A familiar company email could lead to a fake password page.",
+    "Check the full sender address: phishing emails can hide lookalikes behind familiar names.",
+    "Question urgent demands for passwords. Pressure can rush you past warning signs.",
+    "Open the company's site directly to check your account there.",
+    "Don't trust a familiar logo. Scammers can copy one.",
+    "Never enter a password through an email link, however familiar it looks."
+  ],
+  "code": {
+    "words": 67,
+    "target_words": 69,
+    "part_words": [
+      11,
+      13,
+      12,
+      10,
+      9,
+      12
+    ],
+    "filler": [],
+    "issues": []
+  },
+  "settings": [],
+  "errors": [
+    "judge: RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quo"
+  ],
+  "judge": {
+    "scores": {
+      "hook": 3,
+      "clarity": 4,
+      "accuracy": 5,
+      "focus": 5,
+      "flow": 4,
+      "ending": 4,
+      "owner": 5,
+      "density": 4
+    },
+    "filler": [],
+    "jargon": [],
+    "tool_talk": [],
+    "problems": [
+      "“Question urgent demands for passwords.” -> Too narrow: phishing emails often pressure people to click a link or sign in rather than directly demand a password.",
+      "“Open the company's site directly to check your account there. Don't trust a familiar logo.” -> The logo warning arrives after the safer action, making the steps feel slightly out of order."
+    ],
+    "missing": [],
+    "better_hook": "That urgent email from a company you trust could lead to a fake password page.",
+    "verdict": "A practical, accurate 30-second how-to that would be stronger with a sharper hook and a broader warning about urgent requests."
+  }
+}
