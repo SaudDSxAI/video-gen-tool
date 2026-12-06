@@ -1,6 +1,8 @@
 """Renders scene clips of one video with Remotion (frame ranges), one after another, then joins them
 into edit/preview.mp4.  Started in the background by the MCP tool render_scenes.
-usage: python render_runner.py <video> <scene_id> [<scene_id> ...] [--scale 0.5]"""
+usage: python render_runner.py <video> <scene_id> [<scene_id> ...] [--scale 0.5]
+       python render_runner.py --full <video> | --export <video> | --task <resync|voice> <video> '<json args>'"""
+import json
 import os
 import shutil
 import subprocess
@@ -45,7 +47,11 @@ def stitch(video: str) -> str | None:
     Everything is re-encoded to one size so the pieces always join cleanly."""
     e = edit_dir(video)
     cfg = scenes_cfg(video)
-    fps = (cfg.get("remotion") or {}).get("fps", 30)
+    rem = cfg.get("remotion") or {}
+    fps = rem.get("fps", 30)
+    # preview = half size of the real video, same shape (a 16:9 video used to be squeezed into 540x960)
+    W, H = int(rem.get("width") or 1080), int(rem.get("height") or 1920)
+    pw, ph = max(2, round(W / 4) * 2), max(2, round(H / 4) * 2)
     base = base_video(video)
     base_audio = _has_audio(base) if base else False
     ins, parts = [], []
@@ -67,7 +73,7 @@ def stitch(video: str) -> str | None:
     if not parts:
         return "no clips and no full render"
     chains = "".join(
-        f"[{i}:v]scale=540:960,setsar=1,fps={fps}[v{i}];"
+        f"[{i}:v]scale={pw}:{ph}:force_original_aspect_ratio=decrease,pad={pw}:{ph}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={fps}[v{i}];"
         + (f"anullsrc=r=48000:cl=stereo,atrim=0:{silent[i]:.3f},aformat=sample_fmts=fltp:channel_layouts=stereo[a{i}];"
            if i in silent else f"[{i}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[a{i}];")
         for i in parts)
@@ -99,8 +105,13 @@ def full_render(video: str) -> None:
     e = edit_dir(video)
     sh = video_dir(video) / "render.sh"
     st = e / "full_render.json"
-    if not sh.exists():
-        write(st, {"state": "failed", "error": "this video has no render.sh", "at": time.time()}); return
+    from validate import check
+    chk = check(video, final=True)
+    if not chk["ok"]:                     # plain-words reasons BEFORE Remotion starts (e.g. plan.json without TOTAL)
+        msg = "Not rendered: " + " | ".join(chk["errors"])
+        write(st, {"state": "failed", "error": msg, "errors": chk["errors"], "at": time.time()})
+        sys.stderr.write(msg + "\n")
+        sys.exit(1)
     write(st, {"state": "rendering", "started": time.time(), "at": time.time()})
     t0 = time.time()
     (e / "logs").mkdir(parents=True, exist_ok=True)
@@ -210,7 +221,9 @@ def make_visuals(video: str) -> None:
     d = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(prev)],
                        capture_output=True, text=True).stdout.strip()
     n_frames = max(1, int(float(d or 1)))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(prev), "-vf", f"fps=1,scale=54:96,tile={n_frames}x1",
+    rem = scenes_cfg(video).get("remotion") or {}
+    tw = max(2, round(96 * int(rem.get("width") or 1080) / int(rem.get("height") or 1920) / 2) * 2)   # keep the video's shape
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(prev), "-vf", f"fps=1,scale={tw}:96,tile={n_frames}x1",
                     "-frames:v", "1", "-q:v", "5", str(e / "strip.jpg")], capture_output=True)
     # dense frames for zooming in (CapCut style): up to 5 per second, at most 1500 frames, in a grid of 50 columns
     dur_s = float(d or 1)
@@ -218,9 +231,9 @@ def make_visuals(video: str) -> None:
     n_hi = max(1, int(dur_s * fps_hi))
     cols = 50
     rows = (n_hi + cols - 1) // cols
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(prev), "-vf", f"fps={fps_hi},scale=54:96,tile={cols}x{rows}",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(prev), "-vf", f"fps={fps_hi},scale={tw}:96,tile={cols}x{rows}",
                     "-frames:v", "1", "-q:v", "6", str(e / "frames.jpg")], capture_output=True)
-    (e / "frames.json").write_text(json.dumps({"fps": fps_hi, "count": n_hi, "cols": cols, "rows": rows, "w": 54, "h": 96}), encoding="utf-8")
+    (e / "frames.json").write_text(json.dumps({"fps": fps_hi, "count": n_hi, "cols": cols, "rows": rows, "w": tw, "h": 96}), encoding="utf-8")
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(prev), "-ac", "1", "-ar", "2000", "-f", "s16le", "-"], capture_output=True)
     pcm = r.stdout
     n = len(pcm) // 2
@@ -243,6 +256,8 @@ def main() -> None:
     if args and args[0] == "--export":
         from exporter import export
         return export(args[1])
+    if args and args[0] == "--task":
+        return run_task(args[1], args[2], json.loads(args[3]) if len(args) > 3 else {})
     video, ids = args[0], args[1:]
     cfg = scenes_cfg(video)
     rem = cfg.get("remotion") or {}
@@ -252,10 +267,14 @@ def main() -> None:
     (e / "logs").mkdir(parents=True, exist_ok=True)
     npx = shutil.which("npx") or "npx"
     failed: list[str] = []
-    if not rem.get("entry") or not rem.get("comp"):      # used to crash mid-loop and leave scenes "rendering" forever
+    from validate import check
+    chk = check(video, scene_ids=ids)
+    if not chk["ok"]:                     # plain-words reasons, before Remotion starts (used to crash mid-loop / say nothing)
+        msg = "Not rendered: " + " | ".join(chk["errors"])
         for sid in ids:
-            set_render(video, sid, state="failed", error="edit/scenes.json has no remotion entry/comp")
-        sys.stderr.write("edit/scenes.json has no remotion entry/comp: nothing could be rendered\n")
+            set_render(video, sid, state="failed", error=msg)
+        write(e / "preview_status.json", {"at": time.time(), "error": msg})
+        sys.stderr.write(msg + "\n")
         sys.exit(1)
     for sid in ids:
         s = by_id.get(sid)
@@ -279,6 +298,33 @@ def main() -> None:
     write(e / "preview_status.json", {"at": time.time(), "error": err})
     if failed:
         sys.stderr.write(f"scenes failed: {', '.join(failed)}\n" + _reason(_log_tail(e / "logs" / f"{failed[-1]}.log", 100000)))
+        sys.exit(1)
+    if err:                               # the scenes rendered but the preview could not be joined: NOT "done"
+        sys.stderr.write("the scenes rendered, but the preview could not be joined: " + err[-500:])
+        sys.exit(1)
+
+
+def run_task(task: str, video: str, args: dict) -> None:
+    """A step Claude's machine could not run itself (no ffmpeg, esbuild built for another OS): the app runs it here on
+    the Mac and writes the result to edit/tasks/<task>.json, which cli.py waits for."""
+    import json as _json
+    e = edit_dir(video)
+    out = e / "tasks" / f"{task}.json"
+    write(out, {"state": "running", "at": time.time(), "request": args.get("request")})
+    try:
+        if task == "resync":
+            from project import resync
+            res = resync(video, args.get("note") or "voice timing changed")
+        elif task == "voice":
+            from voice import build
+            res = build(video, args.get("script"), args.get("public"), float(args.get("wait", 540)), bool(args.get("words", True)))
+        else:
+            res = {"ok": False, "error": f"unknown task {task}"}
+    except (Exception, SystemExit) as ex:  # noqa: BLE001
+        res = {"ok": False, "error": f"{type(ex).__name__}: {ex}"}
+    write(out, {"state": "done" if res.get("ok") else "failed", "at": time.time(), "request": args.get("request"), "result": res})
+    if not res.get("ok"):
+        sys.stderr.write((res.get("error") or "task failed")[-500:] + "\n" + _json.dumps(res.get("notes") or [])[:300])
         sys.exit(1)
 
 

@@ -27,9 +27,15 @@ sound samples...). States: working / done / needs_you (waiting for his OK) / fai
 Write edit/scenes.json (via checkout/commit) as soon as the first scene exists and render each scene as soon as it is built.
 
 New video: `cli.py new "<Title>" --channel "<Channel>"` (asks nothing; you ask Saud the channel first), follow the normal rules
-(facts in research.md, script via `cli.py script` + `approve`, look in visual_plan.md + `approve visuals`, voice + `approve voice`),
-then scenes.json and map.json so the Studio page shows it, render all scenes once.
+(facts in research.md, script via `cli.py script` + `approve`, look in visual_plan.md + `approve visuals`, voice with
+`cli.py voice <video> --public <slug>` + `approve voice`), then scenes.json and map.json so the Studio page shows it, render all
+scenes once. Give each scene "voice_from": "<sentence id from plan.json clips>" so scene boundaries follow the voice when it
+changes (`cli.py voice` and `final` run `cli.py resync` for you).
 Then declare remotion.audio in scenes.json and run `cli.py tracks <video>` (separate Voice / Music / Effects tracks, frame strip).
+ONE SMOOTH RUN (7 Dec 2026): doctor -> new -> steps -> research/script (approve) -> look (approve) -> `voice` (approve) ->
+Remotion build reading studio/public/<slug>/plan.json (TOTAL, clips, tokens) -> scenes.json via checkout/commit -> `check` ->
+`render` scenes -> fixes -> `final` -> Export in the app. Every command prints "ok" and plain-words "error"; fix the error it
+names before going on. Never write a per-video voice/align script.
 Never put a finished mp4 on the main track.
 The Mac folder does not allow deletes: never rely on rm / rmtree in scripts (overwrite or move instead).
 

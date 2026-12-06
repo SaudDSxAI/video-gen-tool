@@ -37,7 +37,17 @@ STOPPED_MSG = "stopped because the app was closed or restarted; render again"
 
 
 def _kind(r: dict) -> str:
-    return "export" if r.get("export") else "final" if r.get("full") else "scenes"
+    return "export" if r.get("export") else "final" if r.get("full") else f"task:{r['task']}" if r.get("task") else "scenes"
+
+
+def _runner_args(r: dict) -> list[str]:
+    if r.get("export"):
+        return ["--export", r["video"]]
+    if r.get("full"):
+        return ["--full", r["video"]]
+    if r.get("task"):        # a step Claude's machine could not run (voice assembly, resync): done here on the Mac
+        return ["--task", str(r["task"]), r["video"], json.dumps({**(r.get("args") or {}), "request": r.get("id")})]
+    return [r["video"], *r["scenes"], "--scale", str(r.get("scale", 0.5))]
 
 
 def _mark_final_stopped(r: dict, error: str) -> None:
@@ -131,7 +141,7 @@ async def _run_one(f) -> None:
         r = json.loads(job.read_text(encoding="utf-8"))
         entry.update(kind=_kind(r), scenes=r.get("scenes"), queued=r.get("created"))
         env = {**os.environ, "PATH": os.pathsep.join([os.environ.get("PATH", ""), "/usr/local/bin", "/opt/homebrew/bin"])}
-        args = ["--export", r["video"]] if r.get("export") else ["--full", r["video"]] if r.get("full") else [r["video"], *r["scenes"], "--scale", str(r.get("scale", 0.5))]
+        args = _runner_args({**r, "id": f.stem})
         p = await asyncio.create_subprocess_exec(
             sys.executable, str(RUNNER), *args,
             cwd=str(RUNNER.parent), env=env,

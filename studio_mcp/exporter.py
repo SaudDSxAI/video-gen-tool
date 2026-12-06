@@ -24,6 +24,7 @@ from common import PROJECT, STUDIO, edit_dir, read, scenes_cfg, video_dir, write
 # A stuck Remotion/ffmpeg render (bad GPU driver, an infinite loop in a composition) used to hang forever
 # and, because the worker that calls export() processes one job at a time, wedge every export behind it.
 # Kill the render instead of waiting forever.
+DECLICK = 0.006        # seconds of fade at every audio cut edge (no click when a sound is cut mid-wave)
 RENDER_TIMEOUT_S = 900  # 15 minutes -- generous for these short-form videos; raise if a real render ever needs more.
 
 FONTS = ["/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/Library/Fonts/Arial Bold.ttf",
@@ -197,10 +198,12 @@ def build_command(tl: dict, folder: Path, render_src: Path | None, out: Path, tm
         parts = [p for p in [_atempo(float(c.get("speed") or 1)), "aresample=48000",
                              "aformat=sample_fmts=fltp:channel_layouts=stereo", "asetpts=PTS-STARTPTS", _volume_filter(c)] if p]
         fi, fo = float(c.get("fadeIn") or 0), float(c.get("fadeOut") or 0)
-        if fi > 0:
-            parts.append(f"afade=t=in:st=0:d={_num(min(fi, d))}")
-        if fo > 0:
-            parts.append(f"afade=t=out:st={_num(max(0, d - fo))}:d={_num(min(fo, d))}")
+        # every cut edge gets at least a 6 ms fade (7 Dec 2026): a split/trim in the middle of a sound used to start or
+        # stop the wave mid-swing, which clicks. 6 ms is far too short to hear as a fade.
+        fi, fo = max(fi, DECLICK), max(fo, DECLICK)
+        if d > 2 * DECLICK:
+            parts.append(f"afade=t=in:st=0:d={_num(min(fi, d / 2))}")
+            parts.append(f"afade=t=out:st={_num(max(0, d - min(fo, d / 2)))}:d={_num(min(fo, d / 2))}")
         ms = int(round(s * 1000))
         parts.append(f"adelay={ms}|{ms}")
         graph.append(f"[{k}:a]" + ",".join(parts) + f"[a{k}]")

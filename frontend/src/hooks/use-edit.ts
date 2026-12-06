@@ -39,6 +39,7 @@ export type EditState = {
   timeline: Timeline;
   frames: { fps: number; count: number; cols: number; rows: number; w: number; h: number; url: string; v: number } | null;
   progress: { steps: ProgressStep[] }; preview_mtime: number | null; full_render: string | null; assets_v: number;
+  asset_v?: Record<string, number>;
   commands: EditCommand[]; listening: { at: number; video: string | null; state: string } | null;
   imports: ImportItem[];
   project?: { stage?: string | null; approvals?: Record<string, { at: string; note?: string; file?: string }> | null; settings?: Record<string, unknown> | null };

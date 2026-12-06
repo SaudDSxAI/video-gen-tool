@@ -7,6 +7,7 @@ commit refuses if the app (Saud) changed a file that Claude also changed since c
 first, and raises timeline.json's rev so an open Studio tab reloads instead of saving over it."""
 import hashlib
 import json
+import math
 import os
 import shutil
 import time
@@ -425,8 +426,48 @@ def _component_module(root: str, comp: str) -> tuple[str | None, str | None]:
     return None, None
 
 
+def _composition_file(comp: str) -> tuple[Path | None, str]:
+    """Composition id -> (its component's source file in studio/src, reason when not found)."""
+    from common import STUDIO
+    root_f = STUDIO / "src" / "Root.tsx"
+    if not root_f.exists():
+        return None, "studio/src/Root.tsx not found"
+    component, module_path = _component_module(root_f.read_text(encoding="utf-8"), comp)
+    if not component:
+        return None, f"composition {comp!r} not found in src/Root.tsx"
+    if not module_path:
+        return None, f"no import for component {component!r} in src/Root.tsx"
+    src_file = (STUDIO / "src" / (module_path[2:] if module_path.startswith("./") else module_path))
+    for ext in (".tsx", ".ts"):
+        if src_file.with_suffix(ext).exists():
+            return src_file.with_suffix(ext), ""
+    return (src_file, "") if src_file.exists() else (None, f"composition source file not found: {module_path}")
+
+
+def composition_source(comp: str) -> Path | None:
+    return _composition_file(comp)[0]
+
+
+def esbuild_problem() -> str | None:
+    """None when studio's esbuild runs on THIS machine, else a plain-words reason. (Claude's sandbox can see the Mac's
+    node_modules, whose esbuild is a macOS program: it must not be swapped by hand -- the app on the Mac runs it.)"""
+    import subprocess
+    from common import STUDIO
+    esbuild = STUDIO / "node_modules" / ".bin" / ("esbuild.cmd" if os.name == "nt" else "esbuild")
+    if not esbuild.exists():
+        return "studio/node_modules/.bin/esbuild not found (run npm install in studio/ on the Mac)"
+    try:
+        r = subprocess.run([str(esbuild), "--version"], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError) as ex:
+        return f"studio's esbuild cannot run on this machine ({type(ex).__name__}: {ex}) -- it was installed for another OS"
+    if r.returncode:
+        return f"studio's esbuild cannot run on this machine: {(r.stderr or r.stdout).strip()[-200:]}"
+    return None
+
+
 def _read_sfx_cues(d: Path) -> tuple[dict, list | None, Path | None]:
-    """(status, cues, composition source file). cues is None when there is nothing to sync (status says why)."""
+    """(status, cues, composition source file). cues is None when there is nothing to sync (status says why).
+    status has "needs_app": True when only the tools on this machine are the problem (the app on the Mac can do it)."""
     import subprocess
     import tempfile
     from common import STUDIO
@@ -435,28 +476,19 @@ def _read_sfx_cues(d: Path) -> tuple[dict, list | None, Path | None]:
     comp = (manifest.get("remotion") or {}).get("composition")
     if not comp:
         return {"ok": True, "skipped": "no remotion.composition in video.json"}, None, None
-    root = (STUDIO / "src" / "Root.tsx").read_text(encoding="utf-8")
-    component, module_path = _component_module(root, comp)
-    if not component:
-        return {"ok": True, "skipped": f"composition {comp!r} not found in src/Root.tsx"}, None, None
-    if not module_path:
-        return {"ok": True, "skipped": f"no import for component {component!r} in src/Root.tsx"}, None, None
-
-    src_file = (STUDIO / "src" / (module_path[2:] if module_path.startswith("./") else module_path))
-    for ext in (".tsx", ".ts"):
-        if src_file.with_suffix(ext).exists():
-            src_file = src_file.with_suffix(ext)
-            break
-    if not src_file.exists():
-        return {"ok": True, "skipped": f"composition source file not found: {module_path}"}, None, None
+    src_file, why = _composition_file(comp)
+    if not src_file:
+        return {"ok": True, "skipped": why}, None, None
+    module_path = src_file.relative_to(STUDIO / "src").as_posix()
     import re
     text = src_file.read_text(encoding="utf-8")
     if not re.search(r"export\s*\{[^}]*\bCUES\b[^}]*\bSFX\b|export\s*\{[^}]*\bSFX\b[^}]*\bCUES\b", text):
         return {"ok": True, "skipped": "composition does not export CUES and SFX -- no baked-in sfx cues to sync"}, None, None
 
     esbuild = STUDIO / "node_modules" / ".bin" / ("esbuild.cmd" if os.name == "nt" else "esbuild")
-    if not esbuild.exists():
-        return {"ok": False, "error": "studio/node_modules/.bin/esbuild not found -- run npm install in studio/"}, None, None
+    problem = esbuild_problem()
+    if problem:
+        return {"ok": False, "needs_app": True, "error": problem}, None, None
 
     # The probe lives in its own temp folder (unique per run, always removed) and imports the composition by its
     # absolute path, so two overlapping runs never share a file and nothing is left behind in studio/src.
@@ -474,7 +506,10 @@ def _read_sfx_cues(d: Path) -> tuple[dict, list | None, Path | None]:
                             f"--outfile={bundle}"], cwd=STUDIO, capture_output=True, text=True, timeout=120)
         if r.returncode:
             return {"ok": False, "error": f"could not bundle {module_path} to read its cues: {r.stderr[-500:]}"}, None, None
-        rn = subprocess.run(["node", str(bundle)], capture_output=True, text=True, timeout=60)
+        try:
+            rn = subprocess.run(["node", str(bundle)], capture_output=True, text=True, timeout=60)
+        except OSError as ex:
+            return {"ok": False, "needs_app": True, "error": f"node cannot run on this machine ({ex})"}, None, None
         if rn.returncode:
             return {"ok": False, "error": f"could not run {module_path}'s cue list: {rn.stderr[-500:]}"}, None, None
         cues = json.loads(rn.stdout)
@@ -530,11 +565,13 @@ def _tracks_plan(e: Path, cfg: dict) -> tuple[dict, dict | None]:
     rem = cfg.get("remotion") or {}
     audio = rem.get("audio")
     if not cfg.get("scenes"):
-        return {"ok": False, "error": "edit/scenes.json has no scenes yet"}, None
+        return {"ok": False, "no_audio": True, "error": "edit/scenes.json has no scenes yet"}, None
     if not audio:
         return {"ok": False, "no_audio": True,
                 "error": "edit/scenes.json remotion.audio is missing: list the voice / music / sfx files the composition "
                 "plays (path inside studio/public, gain, start, fadeIn, fadeOut), via checkout/commit, then run tracks again."}, None
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        return {"ok": False, "needs_app": True, "error": "ffmpeg/ffprobe are not installed on this machine"}, None
     fps = float(rem.get("fps") or 30)
     total = round((max(s["to"] for s in cfg["scenes"]) + 1) / fps, 3)
     stems = e / "stems"; stems.mkdir(exist_ok=True)
@@ -608,19 +645,77 @@ def build_tracks(video: str) -> dict:
     return res
 
 
-def refresh_after_render(video: str) -> dict:
-    """After a final render: sync the Effects cues and rebuild the Studio tracks in ONE save (one undo point, none when
-    nothing changed). Deferred -- nothing written -- if Claude has an open checkout with uncommitted edits to
-    scenes.json or timeline.json. Returns {"ok", "changed", "notes": [...]} (notes are short plain-words lines)."""
+def plan_file(video: str) -> Path | None:
+    """studio/public/<slug>/plan.json of this video (None if the video has no plan.json)."""
+    from common import STUDIO
+    from voice import public_slug
+    try:
+        slug = public_slug(video)
+    except Exception:  # noqa: BLE001
+        slug = None
+    f = STUDIO / "public" / slug / "plan.json" if slug else None
+    return f if f and f.exists() else None
+
+
+def retime_scenes(cfg: dict, plan: dict) -> tuple[dict, list[str]]:
+    """Scene frames follow the voice (7 Dec 2026). A scene with "voice_from": "<clip id>" starts `lead` seconds (its
+    "lead", default 0.15) before that sentence; every scene then ends where the next one starts, and the last scene ends
+    at plan TOTAL. Without any voice_from only the last scene's end follows TOTAL (so the end is never cut off).
+    Returns (new cfg, notes). Raises ValueError when the result would be impossible (a scene with no frames)."""
+    cfg = json.loads(json.dumps(cfg))
+    scenes = cfg.get("scenes") or []
+    if not scenes or not plan.get("TOTAL"):
+        return cfg, []
+    fps = float((cfg.get("remotion") or {}).get("fps") or 30)
+    clips = {c["id"]: c for c in plan.get("clips") or []}
+    total_frames = int(math.ceil(float(plan["TOTAL"]) * fps - 1e-6))
+    notes: list[str] = []
+    anchored = False
+    for i, s in enumerate(scenes):
+        vf = s.get("voice_from")
+        if not vf:
+            continue
+        if vf not in clips:
+            notes.append(f"scene {s.get('id')}: voice_from {vf!r} is not a sentence id in plan.json (left as it was)")
+            continue
+        anchored = True
+        s["from"] = 0 if i == 0 else max(0, int(round((clips[vf]["start"] - float(s.get("lead", 0.15))) * fps)))
+    if anchored:
+        for i in range(len(scenes) - 1):
+            scenes[i]["to"] = scenes[i + 1]["from"] - 1
+    scenes[-1]["to"] = total_frames - 1
+    bad = [s.get("id") for s in scenes if s.get("to", 0) < s.get("from", 0)]
+    if bad:
+        raise ValueError(f"scenes {bad} would have no frames with the new voice timing -- check their voice_from ids")
+    return cfg, notes
+
+
+def resync(video: str, note: str = "voice timing changed") -> dict:
+    """Bring everything that depends on the voice timing up to date in ONE save (one undo point, none if nothing
+    changed): scene frames from plan.json (retime_scenes), the composition's sound-effect cues (CUES/SFX), and the Studio
+    tracks with fresh edit/stems copies of the audio. Deferred -- nothing written -- while Claude's open checkout has
+    uncommitted edits to scenes.json/timeline.json. "needs_app": True = this machine lacks a tool (ffmpeg, an esbuild
+    for this OS); cli.py then asks the app on the Mac to run it."""
     d = _vdir(video); e = d / "edit"
     busy = _busy(e, ["scenes.json", "timeline.json"])
     if busy:
-        return {**busy, "notes": ["Studio timeline NOT refreshed after this render: an open checkout has uncommitted changes to "
-                                  + ", ".join(busy["uncommitted"]) + ". Commit it, then run cli.py syncsfx and cli.py tracks."]}
+        return {**busy, "notes": ["Studio timeline NOT refreshed: an open checkout has uncommitted changes to "
+                                  + ", ".join(busy["uncommitted"]) + ". Commit it, then run cli.py resync."]}
     base = {n: _hash(e / n) for n in EDIT_FILES}
     cfg = read(e / "scenes.json", {}) or {}
     notes: list[str] = []
     new: dict = {}
+    needs_app = False
+    pf = plan_file(video)
+    plan = (read(pf, {}) or {}) if pf else {}
+    if plan.get("voice") and cfg.get("scenes"):        # only plans made by voice.py: older videos keep their own scene frames
+        try:
+            cfg2, n2 = retime_scenes(cfg, plan)
+            notes += n2
+            if cfg2 != cfg:
+                cfg = new["scenes.json"] = cfg2
+        except ValueError as ex:
+            return {"ok": False, "error": str(ex), "notes": [str(ex)]}
     st, cues, src_file = _read_sfx_cues(d)
     if cues is not None:
         if cfg.get("remotion"):
@@ -628,16 +723,28 @@ def refresh_after_render(video: str) -> dict:
         else:
             notes.append("Effects track not refreshed: edit/scenes.json has no remotion section")
     elif not st.get("ok"):
+        needs_app = needs_app or bool(st.get("needs_app"))
         notes.append(f"Effects track could not be refreshed: {st.get('error')}")
     info, tl = _tracks_plan(e, cfg)
     if tl is not None:
         new["timeline.json"] = tl
+    elif info.get("needs_app"):
+        needs_app = True
+        notes.append(f"Studio timeline could not be refreshed: {info.get('error')}")
     elif not info.get("no_audio"):                      # no remotion.audio = an older video without separate tracks: skip quietly
         notes.append(f"Studio timeline could not be refreshed: {info.get('error')}")
+    if needs_app:                                       # write nothing half-done: the app on the Mac does the whole step
+        return {"ok": False, "needs_app": True, "changed": [], "notes": notes,
+                "error": "this machine cannot run every tool for this step: " + "; ".join(notes)}
     if not new:
         return {"ok": not notes, "changed": [], "notes": notes}
-    res = _save_live(video, d, e, new, base, "after final render: Effects cues synced + Studio tracks rebuilt", skip_same=True)
+    res = _save_live(video, d, e, new, base, f"{note}: scenes, Effects cues and Studio tracks re-synced", skip_same=True)
     if not res.get("ok"):
         notes.append(f"Studio timeline not refreshed: {res.get('error')}")
     res["notes"] = notes
     return res
+
+
+def refresh_after_render(video: str) -> dict:
+    """After a final render (runs in the app on the Mac): the same one-save re-sync as `resync`."""
+    return resync(video, "after final render")

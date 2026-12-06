@@ -13,7 +13,7 @@ Rules here override RULES_ALL_CHANNELS.md for Easy Go. Edit lines in place when 
 - EASY GO RECIPE = the Apple M6 video (Saud, 10 Nov 2026: "keep the rules of the recent videos"). This OVERRIDES the atempo 1.08 rule in RULES_ALL_CHANNELS section 5:
   - eleven_v4, stability 0.5, similarity 0.75, no emotion tags.
   - Paragraph clips (2-4 sentences, one idea each, e.g. 8 clips for a 3-minute reel), few commas, spoken style.
-  - NORMAL SPEED: no atempo (never above 1.04), no silence trimming, no other filter. 0.5 s gap between clips.
+  - NORMAL SPEED: atempo 1.0 in channels.json (never above 1.04), no other filter. Voice only through `cli.py voice` (one line per sentence, edge-silence trim only, 0.25 s between sentences, 0.5 s between paragraphs; RULES section 5, 7 Dec 2026).
   - Send a short voice sample first (a few lines), then the full voice; Saud approves before the build.
   - Measure the real length with ffprobe. If it is over 3:00, shorten the SCRIPT (trim sentences, show Saud), never speed the voice up.
   - Word anchors: a picture starts at its word's start minus 0.15 s; captions up to 5 words, never across a sentence, top about 1335 px, 46 px.

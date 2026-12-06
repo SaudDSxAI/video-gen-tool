@@ -155,6 +155,27 @@ def sync_sfx(video: str) -> dict:
 
 
 @mcp.tool()
+def make_voice(video: str, public: str = "", script: str = "", words: bool = True) -> dict:
+    """THE voice step (RULES section 5): one chained ElevenLabs line per sentence, edge-silence trim, channel atempo,
+    fixed gaps -> studio/public/<public>/voice.wav + plan.json (TOTAL, voice_end, clips, tokens), then resync.
+    Safe to call again (finished parts are reused). If it says waiting, call it again."""
+    return _cli("voice", video, *(["--public", public] if public else []), *(["--script", script] if script else []),
+                *([] if words else ["--no-words"]), "--wait", "420", timeout=1000)
+
+
+@mcp.tool()
+def resync(video: str) -> dict:
+    """Scenes (voice_from), last scene end (= plan.json TOTAL), sfx cues and Studio tracks follow the current voice."""
+    return _cli("resync", video, timeout=900)
+
+
+@mcp.tool()
+def check_render(video: str, final: bool = False) -> dict:
+    """What would stop a render, in plain words (plan.json TOTAL/voice_end, voice longer than video, scenes, files)."""
+    return _cli("check", video, *(["--final"] if final else []))
+
+
+@mcp.tool()
 def progress_steps(video: str) -> dict:
     """Start the live progress list on the Studio page (idea, facts, script, style, voice, scenes, sound, final)."""
     return _cli("steps", video)

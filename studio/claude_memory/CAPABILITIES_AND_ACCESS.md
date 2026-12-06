@@ -32,8 +32,9 @@ Write backend/claude_jobs/inbox/<name>.json -> results in backend/claude_jobs/ou
 - Music: the app's Music library (run inventory, then fetch_storage), or ElevenLabs music jobs. Licences of uploaded tracks not checked (say so if asked).
 
 ## Voice and pictures
-- Voice: ElevenLabs per channel (channels.json + CHANNEL_*.md). Recipe: RULES section 5 (eleven_v4, paragraph clips, atempo only, no trimming).
-- Voice helpers: studio/gameai2/align.py (Whisper -> words.json), studio/refine_words.py. Do NOT use the trim / pause-compression part of studio/gameai2/build_voice.py (RULES section 5 forbids trimming).
+- Voice: ElevenLabs per channel (channels.json + CHANNEL_*.md). Recipe: RULES section 5 = `python3 studio_mcp/cli.py voice <video>` (one chained line per sentence, edge-silence trim, channel atempo, fixed gaps, voice.wav + plan.json + word times, then resync). Code: studio_mcp/voice.py.
+- Old per-video helpers (studio/gameai2/align.py, build_voice.py, studio/refine_words.py, per-video align scripts) are history only: do not use them for new videos.
+- `cli.py check <video> [--final]`: what would stop a render. `cli.py resync <video>`: scenes / sfx cues / Studio tracks follow the voice. Steps that need ffmpeg or esbuild run in the app on the Mac by themselves when Claude's machine cannot run them (doctor shows "done_by_the_app").
 - Pictures: OpenAI image jobs; palettes in backend/app/services/image_styles.py. Easy Go styles so far: ink illustration, HUD/game-engine look, clean AI boards.
 
 ## Making, checking, rendering

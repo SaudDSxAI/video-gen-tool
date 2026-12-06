@@ -112,6 +112,40 @@ def _render_history(e: Path, rel: str) -> list[dict]:
     return sorted(out, key=lambda x: x.get("started") or x.get("queued") or 0, reverse=True)[:30]
 
 
+def _auto_resync(d: Path, cfg: dict, rel: str) -> bool:
+    """The Studio plays COPIES of the composition's audio (edit/stems/voice01.mp3 ...). When a source file in
+    studio/public (voice.wav, music, sfx) is newer than its copy -- e.g. the voice was rebuilt and nobody ran
+    `cli.py tracks` -- queue ONE resync for this exact state, so the editor never keeps playing the old audio.
+    Returns True while such a refresh is waiting/running."""
+    audio = (cfg.get("remotion") or {}).get("audio") or []
+    e = d / "edit"
+    stale = []
+    for i, a in enumerate(audio):
+        kind = a.get("kind") if a.get("kind") in ("voice", "music", "sfx") else "sfx"
+        try:
+            src_m = (STUDIO_PUBLIC / a["file"]).stat().st_mtime
+        except (OSError, KeyError, TypeError):
+            continue
+        stem = e / "stems" / f"{kind}{i + 1:02d}.mp3"
+        if not stem.exists() or src_m > stem.stat().st_mtime + 1:
+            stale.append(f"{a.get('file')}@{int(src_m)}")
+    if not stale:
+        return False
+    sig = "|".join(stale)
+    marker = e / "tasks" / "_auto_resync.json"
+    rq = QUEUE / "render_requests"
+    old = _read(marker, {}) or {}
+    if old.get("sig") == sig:                             # already asked for exactly this state: never loop
+        rid = old.get("request") or "-"
+        return (rq / f"{rid}.json").exists() or (rq / f"{rid}.running").exists()
+    rq.mkdir(parents=True, exist_ok=True)
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    rid = datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(3) + "-auto-resync"
+    _write(rq / f"{rid}.json", {"video": rel, "task": "resync", "args": {"note": "audio files changed"}, "created": time.time()})
+    _write(marker, {"sig": sig, "at": time.time(), "request": rid})
+    return True
+
+
 @router.get("")
 async def edit_state(path: str, user: User = Depends(get_current_user)):
     """Everything the Studio page shows for one video."""
@@ -146,6 +180,22 @@ async def edit_state(path: str, user: User = Depends(get_current_user)):
                 m = tlv2.media_of(p.name)
                 if p.is_file() and m:
                     imports.append({"src": f"edit/imports/{p.name}", "name": p.name, "media": m, "bytes": p.stat().st_size})
+        try:
+            refreshing = _auto_resync(d, cfg, rel)
+        except Exception:  # noqa: BLE001 -- a hint only; never break the Studio page over it
+            refreshing = False
+        timeline = tlv2.load(d, cfg, _total(cfg), STUDIO_PUBLIC)
+        # one version per file the timeline uses (its change time): when Claude or a render rewrites ANY of them (stems,
+        # imports, assets...), only that file's URL changes, so the player and the waveform load the new one at once
+        asset_v: dict[str, int] = {}
+        for tr in timeline.get("tracks") or []:
+            for c in tr.get("clips") or []:
+                src = c.get("src")
+                if src and src != "@render" and src not in asset_v:
+                    try:
+                        asset_v[src] = (d / src).stat().st_mtime_ns // 1_000_000
+                    except (OSError, ValueError):
+                        asset_v[src] = 0
         return {
             "path": rel, "title": manifest.get("title") or d.name, "channel": manifest.get("channel"),
             "has_scenes": bool(scenes), "fps": fps, "remotion": cfg.get("remotion"),
@@ -153,10 +203,12 @@ async def edit_state(path: str, user: User = Depends(get_current_user)):
             "preview": f"{rel}/edit/preview.mp4" if prev.exists() else None,
             "preview_mtime": prev.stat().st_mtime if prev.exists() else None,
             "assets_v": assets_v,
+            "asset_v": asset_v,
+            "audio_refreshing": refreshing,
             "full_render": _rel(full.resolve()) if full else None,
             "map": _read(e / "map.json", {}) or {},
             "wave": _read(e / "wave.json"),
-            "timeline": tlv2.load(d, cfg, _total(cfg), STUDIO_PUBLIC),
+            "timeline": timeline,
             "final": _read(e / "full_render.json"),
             "frames": {**(_read(e / "frames.json", {}) or {}), "url": f"{rel}/edit/frames.jpg",
                        "v": int((e / "frames.jpg").stat().st_mtime)} if (e / "frames.jpg").exists() else None,
@@ -184,10 +236,23 @@ async def import_file(path: str = Form(...), file: UploadFile = File(...), user:
     if not media:
         raise HTTPException(400, "Only video, picture or sound files can be imported.")
     dest = _unique(folder, name)
-    data = await file.read()
-    await asyncio.to_thread(dest.write_bytes, data)
+    # stream to disk in pieces (a big video used to be read into memory whole); temp name until complete, so a broken
+    # upload never leaves half a file that looks like a real import
+    part = dest.with_name(f".{dest.name}.part")
+    size = 0
+    try:
+        with part.open("wb") as fh:
+            while chunk := await file.read(4 * 1024 * 1024):
+                size += len(chunk)
+                await asyncio.to_thread(fh.write, chunk)
+        if size == 0:
+            raise HTTPException(400, "That file is empty.")
+        part.replace(dest)
+    finally:
+        if part.exists():
+            part.unlink(missing_ok=True)
     dur = await asyncio.to_thread(tlv2.probe_dur, dest) if media != "image" else None
-    return {"src": f"edit/imports/{dest.name}", "name": dest.name, "media": media, "bytes": len(data), "dur": dur}
+    return {"src": f"edit/imports/{dest.name}", "name": dest.name, "media": media, "bytes": size, "dur": dur}
 
 
 _lib_cache: dict = {"at": 0.0, "items": []}

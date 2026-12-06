@@ -89,14 +89,15 @@ export function kfValue(c: Clip, p: KfProp, t: number, base: number) {
 }
 
 /** volume factor (0..~4) of a clip at timeline time t: volume keyframes > points (source time) > gain; times fades. */
+export const DECLICK = 0.02;
 export function volumeAt(c: Clip, t: number) {
   if (c.mute || t < c.start || t >= end(c)) return 0;
   let base = c.points?.length ? lerpPoints(c.points, srcTime(c, t)) : (c.gain ?? 1);
   base = kfValue(c, "volume", t, base);
   let f = 1;
-  const fi = c.fadeIn ?? 0, fo = c.fadeOut ?? 0;
-  if (fi > 0) f = Math.min(f, clamp((t - c.start) / fi, 0, 1));
-  if (fo > 0) f = Math.min(f, clamp((end(c) - t) / fo, 0, 1));
+  // every clip edge gets at least a 20 ms ramp: a cut in the middle of a sound must never click (7 Dec 2026)
+  const fi = Math.max(c.fadeIn ?? 0, DECLICK), fo = Math.max(c.fadeOut ?? 0, DECLICK);
+  f = Math.min(f, clamp((t - c.start) / fi, 0, 1), clamp((end(c) - t) / fo, 0, 1));
   return Math.max(0, base * f);
 }
 export const dbOf = (g: number) => (g <= 0.001 ? -60 : 20 * Math.log10(g));

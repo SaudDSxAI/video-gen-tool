@@ -314,6 +314,11 @@ def find_video(ref: str, playlist: str | None = None) -> VideoFolder:
     """Find a video by slug, by 'playlist/slug', by a name it was rendered under before, or by app video id."""
     ref = ref.strip().strip("/")
     if "/" in ref and not playlist:
+        # the path inside videos/ that cli.py and the Studio use ("Saud Ahmad/033_slug", "Channel/playlist/slug")
+        root = videos_root().resolve()
+        direct = (root / ref).resolve()
+        if root in direct.parents and (direct / MANIFEST).exists():
+            return VideoFolder(direct)
         playlist, ref = ref.split("/", 1)
     matches = []
     for v in iter_videos():

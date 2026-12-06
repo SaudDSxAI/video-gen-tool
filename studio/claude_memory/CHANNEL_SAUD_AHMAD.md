@@ -9,7 +9,7 @@ Saud's own channel (created about a year ago): AI engineering, AI, data science.
 - Own Instagram page (created Nov 2026).
 
 ## Voice
-- DEFAULT VOICE (confirmed by Saud after a 20 s sample, 2 Dec 2026): Saud's own ElevenLabs clone `TEpYN06qxmyBK2yyojHx` for EVERY Saud Ahmad video (same voice as LearnDigit). No other voice unless Saud asks. Recipe: RULES_ALL_CHANNELS section 5 (eleven_v4, 0.5 / 0.75, paragraph clips, atempo 1.08 per clip, 0.5 s gap, no tags).
+- DEFAULT VOICE (confirmed by Saud after a 20 s sample, 2 Dec 2026): Saud's own ElevenLabs clone `TEpYN06qxmyBK2yyojHx` for EVERY Saud Ahmad video (same voice as LearnDigit). No other voice unless Saud asks. Recipe: RULES_ALL_CHANNELS section 5 = `cli.py voice` (eleven_v4, 0.5 / 0.75, one chained line per sentence, atempo 1.08 from channels.json, 0.25 s / 0.5 s gaps, no tags; 7 Dec 2026).
 - Speech job: `{"type":"speech","provider":"elevenlabs","voice_id":"TEpYN06qxmyBK2yyojHx","model":"eleven_v4","stability":0.5,"similarity":0.75,"video":"<slug>","lines":[...]}`
 - Keep delivery human (a viewer once teased that the videos sound AI-made).
 

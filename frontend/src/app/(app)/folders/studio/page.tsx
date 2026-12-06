@@ -203,10 +203,13 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
   // Non-RENDER sources (e.g. edit/stems/*) are plain files that can be overwritten in place by an audio/video fix
   // made outside the app (another conversation, a script). Without a version on the URL, an already-loaded
   // <video>/<audio> element -- and sometimes the browser's own HTTP cache -- keeps the old content indefinitely.
-  // `assets_v` bumps whenever anything under edit/stems/ changes, so every reference gets cache-busted like RENDER does.
+  // `asset_v` (7 Dec 2026) = one version per file the timeline uses (its change time), so a file rewritten in place
+  // anywhere in the video folder (stems, imports, assets) gets a new URL and the engine reloads just that element.
+  // `assets_v` (newest change under edit/stems/) stays as the fallback for files not in the map yet.
   const urlOf = useCallback(
-    (src: string) => (src === RENDER ? renderUrl : `${folderFileUrl(`${rel}/${src}`)}?v=${data.assets_v ?? 0}`),
-    [renderUrl, rel, data.assets_v],
+    (src: string) => (src === RENDER ? renderUrl
+      : `${folderFileUrl(`${rel}/${src}`)}?v=${data.asset_v?.[src] ?? data.assets_v ?? 0}`),
+    [renderUrl, rel, data.assets_v, data.asset_v],
   );
   const clockRef = useRef<Clock | null>(null);
   if (!clockRef.current) clockRef.current = new Clock();

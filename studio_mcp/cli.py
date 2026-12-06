@@ -31,7 +31,17 @@ PROJECT (2 Dec 2026; every command prints JSON with "ok" and a clear "error"):
   syncsfx  <video>                     -> reads a composition's own baked-in CUES/SFX (if it exports them) and refreshes
                                           scenes.json's sfx entries from them -- run before tracks; final render does this for you
   commit   <video> "<what changed>"   -> saves them: refuses if Saud changed the same file in the app meanwhile,
-                                          takes an undo point first. NEVER write edit/*.json directly."""
+                                          takes an undo point first. NEVER write edit/*.json directly.
+
+VOICE, SYNC, CHECKS (7 Dec 2026; see studio_mcp/voice.py and validate.py):
+  voice    <video> [--script script/approved.md] [--public <slug>] [--wait 540] [--no-words]
+                                       -> THE voice step for every video: one ElevenLabs line per sentence (chained),
+                                          edge-silence trim from the waveform, channel speed (atempo), fixed gaps,
+                                          studio/public/<slug>/voice.wav + plan.json (TOTAL, voice_end, clips, tokens),
+                                          word times, then resync. Safe to run again (nothing paid twice).
+  resync   <video>                     -> scenes (voice_from), last scene end (= TOTAL), sfx cues and Studio tracks/stems
+                                          follow the current voice. voice / final do this for you.
+  check    <video> [--final] [scene ...] -> what would stop a render, in plain words (render / final run it first)."""
 import json
 import secrets
 import sys
@@ -89,8 +99,47 @@ def history_tail(v, n=5):
 START_CMD = 'cd "$HOME/Desktop/Projects/Video gen playground" && bash start.sh'
 
 
+def this_machine() -> dict:
+    """Which tools work where cli.py runs right now (the Mac itself, or Claude's sandbox that sees the Mac's folder).
+    Steps whose tool is missing here are handed to the app on the Mac automatically, so nothing must be swapped."""
+    import platform
+    import shutil
+    import subprocess
+
+    def runs(cmd):
+        exe = shutil.which(cmd[0])
+        if not exe:
+            return False
+        try:
+            return subprocess.run([exe, *cmd[1:]], capture_output=True, timeout=20).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            return False
+    tools = {t: runs([t, "-version" if t.startswith("ff") else "--version"]) for t in ("ffmpeg", "ffprobe", "node")}
+    esb = P.esbuild_problem()
+    tools["esbuild (studio)"] = esb is None
+    via_app = [s for s, need in (("voice assembly", tools["ffmpeg"]), ("resync / tracks", tools["ffmpeg"] and tools["ffprobe"]),
+                                 ("sfx cue sync", not esb and tools["node"])) if not need]
+    return {"system": f"{platform.system()} {platform.machine()}, Python {platform.python_version()}", "tools": tools,
+            **({"done_by_the_app": via_app, "esbuild": esb} if via_app else {})}
+
+
 def doctor(_args=None):
     """Step 0 before any video work (Saud, 2 Dec 2026): is the app running and does everything it needs work?"""
+    out = _doctor()
+    try:
+        out["this_machine"] = this_machine()
+    except Exception as ex:  # noqa: BLE001
+        out["this_machine"] = {"error": str(ex)}
+    try:
+        from common import MEMORY
+        read(MEMORY / "channels.json", {})
+    except UnreadableFile as ex:
+        out.setdefault("problems", []).append(f"channels.json cannot be read: {ex}")
+        out["ok"] = False
+    return out
+
+
+def _doctor():
     from common import PROJECT
     problems, ok = [], []
     for f in ("CLAUDE.md", "studio/claude_memory/START_HERE.md", "studio/claude_memory/RULES_ALL_CHANNELS.md",
@@ -151,6 +200,56 @@ def doctor(_args=None):
     return out
 
 
+def _opt(args, name, default=None):
+    return args[args.index(name) + 1] if name in args and args.index(name) + 1 < len(args) else default
+
+
+def in_app(video: str, task: str, args: dict, wait: float = 900) -> dict:
+    """Ask the app on the Mac to run a step this machine cannot (no ffmpeg, esbuild for another OS) and wait for it."""
+    rq = QUEUE / "render_requests"; rq.mkdir(parents=True, exist_ok=True)
+    rid = _request_id() + f"-{task}"
+    write(rq / f"{rid}.json", {"video": video, "task": task, "args": args, "created": time.time()})
+    out = edit_dir(video) / "tasks" / f"{task}.json"
+    end = time.time() + wait
+    while time.time() < end:
+        r = peek(out, {}) or {}
+        if r.get("request") == rid and r.get("state") in ("done", "failed"):
+            return {**(r.get("result") or {}), "ran_in": "the app on the Mac"}
+        time.sleep(2)
+    return {"ok": False, "waiting": True, "error": f"the app has not finished the {task} step yet (request {rid}). "
+            "If cli.py doctor says the app is running, run the same command again in a minute.", **app_check()}
+
+
+def _voice(args):
+    import voice as V
+    video = args[0]
+    kw = {"script": _opt(args, "--script"), "slug": _opt(args, "--public"), "wait": float(_opt(args, "--wait", 540)),
+          "words": "--no-words" not in args}
+    try:
+        res = V.build(video, **kw)
+    except V.ToolMissing as ex:
+        res = in_app(video, "voice", {"script": kw["script"], "public": kw["slug"], "wait": kw["wait"], "words": kw["words"]},
+                     wait=kw["wait"] * 2 + 300)
+        res.setdefault("note", f"ran in the app because {ex}")
+        return res
+    if (res.get("resync") or {}).get("needs_app"):
+        res["resync"] = in_app(video, "resync", {"note": "new voice"})
+    return res
+
+
+def _resync(args):
+    res = P.resync(args[0])
+    if res.get("needs_app"):
+        res = in_app(args[0], "resync", {"note": "resync"})
+    return res
+
+
+def _check(args):
+    from validate import check
+    ids = [x for x in args[1:] if not x.startswith("--")]
+    return check(args[0], final="--final" in args, scene_ids=ids or None)
+
+
 def _new(args):
     import importlib.util
     from common import PROJECT
@@ -179,9 +278,22 @@ PROJECT_CMDS = {
     "restore": lambda a: P.restore(a[0], a[1]),
     "checkout": lambda a: P.checkout(a[0]),
     "commit": lambda a: P.commit(a[0], " ".join(a[1:])),
-    "tracks": lambda a: P.build_tracks(a[0]),
-    "syncsfx": lambda a: P.sync_sfx_cues(a[0]),
+    "tracks": lambda a: _tracks(a[0]),
+    "syncsfx": lambda a: _syncsfx(a[0]),
+    "voice": _voice,
+    "resync": _resync,
+    "check": _check,
 }
+
+
+def _tracks(video):
+    res = P.build_tracks(video)
+    return in_app(video, "resync", {"note": "tracks"}) if res.get("needs_app") else res
+
+
+def _syncsfx(video):
+    res = P.sync_sfx_cues(video)
+    return in_app(video, "resync", {"note": "sfx cues"}) if res.get("needs_app") else res
 
 
 def main():
@@ -233,6 +345,10 @@ def _main():
         print("ok")
     elif cmd == "render":
         v, ids = a[1], a[2:]
+        from validate import check
+        chk = check(v, scene_ids=ids)
+        if not chk["ok"]:
+            print(json.dumps({"ok": False, "queued": [], "error": "not rendered -- fix these first", **chk}, indent=1)); return
         for sid in ids:
             set_render(v, sid, state="queued")
         rq = QUEUE / "render_requests"; rq.mkdir(parents=True, exist_ok=True)
@@ -240,6 +356,10 @@ def _main():
         print(json.dumps({"ok": True, "queued": ids, **app_check()}))
     elif cmd == "final":
         v = a[1]
+        from validate import check
+        chk = check(v, final=True)
+        if not chk["ok"]:
+            print(json.dumps({"ok": False, "queued": None, "error": "final render not started -- fix these first", **chk}, indent=1)); return
         rq = QUEUE / "render_requests"; rq.mkdir(parents=True, exist_ok=True)
         write(edit_dir(v) / "full_render.json", {"state": "queued", "at": time.time()})
         write(rq / f"{_request_id()}-final.json", {"video": v, "full": True, "created": time.time()})

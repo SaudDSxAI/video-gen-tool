@@ -37,15 +37,19 @@ Current rules only. One version of each rule. When Saud changes a rule, edit the
 - Opening (A* and K-means, Nov 2026): keep the opening/demo separate from the explanation; define the idea, then switch to a NEW clean background with a context line ("Let's start with an example"). The voice never overlaps the opening's own music/sound. Saud Ahmad has a stricter hook rule in its channel file.
 - Length: vertical Shorts must be under 3:00 including the end hold. Count words first, then MEASURE the real voice with ffprobe before promising a length. If natural speed makes it longer, tell Saud the trade-off and let him choose. Never cut words silently.
 
-## 5. Voice (production recipe, final rule 10 Nov 2026)
+## 5. Voice (production recipe, changed by Saud 7 Dec 2026)
 - DEFAULT VOICES (Saud, 2 Dec 2026, confirmed by listening): Saud Ahmad + LearnDigit = Saud's clone `TEpYN06qxmyBK2yyojHx`; Easy Go = Eric `cjVigY5qzO86Huf0OWal`. General videos: ask Saud. Any other voice only when Saud asks.
 - ElevenLabs through the app's speech job, the channel's voice (see channel file), model `eleven_v4`, stability 0.5, similarity 0.75, NO emotion tags (tags made lines breathy/whispered).
-- Record by PARAGRAPH: one clip = 2-4 sentences = one idea. Never one sentence per clip.
-- Speed (Saud Ahmad and LearnDigit; Easy Go keeps NORMAL speed, see its channel file): apply ONLY `ffmpeg -af atempo=1.08` to each original clip. No silenceremove, no pause trimming, no rubberband, no other filter, no other model (multilingual v2 changed his voice and he hated it). ElevenLabs `speed` does nothing on v4.
-- 0.5 s gap between clips; keep the natural pauses inside clips. Voice file for Remotion: voice.wav 48 kHz.
+- ONE TOOL FOR EVERY VIDEO (Saud, 7 Dec 2026): make the voice ONLY with `python3 studio_mcp/cli.py voice <video> [--public <slug>]` (reads script/approved.md). Never copy or write a per-video align / build_voice / gap script again; never hand-edit voice.wav or plan.json timings.
+- ONE LINE PER SENTENCE, CHAINED (Saud, 7 Dec 2026; replaces "record by paragraph"): `cli.py voice` sends one ElevenLabs call per sentence, each with previous_text / next_text and its neighbours' request ids, so the voice flows as one take. Multi-sentence lines made ElevenLabs add long pauses and "stuck" sounds inside the line.
+- Speed: the channel's `atempo` in channels.json (Saud Ahmad + LearnDigit 1.08, Easy Go 1.0) is applied by `cli.py voice` to every sentence with ffmpeg atempo. Nothing else changes the sound: no silenceremove inside a sentence, no rubberband, no other filter, no other model (multilingual v2 changed his voice and he hated it). ElevenLabs `speed` does nothing on v4.
+- Gaps: `cli.py voice` trims ONLY the silence before and after each sentence (found from the real waveform, with a 0.05 s / 0.12 s safety margin and short fades) and puts fixed gaps: 0.25 s between sentences, 0.5 s between paragraphs (per channel: "sentence_gap" / "paragraph_gap" in channels.json). Natural pauses inside a sentence are kept and reported if long.
+- NEVER cut inside speech, and never cut or splice audio using Whisper word times (they are 0.2-0.4 s off: words got cut and clicks appeared). If a splice is ever needed, crossfade it and check it against the waveform.
+- Output: studio/public/<slug>/voice.wav (48 kHz) + plan.json with TOTAL (video length), voice_end, clips [{id, start, dur, text, para}] and tokens [{clip, w, t0, t1}]. Compositions read these; set a scene's "voice_from": "<sentence id>" in scenes.json and the scene boundaries follow the voice automatically (cli.py resync, run by voice and final).
 - Send Saud a short sample first, then the full voice, BEFORE building any picture.
 - NEVER make extra ElevenLabs takes, tests, models or settings without asking Saud first and stating the cost (10 Nov 2026).
-- After joining: transcribe, confirm EVERY script word is present, no clipped ends, no overlaps; run volumedetect (mean about -17 dB) before sending to transcribe. Whisper zero-length words after "of"/"to" are a timing glitch, not bad audio.
+- After `cli.py voice`: read its report. "words_not_heard" / "check_these_lines" = listen to those sentences (a skipped or mis-read word); "notes" = long pauses inside a sentence; mean_db about -17 to -20 dB. Re-record one bad sentence by running the speech job line again with "force": true, then `cli.py voice` again (everything else is reused). Whisper zero-length words after "of"/"to" are a timing glitch, not bad audio.
+- Before any render, `cli.py render` / `final` run `cli.py check` (plan.json TOTAL / voice_end, voice longer than the video, scene frames, missing files): fix what it says; never work around it.
 - Cost: ElevenLabs is billed in characters; report characters used.
 - If ElevenLabs fails: NEVER switch to OpenAI on your own. Tell Saud why it failed (the error) and ask if he wants OpenAI instead; use OpenAI only after his yes (2 Dec 2026).
 
