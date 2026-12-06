@@ -1,10 +1,12 @@
-# App state (short). Keep this page short and current. Last updated: 2026-12-02
+# App state (short). Keep this page short and current. Last updated: 2026-12-06
 
 Full history until 2 Dec 2026 (reference only, never rules): studio/claude_memory/archive_2026-12-02/project_root/context_full_history_until_2026-12-02.md
 
 ## What runs
-- Frontend Next.js 16 (port 3010): Home (`/folders`), All projects (`/folders/open`), Channels (`/channels`), Studio editor (`/folders/studio?path=...`).
-- Backend FastAPI (port 8010, uvicorn --reload): auth, edit (Studio state, timeline save with rev check, imports, export), video_folders, settings (+ channels), media, videos, usage.
+- Frontend Next.js 16 (port 3010): Home (`/folders`: system problems, Needs attention, Continue, Channels), All videos (`/folders/open`), Channels (`/channels`), Studio editor (`/folders/studio?path=...`).
+- Backend FastAPI (port 8010, uvicorn --reload): auth, edit (Studio state, timeline save with rev check, imports, export), video_folders (+ GET /video-folders/system), settings (+ channels). Old image/voice/media/videos/usage APIs are off unless LEGACY_ROUTES=1 in backend/.env.
+- edit/full_render.json is shared by Studio Export and Claude's final render; "kind" says which ("export" / "final"). Exports are filed with source "studio-export" and never used as the Studio's base render.
+- Tests: `python3 -m unittest discover -s tests -t tests -v` (stdlib only; ffmpeg tests skip without ffmpeg).
 - Background loops in the backend: claude_jobs (job drop folder: speech/images/transcribe/sfx/music/import/cost), edit_worker (renders from edit_queue/render_requests, writes edit/render_history.jsonl), library_sync.
 - Autostart: macOS LaunchAgent com.saud.videoapp runs start.sh at login (tools/autostart).
 - Secrets only in backend/.env (OPENAI_API_KEY, ELEVENLABS_API_KEY, ...). Never print them.
@@ -13,11 +15,12 @@ Full history until 2 Dec 2026 (reference only, never rules): studio/claude_memor
 - One folder per video: videos/<Channel>/NNN_<slug>/ with video.json (stage, approvals, settings, versions), research.md, script/, visual_plan.md, plan.md, edit/ (scenes.json, map.json, timeline.json v2, history/ undo points, render_history.jsonl, imports/).
 - Channels: Easy Go, Saud Ahmad, LearnDigit, General. Defaults in studio/claude_memory/channels.json (editable on the Channels page).
 - Claude's tools: studio_mcp/cli.py (and studio_mcp/server.py = same tools as MCP for desktop-app chats).
-- Voice: ElevenLabs by default (channel voice), cached per identical line; never auto-switch to OpenAI.
+- Voice: ElevenLabs by default (channel voice), cached per identical line; never auto-switch to OpenAI. Since 6 Dec: one shared tool, `cli.py voice <video>` (studio_mcp/voice.py), then `project.resync` moves scenes with "voice_from"; `cli.py check` validates before renders.
 
 ## Known loose ends
 - Video 032 (regression) was started before the project fields: run `cli.py init` and set its real stage when continuing.
-- frontend studio/page.tsx has 10 older react-hooks lint errors (build works).
+- frontend has older react-hooks (React Compiler) lint errors for the intentional "latest ref" pattern; build and tsc are clean.
+- 6 Dec 2026 second pass (A-D): docs/CHANGES_2026-12-06.md.
 - _to_delete/ holds old packages and a backup of backend/.env (has keys): Saud deletes it when happy.
 - 2 Dec 2026: backend/app/services/app_health.py writes edit_queue/_app_health.json every 15 s; `cli.py doctor` = STEP 0 for every video chat. edit_worker closes stuck .running renders at app start. 33 asset-only folders in videos/ carry ASSETS_ONLY.json (check accepts them). WAVESPEED_API_KEY is NOT in backend/.env (needed before any Seedance clip).
 - 6 Dec 2026 bug-fix pass (details: docs/AUDIT_2026-12-06.md): JSON reads never turn a broken file into `{}` and overwrite it (studio_mcp/common.py read/peek, backend timeline_v2.read_timeline_file, video_library strict reads); timeline saves = rev check + atomic write under a lock; Studio autosave retries, flushes before Export and on leave, 409 keeps your edit one Undo away; playhead time lives in studio/clock.ts (editor no longer re-renders every frame); final render refreshes tracks via project.refresh_after_render (never touches .claude_work; deferred if a checkout is dirty); v2 cuts are applied only by Export (render_runner.deleted_ranges returns [] for v2); render request ids = `YYYYmmdd-HHMMSS-<6hex>`; background loops auto-restart; renders run in their own process group and are stopped cleanly on app restart.
