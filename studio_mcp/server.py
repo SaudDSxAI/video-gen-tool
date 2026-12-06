@@ -104,9 +104,11 @@ def checkout(video: str) -> dict:
 
 
 @mcp.tool()
-def commit(video: str, note: str) -> dict:
-    """Save the edited copies (refuses if Saud changed the same file; keeps his clips with their scenes)."""
-    return _cli("commit", video, note)
+def commit(video: str, note: str, no_render: bool = False) -> dict:
+    """Save the edited copies (refuses if Saud changed the same file; keeps his clips with their scenes). Then, by
+    itself: the video goes on the Studio's main track, remotion.audio becomes separate Voice / Music / Effects tracks,
+    scenes follow the voice, and the changed scenes are rendered (no_render=True skips the render)."""
+    return _cli("commit", video, note, *(["--no-render"] if no_render else []))
 
 
 @mcp.tool()

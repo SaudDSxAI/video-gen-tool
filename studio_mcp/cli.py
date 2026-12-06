@@ -30,8 +30,11 @@ PROJECT (2 Dec 2026; every command prints JSON with "ok" and a clear "error"):
                                           Music / Effects tracks (needs scenes.json remotion.audio). Run after every new build.
   syncsfx  <video>                     -> reads a composition's own baked-in CUES/SFX (if it exports them) and refreshes
                                           scenes.json's sfx entries from them -- run before tracks; final render does this for you
-  commit   <video> "<what changed>"   -> saves them: refuses if Saud changed the same file in the app meanwhile,
-                                          takes an undo point first. NEVER write edit/*.json directly.
+  commit   <video> "<what changed>" [--no-render]
+                                       -> saves them: refuses if Saud changed the same file in the app meanwhile,
+                                          takes an undo point first. NEVER write edit/*.json directly. Then by itself:
+                                          video on the Studio's main track, remotion.audio -> Voice / Music / Effects
+                                          tracks, scenes follow the voice, changed scenes rendered (unless --no-render).
 
 VOICE, SYNC, CHECKS (7 Dec 2026; see studio_mcp/voice.py and validate.py):
   voice    <video> [--script script/approved.md] [--public <slug>] [--wait 540] [--no-words]
@@ -51,8 +54,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import project as P  # noqa: E402
-from common import (MEMORY, QUEUE, UnreadableFile, edit_dir, heartbeat, peek, read, renders, scenes_cfg,  # noqa: E402
-                    set_render, video_dir, write)
+from common import (MEMORY, QUEUE, UnreadableFile, edit_dir, heartbeat, peek, queue_scenes, read, renders,  # noqa: E402
+                    scenes_cfg, set_render, video_dir, write)
 
 
 def _request_id() -> str:
@@ -93,7 +96,18 @@ def history_tail(v, n=5):
             out.append(json.loads(line))
         except ValueError:
             pass
-    return out
+    # plus what is still waiting or running for this video (newest first, like the Studio's Renders list)
+    from common import VIDEOS
+    rel = video_dir(v).relative_to(VIDEOS.resolve()).as_posix()
+    rq = QUEUE / "render_requests"
+    live = []
+    for r in list(rq.glob("*.json")) + list(rq.glob("*.running")) if rq.exists() else []:
+        j = peek(r, {}) or {}
+        if str(j.get("video") or "").strip("/") in (v.strip("/"), rel):
+            live.append({"id": r.stem, "state": "rendering" if r.suffix == ".running" else "waiting",
+                         "kind": "export" if j.get("export") else "final" if j.get("full") else f"task:{j['task']}" if j.get("task") else "scenes",
+                         "scenes": j.get("scenes"), "queued": j.get("created")})
+    return sorted(live, key=lambda x: x.get("queued") or 0, reverse=True) + out[::-1]
 
 
 START_CMD = 'cd "$HOME/Desktop/Projects/Video gen playground" && bash start.sh'
@@ -220,6 +234,60 @@ def in_app(video: str, task: str, args: dict, wait: float = 900) -> dict:
             "If cli.py doctor says the app is running, run the same command again in a minute.", **app_check()}
 
 
+def ask_app(video: str, task: str, args: dict) -> str:
+    """Like in_app, but does not wait: the app on the Mac runs the step soon (requests run in order)."""
+    rq = QUEUE / "render_requests"; rq.mkdir(parents=True, exist_ok=True)
+    rid = _request_id() + f"-{task}"
+    write(rq / f"{rid}.json", {"video": video, "task": task, "args": args, "created": time.time()})
+    return rid
+
+
+def _commit(args):
+    """commit + everything the app needs to SHOW the change at once (6 Dec 2026), so no chat can forget a step:
+    1. save (conflict check, undo point, Saud's clips move with their scenes, the main track follows the scenes);
+    2. scenes changed -> resync: scene times follow the voice, Effects cues, separate Voice / Music / Effects tracks
+       (the app does it when this machine lacks ffmpeg/esbuild);
+    3. render the scenes that changed (skip with --no-render, e.g. several commits in a row; render later)."""
+    no_render = "--no-render" in args
+    rest = [x for x in args if x != "--no-render"]
+    video, note = rest[0], " ".join(rest[1:])
+    before = {s.get("id"): s for s in (scenes_cfg(video).get("scenes") or []) if isinstance(s, dict)}
+    res = P.commit(video, note)
+    if not res.get("ok") or not res.get("changed"):
+        return res
+    to_render = list(res.get("scenes_to_render") or [])
+    if "scenes.json" in res["changed"]:
+        rs = P.resync(video, "after commit")
+        if rs.get("ok") and not rs.get("needs_app"):
+            # render what really differs from before the commit, after the voice re-timing (Claude's draft frames
+            # that the re-timing put back exactly as they were need no new render)
+            final = [s for s in (scenes_cfg(video).get("scenes") or []) if isinstance(s, dict)]
+            to_render = [s.get("id") for s in final if before.get(s.get("id")) != s]
+            res["scenes_to_render"] = to_render
+        if rs.get("needs_app"):
+            # the app runs the resync first and THEN queues these scenes plus any it re-timed (right order)
+            rid = ask_app(video, "resync", {"note": "after commit", "render": not no_render,
+                                            "render_scenes": [] if no_render else to_render, "before": before})
+            res["studio_tracks"] = f"the app on the Mac is refreshing the Voice / Music / Effects tracks (request {rid})"
+            if not no_render:
+                res["render"] = {"ok": True, "queued_by_the_app_after_the_refresh": to_render, **app_check()}
+                res["next"] = "the app refreshes the tracks, then renders the changed scenes; check with cli.py status"
+                return res
+        elif rs.get("changed"):
+            res["studio_tracks"] = "refreshed: " + ", ".join(rs["changed"])
+        if rs.get("notes"):
+            res["studio_tracks_notes"] = rs["notes"]
+    if no_render:
+        res["next"] = f"render later: cli.py render \"{res['video']}\" " + " ".join(dict.fromkeys(to_render)) if to_render else "done"
+    elif to_render:
+        res["render"] = {**queue_scenes(video, to_render), **app_check()}
+        res["next"] = ("the app is rendering the changed scenes; check with cli.py status. Render again only scenes whose "
+                       "Remotion code you changed (cli.py render)") if res["render"].get("ok") else "fix the render problems above, then cli.py render"
+    else:
+        res["next"] = "nothing to render. If you changed Remotion code, render those scenes (cli.py render)"
+    return res
+
+
 def _voice(args):
     import voice as V
     video = args[0]
@@ -277,7 +345,7 @@ PROJECT_CMDS = {
     "history": lambda a: P.history(a[0]),
     "restore": lambda a: P.restore(a[0], a[1]),
     "checkout": lambda a: P.checkout(a[0]),
-    "commit": lambda a: P.commit(a[0], " ".join(a[1:])),
+    "commit": _commit,
     "tracks": lambda a: _tracks(a[0]),
     "syncsfx": lambda a: _syncsfx(a[0]),
     "voice": _voice,
@@ -344,16 +412,8 @@ def _main():
         write(f, c); heartbeat(c.get("video"), "working" if status == "working" else "listening")
         print("ok")
     elif cmd == "render":
-        v, ids = a[1], a[2:]
-        from validate import check
-        chk = check(v, scene_ids=ids)
-        if not chk["ok"]:
-            print(json.dumps({"ok": False, "queued": [], "error": "not rendered -- fix these first", **chk}, indent=1)); return
-        for sid in ids:
-            set_render(v, sid, state="queued")
-        rq = QUEUE / "render_requests"; rq.mkdir(parents=True, exist_ok=True)
-        write(rq / f"{_request_id()}.json", {"video": v, "scenes": ids, "scale": 0.5, "created": time.time()})
-        print(json.dumps({"ok": True, "queued": ids, **app_check()}))
+        res = queue_scenes(a[1], a[2:])
+        print(json.dumps({**res, **app_check()} if res.get("ok") else res, indent=1))
     elif cmd == "final":
         v = a[1]
         from validate import check
@@ -444,10 +504,13 @@ def _main():
         if note:
             st["note"] = note
         vroot = (PROJECT / "videos").resolve()
+        missing = []
         for fp in files:
-            src = Path(fp) if Path(fp).is_absolute() else (PROJECT / fp)
-            if not src.exists():
-                print("missing file", fp); continue
+            # absolute, or inside the video's folder ("research.md", "assets/x.png"), or from the project folder, or here
+            cands = [Path(fp)] if Path(fp).is_absolute() else [video_dir(v) / fp, PROJECT / fp, Path.cwd() / fp]
+            src = next((c for c in cands if c.is_file()), None)
+            if src is None:
+                missing.append(fp); continue
             src = src.resolve()
             if vroot in src.parents:
                 rel = src.relative_to(vroot).as_posix()
@@ -457,7 +520,10 @@ def _main():
             fl = st.setdefault("files", [])
             if not any(x["path"] == rel for x in fl):
                 fl.append({"path": rel, "label": src.stem})
-        write(f, prog); print("ok")
+        write(f, prog)
+        # a file that is not there is an error Claude must see (it used to print "missing file" and still say ok)
+        print(json.dumps({"ok": False, "error": "step saved, but these files were not found (give a path inside the "
+                          "video folder, from the project folder, or absolute): " + ", ".join(missing)}) if missing else "ok")
     elif cmd == "change":
         v, text = a[1], " ".join(a[2:])
         f = edit_dir(v) / "map.json"; m = read(f, {}) or {}

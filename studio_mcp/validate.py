@@ -168,6 +168,16 @@ def check(video: str, final: bool = False, scene_ids: list[str] | None = None) -
                 errors.append(f"there is no scene called {sid} in edit/scenes.json (scenes: {', '.join(sorted(map(str, known)))})")
     e2, w2 = check_scenes(scenes)
     errors += e2; warnings += w2
+    if scenes and rem and not rem.get("audio"):
+        warnings.append("edit/scenes.json has no remotion.audio: the Studio shows the video with its sound baked in, "
+                        "without separate Voice / Music / Effects tracks. List the sound files the composition plays "
+                        "(kind voice|music|sfx, file in studio/public, gain, start) via checkout / commit.")
+    for i, a in enumerate(rem.get("audio") or []):
+        f = a.get("file") if isinstance(a, dict) else None
+        if not f:
+            errors.append(f"edit/scenes.json remotion.audio entry {i + 1} has no \"file\".")
+        elif not (STUDIO / "public" / f).exists():
+            errors.append(f"edit/scenes.json remotion.audio lists studio/public/{f}, but that file does not exist.")
 
     # the composition's own files: plan.json keys it reads, files it loads with staticFile("...")
     comp = (m.get("remotion") or {}).get("composition") or rem.get("comp")

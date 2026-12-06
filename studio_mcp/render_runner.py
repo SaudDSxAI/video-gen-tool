@@ -355,6 +355,15 @@ def run_task(task: str, video: str, args: dict) -> None:
         if task == "resync":
             from project import resync
             res = resync(video, args.get("note") or "voice timing changed")
+            todo = list(args.get("render_scenes") or []) + list(res.get("scenes_to_render") or [])
+            if isinstance(args.get("before"), dict) and res.get("ok"):
+                # from `commit`: only scenes whose final version differs from before that commit
+                from common import scenes_cfg
+                todo = [s.get("id") for s in scenes_cfg(video).get("scenes") or []
+                        if isinstance(s, dict) and args["before"].get(s.get("id")) != s]
+            if args.get("render") and todo:
+                from common import queue_scenes        # asked by `commit`: its scenes + the re-timed ones, after the refresh
+                res["render"] = queue_scenes(video, todo)
         elif task == "voice":
             from voice import build
             res = build(video, args.get("script"), args.get("public"), float(args.get("wait", 540)), bool(args.get("words", True)))

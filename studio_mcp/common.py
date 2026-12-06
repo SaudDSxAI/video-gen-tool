@@ -104,6 +104,43 @@ def set_render(video: str, scene_id: str, **data) -> None:
     write(f, r)
 
 
+def request_id() -> str:
+    """Render request file name: unique even for two requests in the same second (same format as the backend)."""
+    import secrets
+    from datetime import datetime
+    return datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(3)
+
+
+def queue_scenes(video: str, ids: list[str]) -> dict:
+    """Ask the app to render these scenes (+ rejoin the preview). Checked first (validate.check); scenes already
+    WAITING in the queue for this video are not queued twice (the render reads scenes.json when it starts, so the
+    waiting request already renders the newest version). Used by `render`, by `commit` and by the app's resync step."""
+    from validate import check
+    rel = video_dir(video).relative_to(VIDEOS.resolve()).as_posix()
+    ids = list(dict.fromkeys(i for i in ids if i))
+    if not ids:
+        return {"ok": True, "queued": []}
+    chk = check(rel, scene_ids=ids)
+    if not chk["ok"]:
+        return {"ok": False, "queued": [], "error": "not rendered -- fix these first", **chk}
+    rq = QUEUE / "render_requests"
+    rq.mkdir(parents=True, exist_ok=True)
+    waiting: set[str] = set()
+    for f in rq.glob("*.json"):
+        j = peek(f, {}) or {}
+        if j.get("scenes") and str(j.get("video") or "").strip("/") == rel:
+            waiting.update(j["scenes"])
+    todo = [i for i in ids if i not in waiting]
+    for sid in todo:
+        set_render(rel, sid, state="queued", error=None)
+    if todo:
+        write(rq / f"{request_id()}.json", {"video": rel, "scenes": todo, "scale": 0.5, "created": time.time()})
+    out = {"ok": True, "queued": todo}
+    if len(todo) < len(ids):
+        out["already_waiting"] = [i for i in ids if i in waiting]
+    return out
+
+
 def run_with_progress(cmd: list[str], cwd, log_path: Path, status_file: Path, label: str, timeout: float,
                       extra: dict | None = None) -> int:
     """Run a Remotion render (directly or through render.sh) and keep `status_file` showing REAL progress: Remotion's
