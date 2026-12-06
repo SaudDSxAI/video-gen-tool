@@ -124,7 +124,9 @@ def check_scenes(scenes: list[dict]) -> tuple[list[str], list[str]]:
             errors.append(f"scene {sid}: from/to must be whole frame numbers (from={a!r}, to={b!r})")
         elif a < 0 or b < a:
             errors.append(f"scene {sid}: frames {a}..{b} are not a valid range")
-    ordered = sorted((s for s in scenes if isinstance(s.get("from"), int) and isinstance(s.get("to"), int)), key=lambda s: s["from"])
+    # only scenes that passed the checks above (an id-less scene is already an error; it used to crash this part)
+    ordered = sorted((s for s in scenes if s.get("id") and isinstance(s.get("from"), int) and isinstance(s.get("to"), int)),
+                     key=lambda s: s["from"])
     for x, y in zip(ordered, ordered[1:]):
         if y["from"] <= x["to"]:
             warnings.append(f"scenes {x['id']} and {y['id']} overlap (frames {y['from']}..{x['to']})")
