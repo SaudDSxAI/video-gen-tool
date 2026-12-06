@@ -27,7 +27,8 @@ def _plan_keys_used(files: list[Path], plan_rel: str) -> set[str]:
             continue
         for m in re.finditer(r"""import\s+(\w+)\s+from\s+["'][^"']*""" + re.escape(plan_rel) + r"""["']""", text):
             var = re.escape(m.group(1))
-            for k in re.finditer(r"\(?\b" + var + r"\b(?:\s+as\s+\w+)?\)?\s*(?:\.\s*(\w+)|\[\s*[\"'](\w+)[\"']\s*\])", text):
+            body = re.sub(r"^\s*import\b[^\n]*$", "", text, flags=re.M)  # the import line's own path ("plan.json") is not a key
+            for k in re.finditer(r"\(?\b" + var + r"\b(?:\s+as\s+\w+)?\)?\s*(?:\.\s*(\w+)|\[\s*[\"'](\w+)[\"']\s*\])", body):
                 keys.add(k.group(1) or k.group(2))
     return keys - {"default"}
 

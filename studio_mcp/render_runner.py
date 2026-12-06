@@ -320,7 +320,7 @@ def main() -> None:
         s = by_id.get(sid)
         if not s:
             set_render(video, sid, state="failed", error="unknown scene"); continue
-        set_render(video, sid, state="rendering", started=time.time())
+        set_render(video, sid, state="rendering", started=time.time(), error=None)
         out = e / "clips" / f"{sid}.rendering.mp4"
         cmd = [npx, "remotion", "render", rem["entry"], rem["comp"], str(out), f"--frames={s['from']}-{s['to']}",
                f"--scale={scale}", "--codec", "h264", "--crf", "20", "--gl=angle", "--concurrency", "4", "--log=error"]
@@ -329,7 +329,7 @@ def main() -> None:
             r = subprocess.run(cmd, cwd=STUDIO, stdout=log, stderr=subprocess.STDOUT)
         if r.returncode == 0 and out.exists():
             out.replace(e / "clips" / f"{sid}.mp4")
-            set_render(video, sid, state="done", seconds=round(time.time() - t0, 1))
+            set_render(video, sid, state="done", error=None, seconds=round(time.time() - t0, 1))
         else:
             tail = _log_tail(e / "logs" / f"{sid}.log", 800)
             set_render(video, sid, state="failed", error=_reason(tail) + "\n" + tail)
