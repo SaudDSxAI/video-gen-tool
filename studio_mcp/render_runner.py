@@ -4,6 +4,7 @@ usage: python render_runner.py <video> <scene_id> [<scene_id> ...] [--scale 0.5]
        python render_runner.py --full <video> | --export <video> | --task <resync|voice> <video> '<json args>'"""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -15,7 +16,8 @@ from common import STUDIO, edit_dir, run_with_progress, scenes_cfg, set_render, 
 def _log_tail(p, n: int) -> str:
     """Last n characters of a render log (Remotion / ffmpeg logs can hold bytes that are not valid UTF-8)."""
     try:
-        return p.read_text(encoding="utf-8", errors="replace")[-n:]
+        # strip terminal colour codes (ESC[..m) so the app shows plain text
+        return re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", p.read_text(encoding="utf-8", errors="replace"))[-n:]
     except OSError:
         return ""
 
