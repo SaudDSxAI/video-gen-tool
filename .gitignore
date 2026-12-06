@@ -75,3 +75,12 @@ studio_mcp/.venv_unused_py315_1794683076/
 # one-off voice-test audio experiments, not source
 studio/channels/*/jobs/
 studio/channels/*/voice_test/
+
+# one-off check scripts and outputs (existing ones stay tracked; see docs/CLEANUP.md)
+studio/_check/
+studio/_check_*.sh
+studio/_*_gen.py
+studio/_rescale_plans*.py
+upwork/
+To Post/
+

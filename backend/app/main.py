@@ -97,13 +97,27 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(settings_router.router)
-app.include_router(images.router)
-app.include_router(voice.router)
-app.include_router(media.router)
-app.include_router(videos.router)
-app.include_router(usage.router)
 app.include_router(video_folders.router)
 app.include_router(edit.router)
+# The old image / voice / media / video-generator / usage pages were removed from the app; nothing calls these APIs
+# any more (frontend, studio_mcp, tools checked 7 Dec 2026). Hidden, not deleted: set LEGACY_ROUTES=1 in backend/.env
+# to bring them back. See docs/CLEANUP.md.
+import os as _os  # noqa: E402
+
+
+def _legacy_routes() -> bool:
+    if _os.environ.get("LEGACY_ROUTES") == "1":
+        return True
+    try:
+        env = (Path(__file__).resolve().parent.parent / ".env").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    return any(ln.strip().replace(" ", "") == "LEGACY_ROUTES=1" for ln in env.splitlines())
+
+
+if _legacy_routes():
+    for _r in (images, voice, media, videos, usage):
+        app.include_router(_r.router)
 
 # Serves the files kept on this computer: everything when S3 is not set up, and the
 # "local/..." files of videos made with "keep only on this computer" when it is.
