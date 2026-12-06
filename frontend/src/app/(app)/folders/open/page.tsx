@@ -164,7 +164,7 @@ function VideosPage() {
         <div>
           <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-text">All videos</h1>
           <p className="mt-1 text-[14px] text-text-muted">
-            {isLoading ? "Loading…" : shown.length === all.length ? `${all.length} videos` : `${shown.length} of ${all.length} videos`}
+            {isLoading ? "Loading…" : shown.length === all.length ? `${all.length} video${all.length === 1 ? "" : "s"}` : `${shown.length} of ${all.length} videos`}
           </p>
         </div>
       </div>
