@@ -292,6 +292,72 @@ def realign(old_cfg: dict, new_cfg: dict, tl: dict) -> tuple[dict, dict]:
     return tl, rep
 
 
+def _cfg_total(cfg: dict) -> float:
+    """Length of the composition render in seconds from scenes.json (0 when it has no usable scenes)."""
+    fps = float((cfg.get("remotion") or {}).get("fps") or 30)
+    sc = [s for s in cfg.get("scenes") or [] if isinstance(s, dict) and isinstance(s.get("from"), int)
+          and isinstance(s.get("to"), int) and s["to"] >= s["from"]]
+    return round((max(s["to"] for s in sc) + 1) / fps, 3) if sc else 0.0
+
+
+def _src_end(c: dict) -> float:
+    return float(c.get("in") or 0) + float(c.get("dur") or 0) * float(c.get("speed") or 1)
+
+
+def _render_at_end(tl: dict | None, total: float) -> str | None:
+    """id of the main-track @render piece that plays up to the very end of the render (None if none does)."""
+    if not isinstance(tl, dict) or total <= 0:
+        return None
+    main = next((t for t in tl.get("tracks") or [] if t.get("main")), None)
+    for c in (main or {}).get("clips") or []:
+        if c.get("src") == "@render" and abs(_src_end(c) - total) < 0.05:
+            return c.get("id")
+    return None
+
+
+def follow_scenes(old_cfg: dict, new_cfg: dict, tl: dict, at_end: str | None) -> tuple[dict, str | None]:
+    """The Studio's main track always shows the video Claude built (6 Dec 2026). Before this, a timeline saved while the
+    video had no scenes yet (Saud opened the page early) kept an EMPTY main track for good, so the scenes Claude made
+    never appeared in the app -- and a scene added at the end was never played. Now:
+      - no @render clip and nothing else on the main track -> the whole render goes on it;
+      - the @render piece that played to the end of the old render keeps playing to the new end;
+      - every @render piece knows the new render length (srcDur).
+    Saud's own clips are never removed. `at_end` = _render_at_end() of the timeline BEFORE realign()."""
+    total, old_total = _cfg_total(new_cfg), _cfg_total(old_cfg)
+    if total <= 0:
+        return tl, None
+    tracks = tl.setdefault("tracks", [])
+    main = next((t for t in tracks if t.get("main")), None)
+    if main is None:
+        main = {"id": "main", "kind": "video", "main": True, "clips": []}
+        tracks.insert(next((i for i, t in enumerate(tracks) if t.get("kind") != "video"), len(tracks)), main)
+    clips = main.setdefault("clips", [])
+    renders = [c for c in clips if c.get("src") == "@render"]
+    note = None
+    if not renders:
+        if clips and old_total > 0:
+            return tl, None                                  # Saud put his own video on the main track: leave it
+        # its own sound plays unless the sound is on separate tracks (remotion.audio -> Voice / Music / Effects)
+        mute = bool((new_cfg.get("remotion") or {}).get("audio")) or any(t.get("auto") for t in tracks)
+        clips.insert(0, {"id": "render_main", "media": "video", "src": "@render", "name": "Video", "start": 0,
+                         "dur": total, "in": 0, "srcDur": total, "mute": mute})
+        note = "the video (all scenes) was put on the main track"
+    else:
+        last = next((c for c in renders if c.get("id") == at_end), None)
+        if last is None and old_total <= 0 and len(renders) == 1:
+            last = renders[0]
+        for c in renders:
+            c["srcDur"] = total
+        if last is not None and total > float(last.get("in") or 0) + 0.01 and abs(_src_end(last) - total) >= 0.001:
+            last["dur"] = round((total - float(last.get("in") or 0)) / float(last.get("speed") or 1), 3)
+            note = "the video on the main track now plays to the new end"
+    if note and tl.get("magnet", True):
+        t = min((float(c.get("start") or 0) for c in clips), default=0.0)
+        for c in sorted(clips, key=lambda c: c.get("start", 0)):
+            c["start"] = round(t, 3); t += float(c.get("dur") or 0)
+    return tl, note
+
+
 # ---------------------------------------------------------------- safe save of edit files
 #
 # There is ONE way edit files reach the live edit/*.json: _save_live() (conflict check against the hashes the
@@ -344,14 +410,26 @@ def _save_live(video: str, d: Path, e: Path, new: dict, base_files: dict, note: 
                 + ". Nothing was saved. Run checkout again and redo your change on the new version.", "conflict": clash}
     report = None
     to_render = []
-    if "scenes.json" in new:
+    main_note = None
+    if "scenes.json" in new or "timeline.json" in new:
         live_cfg = read(e / "scenes.json", {}) or {}
-        before = {s.get("id"): s for s in live_cfg.get("scenes", [])}   # only new / different scenes need a render
-        to_render = [s.get("id") for s in new["scenes.json"].get("scenes", []) if before.get(s.get("id")) != s]
+        new_cfg = new.get("scenes.json", live_cfg)
+        if "scenes.json" in new:
+            before = {s.get("id"): s for s in live_cfg.get("scenes", [])}   # only new / different scenes need a render
+            to_render = [s.get("id") for s in new_cfg.get("scenes", []) if before.get(s.get("id")) != s]
         tl = new["timeline.json"] if "timeline.json" in new else read(e / "timeline.json")   # keep Saud's clips with their scenes
+        if not (isinstance(tl, dict) and tl.get("v") == 2) and not (e / "timeline.json").exists() and _cfg_total(new_cfg) > 0:
+            rem = new_cfg.get("remotion") or {}                # first scenes, no timeline yet: start one
+            tl = {"v": 2, "rev": 0, "width": rem.get("width", 1080), "height": rem.get("height", 1920),
+                  "fps": int(rem.get("fps") or 30), "magnet": True, "tracks": []}
         if isinstance(tl, dict) and tl.get("v") == 2:
-            tl, report = realign(live_cfg, new["scenes.json"], tl)
-            if report["moved"] or report.get("not_moved"):
+            orig = json.dumps(tl, sort_keys=True)
+            tl = json.loads(orig)
+            at_end = _render_at_end(tl, _cfg_total(live_cfg))
+            if "scenes.json" in new:
+                tl, report = realign(live_cfg, new_cfg, tl)
+            tl, main_note = follow_scenes(live_cfg, new_cfg, tl, at_end)
+            if json.dumps(tl, sort_keys=True) != orig:
                 new["timeline.json"] = tl
     snap = snapshot(video, f"before: {note}")["snapshot"]
     for n in EDIT_FILES:
@@ -365,8 +443,11 @@ def _save_live(video: str, d: Path, e: Path, new: dict, base_files: dict, note: 
             if live.get("changes"):
                 data["changes"] = live["changes"]
         write(e / n, data)
-    return {"ok": True, "video": rel(d), "changed": [n for n in EDIT_FILES if n in new], "undo_with": snap,
-            "clips_moved_with_scenes": report, "scenes_to_render": to_render}
+    out = {"ok": True, "video": rel(d), "changed": [n for n in EDIT_FILES if n in new], "undo_with": snap,
+           "clips_moved_with_scenes": report, "scenes_to_render": to_render}
+    if main_note:
+        out["main_track"] = main_note
+    return out
 
 
 def checkout(video: str) -> dict:
@@ -398,7 +479,21 @@ def commit(video: str, note: str) -> dict:
             new[n] = json.loads((w / n).read_text(encoding="utf-8-sig"))
         except Exception as ex:  # noqa: BLE001
             return {"ok": False, "error": f"{n} in .claude_work is not valid JSON ({ex}). Nothing was saved."}
+    retimed = []
+    if isinstance(new.get("scenes.json"), dict) and new["scenes.json"].get("scenes"):
+        # scenes with "voice_from" follow the voice BEFORE they are saved (6 Dec 2026): saving Claude's draft frames
+        # first and re-timing after moved Saud's clips twice, and a clip deep inside a scene could be squeezed into the
+        # shorter draft scene and lose its place for good
+        pf = plan_file(video)
+        plan = (read(pf, {}) or {}) if pf else {}
+        if plan.get("voice"):
+            try:
+                new["scenes.json"], retimed = retime_scenes(new["scenes.json"], plan)
+            except ValueError as ex:
+                return {"ok": False, "error": f"{ex}. Nothing was saved."}
     res = _save_live(video, d, e, new, base["files"], note)
+    if retimed and res.get("ok"):
+        res["voice_timing_notes"] = retimed
     if res.get("ok"):
         write(w / "base.json", {**base, "open": False})   # closed (files stay; the Mac folder does not allow deletes)
         res["next"] = "render scenes_to_render plus any scene whose Remotion code you changed (cli.py render), then cli.py change"
@@ -558,8 +653,11 @@ def sync_sfx_cues(video: str) -> dict:
 
 
 # ---------------------------------------------------------------- timeline with separate tracks (2 Dec 2026)
-def _tracks_plan(e: Path, cfg: dict) -> tuple[dict, dict | None]:
-    """(info, new timeline) from scenes.json's remotion.audio; timeline None = error/skip in info."""
+def _tracks_plan(e: Path, cfg: dict, keep_main: bool = False) -> tuple[dict, dict | None]:
+    """(info, new timeline) from scenes.json's remotion.audio; timeline None = error/skip in info.
+    keep_main (automatic refreshes): the main track stays exactly as it is (Saud's cuts and his own clips); only its
+    @render pieces are muted, because the sound now comes from the separate tracks. _save_live then fits it to the
+    scenes (realign + follow_scenes). Without keep_main (`cli.py tracks`) the main track is reset to the whole render."""
     import subprocess
     from common import STUDIO
     rem = cfg.get("remotion") or {}
@@ -612,7 +710,11 @@ def _tracks_plan(e: Path, cfg: dict) -> tuple[dict, dict | None]:
                        "in": 0, "srcDur": total, "mute": True}]}
     old_main = next((t for t in tl.get("tracks", []) if t.get("main")), None)
     old_clips = (old_main or {}).get("clips") or []
-    if old_clips and all(c.get("src") == "@render" and abs(float(c.get("srcDur") or 0) - total) < 0.05 for c in old_clips):
+    if keep_main:
+        dropped = []
+        main = {**(old_main or {"id": "main", "kind": "video", "main": True}),
+                "clips": [{**c, "mute": True} if c.get("src") == "@render" else c for c in old_clips]}
+    elif old_clips and all(c.get("src") == "@render" and abs(float(c.get("srcDur") or 0) - total) < 0.05 for c in old_clips):
         # same render length and only @render pieces: keep Saud's cuts/splits on the main track (sound comes from the
         # separate tracks, so the pieces stay muted)
         main = {**old_main, "clips": [{**c, "mute": True} for c in old_clips]}
@@ -725,7 +827,7 @@ def resync(video: str, note: str = "voice timing changed") -> dict:
     elif not st.get("ok"):
         needs_app = needs_app or bool(st.get("needs_app"))
         notes.append(f"Effects track could not be refreshed: {st.get('error')}")
-    info, tl = _tracks_plan(e, cfg)
+    info, tl = _tracks_plan(e, cfg, keep_main=True)
     if tl is not None:
         new["timeline.json"] = tl
     elif info.get("needs_app"):

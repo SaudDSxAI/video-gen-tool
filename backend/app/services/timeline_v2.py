@@ -216,16 +216,36 @@ def migrate(d: Path, old: dict | None, cfg: dict, total: float, studio_public: P
     return tl
 
 
+def _blank(tl: dict) -> bool:
+    """A timeline with no clip on any track (what a page opened before Claude made any scenes used to save)."""
+    return not any((t.get("clips") or []) for t in tl.get("tracks") or [])
+
+
 def load(d: Path, cfg: dict, total: float, studio_public: Path) -> dict:
-    """edit/timeline.json as v2 (migrating and saving once if needed)."""
+    """edit/timeline.json as v2 (migrating and saving once if needed).
+    6 Dec 2026: a video with no render yet (no scenes) is NOT saved as an empty timeline any more -- that empty file
+    used to stop Claude's scenes from ever showing in the Studio. A timeline that is completely blank while the video
+    has scenes is rebuilt from them (the same as a first open), so videos stuck that way show their scenes again."""
     f = d / "edit" / "timeline.json"
     cur = read_timeline_file(f)   # raises TimelineReadError (file kept) if it exists but can't be read
-    if isinstance(cur, dict) and cur.get("v") == 2:
+    if isinstance(cur, dict) and cur.get("v") == 2 and not (total > 0 and _blank(cur)):
         return cur
+    if cur is None and total <= 0:
+        return empty(cfg)                    # nothing to show yet: keep it in memory, write no file
     with lock_for(f):
         cur = read_timeline_file(f)          # again under the lock: a save may have just written it
         if isinstance(cur, dict) and cur.get("v") == 2:
-            return cur
+            if not (total > 0 and _blank(cur)):
+                return cur
+            tl = migrate(d, None, cfg, total, studio_public)
+            for c in tl["tracks"][0]["clips"]:
+                c["mute"] = False            # no separate sound tracks yet: the render's own sound plays
+            tl.update({k: cur[k] for k in ("width", "height", "fps", "magnet") if k in cur})
+            tl["rev"] = int(cur.get("rev") or 0) + 1   # an open Studio tab sees the change and reloads
+            write_json_atomic(f, tl)
+            return tl
+        if cur is None and total <= 0:
+            return empty(cfg)
         if cur is not None and not (isinstance(cur, dict) and cur.get("v") in (None, 1)):
             raise TimelineReadError(f"edit/timeline.json is not a timeline this app knows (v={cur.get('v') if isinstance(cur, dict) else type(cur).__name__}); it was kept as it is.")
         tl = migrate(d, cur, cfg, total, studio_public)
