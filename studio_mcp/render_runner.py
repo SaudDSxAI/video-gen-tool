@@ -10,6 +10,29 @@ import time
 from common import STUDIO, edit_dir, scenes_cfg, set_render, video_dir, write
 
 
+def _log_tail(p, n: int) -> str:
+    """Last n characters of a render log (Remotion / ffmpeg logs can hold bytes that are not valid UTF-8)."""
+    try:
+        return p.read_text(encoding="utf-8", errors="replace")[-n:]
+    except OSError:
+        return ""
+
+
+def _probe_duration(p) -> float:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)],
+                       capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip() or 0)
+    except ValueError:
+        return 0.0
+
+
+def _has_audio(p) -> bool:
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(p)],
+                       capture_output=True, text=True)
+    return bool(r.stdout.strip())
+
+
 def base_video(video: str):
     """The newest full render of this video (used for scenes that have no clip of their own yet)."""
     d = video_dir(video)
@@ -24,19 +47,30 @@ def stitch(video: str) -> str | None:
     cfg = scenes_cfg(video)
     fps = (cfg.get("remotion") or {}).get("fps", 30)
     base = base_video(video)
+    base_audio = _has_audio(base) if base else False
     ins, parts = [], []
+    silent: dict[int, float] = {}        # part -> seconds of silence to use (that input has no sound stream)
     for s in cfg.get("scenes", []):
         clip = e / "clips" / f"{s['id']}.mp4"
         if clip.exists():
             ins += ["-i", str(clip)]
+            if not _has_audio(clip):
+                silent[len(parts)] = _probe_duration(clip) or (s["to"] - s["from"] + 1) / fps
         elif base:
-            ins += ["-ss", f"{s['from'] / fps:.3f}", "-t", f"{(s['to'] - s['from'] + 1) / fps:.3f}", "-i", str(base)]
+            seg = (s["to"] - s["from"] + 1) / fps
+            ins += ["-ss", f"{s['from'] / fps:.3f}", "-t", f"{seg:.3f}", "-i", str(base)]
+            if not base_audio:
+                silent[len(parts)] = seg
         else:
             continue
         parts.append(len(parts))
     if not parts:
         return "no clips and no full render"
-    chains = "".join(f"[{i}:v]scale=540:960,setsar=1,fps={fps}[v{i}];[{i}:a]aresample=48000,aformat=channel_layouts=stereo[a{i}];" for i in parts)
+    chains = "".join(
+        f"[{i}:v]scale=540:960,setsar=1,fps={fps}[v{i}];"
+        + (f"anullsrc=r=48000:cl=stereo,atrim=0:{silent[i]:.3f},aformat=sample_fmts=fltp:channel_layouts=stereo[a{i}];"
+           if i in silent else f"[{i}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[a{i}];")
+        for i in parts)
     cat = "".join(f"[v{i}][a{i}]" for i in parts) + f"concat=n={len(parts)}:v=1:a=1[v][a]"
     tmp = e / "preview.tmp.mp4"
     r = subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", chains + cat, "-map", "[v]", "-map", "[a]",
@@ -56,7 +90,8 @@ def stitch(video: str) -> str | None:
 
 
 # Started from the Claude desktop app, PATH can be short: add the usual places of node/npx and ffmpeg.
-os.environ["PATH"] = os.environ.get("PATH", "") + ":/usr/local/bin:/opt/homebrew/bin:" + os.path.expanduser("~/.npm-global/bin")
+os.environ["PATH"] = os.pathsep.join([os.environ.get("PATH", ""), "/usr/local/bin", "/opt/homebrew/bin",
+                                      os.path.expanduser("~/.npm-global/bin")])
 
 
 def full_render(video: str) -> None:
@@ -71,7 +106,7 @@ def full_render(video: str) -> None:
     (e / "logs").mkdir(parents=True, exist_ok=True)
     with open(e / "logs" / "full_render.log", "w") as log:
         r = subprocess.run(["bash", str(sh)], cwd=str(video_dir(video)), stdout=log, stderr=subprocess.STDOUT)
-    tail = (e / "logs" / "full_render.log").read_text()[-600:]
+    tail = _log_tail(e / "logs" / "full_render.log", 600)
     note = None
     tracks_note = None
     if r.returncode == 0:
@@ -82,13 +117,15 @@ def full_render(video: str) -> None:
         # but the editor Saud actually opens still shows the old cut/voice/duration -- that is exactly
         # what looked like "the app won't show my updated video". Rebuilding the tracks here means a
         # finished render and what Saud sees in Studio can never drift apart, whatever changed it.
+        # (6 Dec 2026) refresh_after_render saves through the same path as commit but never touches
+        # edit/.claude_work, makes at most ONE undo point (none if nothing changed), and is skipped when
+        # Claude's open checkout has uncommitted edits to scenes/timeline (reported in tracks_error).
         try:
-            from project import build_tracks, sync_sfx_cues
-            sfx_res = sync_sfx_cues(video)   # no-op if the composition bakes in no CUES/SFX cues
-            if not sfx_res.get("ok") and sfx_res.get("error"):
-                tracks_note = f"render is done, but the Effects track could not be refreshed: {sfx_res['error']}"
-            build_tracks(video)
-        except Exception as exc:  # noqa: BLE001 -- the render itself still succeeded either way
+            from project import refresh_after_render
+            res = refresh_after_render(video)
+            if res.get("notes"):
+                tracks_note = "render is done, but: " + "; ".join(res["notes"])
+        except (Exception, SystemExit) as exc:  # noqa: BLE001 -- the render itself still succeeded either way
             tracks_note = f"render is done, but the Studio timeline could not be refreshed: {exc}"
     write(st, {"state": "done" if r.returncode == 0 else "failed", "seconds": round(time.time() - t0), "log": tail,
                "cut": note, "tracks_error": tracks_note, "at": time.time()})
@@ -106,22 +143,27 @@ def _reason(log: str) -> str:
 
 
 def deleted_ranges(video: str):
-    """Ranges NOT covered by any piece of the "video" track on the Studio page -- i.e. cut out of
-    the whole timeline (picture + every sound track together), in source seconds. Saud can split
-    and delete video pieces as freely as sound ones; whatever isn't kept in edit/timeline.json's
-    clips.video is a gap."""
+    """Parts of the composition render (source seconds) that Saud cut out on the Studio page.
+    v2 timeline (6 Dec 2026): NOTHING is cut here. Saud's Studio cuts are applied by the Export button (exporter.py
+    renders the whole timeline). Cutting the fresh full render with the @render clips' in/dur would use source times
+    of the PREVIOUS render -- after a rebuild (new voice, new scenes) that chops the wrong parts out of the new
+    upload file. (This step never ran on v2 timelines before either: it only understood v1.)
+    v1 (old projects): gaps between clips.video pieces, up to "duration"."""
     from common import read
     tl = read(edit_dir(video) / "timeline.json", {}) or {}
-    total = tl.get("duration") or 0
-    clips = sorted((tl.get("clips") or {}).get("video") or [], key=lambda c: c["start"])
+    if tl.get("v") == 2 or "tracks" in tl:
+        return []
+    else:
+        total = tl.get("duration") or 0
+        spans = [(float(c["start"]), float(c["end"])) for c in (tl.get("clips") or {}).get("video") or []]
     gaps, cur = [], 0.0
-    for c in clips:
-        if c["start"] > cur + 1e-6:
-            gaps.append((cur, c["start"]))
-        cur = max(cur, c["end"])
+    for a, b in sorted(spans):
+        if a > cur + 1e-6:
+            gaps.append((cur, a))
+        cur = max(cur, b)
     if total and cur < total - 1e-6:
         gaps.append((cur, total))
-    return [(a, b) for a, b in gaps if b > a]
+    return [(a, b) for a, b in gaps if b - a > 0.02]
 
 
 def remove_deleted_pieces(video: str):
@@ -178,7 +220,7 @@ def make_visuals(video: str) -> None:
     rows = (n_hi + cols - 1) // cols
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(prev), "-vf", f"fps={fps_hi},scale=54:96,tile={cols}x{rows}",
                     "-frames:v", "1", "-q:v", "6", str(e / "frames.jpg")], capture_output=True)
-    (e / "frames.json").write_text(json.dumps({"fps": fps_hi, "count": n_hi, "cols": cols, "rows": rows, "w": 54, "h": 96}))
+    (e / "frames.json").write_text(json.dumps({"fps": fps_hi, "count": n_hi, "cols": cols, "rows": rows, "w": 54, "h": 96}), encoding="utf-8")
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(prev), "-ac", "1", "-ar", "2000", "-f", "s16le", "-"], capture_output=True)
     pcm = r.stdout
     n = len(pcm) // 2
@@ -188,7 +230,7 @@ def make_visuals(video: str) -> None:
         size = max(1, n // buckets)
         peaks = [round(max(abs(v) for v in vals[i:i + size]) / 32768, 3) for i in range(0, size * buckets, size) if vals[i:i + size]]
         dur = n / 2000
-        (e / "wave.json").write_text(json.dumps({"duration": dur, "peaks": peaks}))
+        (e / "wave.json").write_text(json.dumps({"duration": dur, "peaks": peaks}), encoding="utf-8")
 
 
 def main() -> None:
@@ -210,6 +252,11 @@ def main() -> None:
     (e / "logs").mkdir(parents=True, exist_ok=True)
     npx = shutil.which("npx") or "npx"
     failed: list[str] = []
+    if not rem.get("entry") or not rem.get("comp"):      # used to crash mid-loop and leave scenes "rendering" forever
+        for sid in ids:
+            set_render(video, sid, state="failed", error="edit/scenes.json has no remotion entry/comp")
+        sys.stderr.write("edit/scenes.json has no remotion entry/comp: nothing could be rendered\n")
+        sys.exit(1)
     for sid in ids:
         s = by_id.get(sid)
         if not s:
@@ -225,13 +272,13 @@ def main() -> None:
             out.replace(e / "clips" / f"{sid}.mp4")
             set_render(video, sid, state="done", seconds=round(time.time() - t0, 1))
         else:
-            tail = (e / "logs" / f"{sid}.log").read_text()[-800:]
+            tail = _log_tail(e / "logs" / f"{sid}.log", 800)
             set_render(video, sid, state="failed", error=_reason(tail) + "\n" + tail)
             failed.append(sid)
     err = stitch(video)
     write(e / "preview_status.json", {"at": time.time(), "error": err})
     if failed:
-        sys.stderr.write(f"scenes failed: {', '.join(failed)}\n" + _reason((e / "logs" / f"{failed[-1]}.log").read_text()))
+        sys.stderr.write(f"scenes failed: {', '.join(failed)}\n" + _reason(_log_tail(e / "logs" / f"{failed[-1]}.log", 100000)))
         sys.exit(1)
 
 

@@ -174,6 +174,40 @@ def _read_json(p: Path) -> dict:
         return {}
 
 
+class UnreadableManifest(Exception):
+    """A manifest exists but can't be read/parsed: it is left untouched (never replaced by an almost empty one)."""
+
+
+def _read_json_for_update(p: Path, tries: int = 4, delay: float = 0.1) -> dict:
+    """Like _read_json, for read-modify-write: {} only when the file is missing (or stays empty). A file that exists
+    but can't be parsed (e.g. caught half-written by another program) is retried briefly, then UnreadableManifest is
+    raised, so the caller can't overwrite a real video.json with just the one field it meant to change."""
+    last: Exception | None = None
+    for n in range(tries):
+        try:
+            txt = p.read_text(encoding="utf-8-sig")
+        except FileNotFoundError:
+            return {}
+        except (OSError, UnicodeDecodeError) as exc:
+            last = exc
+        else:
+            if not txt.strip():
+                last = None
+            else:
+                try:
+                    data = json.loads(txt)
+                    if isinstance(data, dict):
+                        return data
+                    last = ValueError("not a JSON object")
+                except ValueError as exc:
+                    last = exc
+        if n + 1 < tries:
+            time.sleep(delay)
+    if last is None:
+        return {}
+    raise UnreadableManifest(f"{p} could not be read ({type(last).__name__}: {last}); it was left unchanged")
+
+
 def _write_json(p: Path, data: dict) -> None:
     tmp = p.with_name(p.name + ".tmp")
     tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -198,6 +232,10 @@ class VideoFolder:
 
     def manifest(self) -> dict:
         return _read_json(self.manifest_path)
+
+    def manifest_for_update(self) -> dict:
+        """The manifest for a read-modify-write (raises UnreadableManifest instead of returning {} for a bad file)."""
+        return _read_json_for_update(self.manifest_path)
 
     def save(self, data: dict) -> None:
         data["updated"] = now_iso()
@@ -307,7 +345,7 @@ def ensure_playlist(title: str, slug: str | None = None, channel: str | None = N
         p = parent / numbered_name(parent, slug) if parent else videos_root() / slug
     (p / ASSETS).mkdir(parents=True, exist_ok=True)
     mf = p / PLAYLIST_MANIFEST
-    data = _read_json(mf) or {"title": title, "slug": slug, "channel": channel, "videos": [], "created": now_iso()}
+    data = _read_json_for_update(mf) or {"title": title, "slug": slug, "channel": channel, "videos": [], "created": now_iso()}
     for k, v in extra.items():
         if v is not None:
             data[k] = v
@@ -341,7 +379,7 @@ def ensure_video(title: str, slug: str | None = None, playlist: str | None = Non
     for sub in (ASSETS, JOBS, WORK):
         (path / sub).mkdir(parents=True, exist_ok=True)
     with _lock:
-        data = v.manifest()
+        data = v.manifest_for_update()
         if not data:
             data = {"title": title, "slug": slug, "channel": channel, "playlist": slugify(playlist) if playlist else None,
                     "status": "draft", "created": now_iso(), "aliases": [], "app_video_ids": [], "versions": []}
@@ -359,7 +397,7 @@ def ensure_video(title: str, slug: str | None = None, playlist: str | None = Non
         v.save(data)
         if playlist:
             pm = parent / PLAYLIST_MANIFEST
-            pdata = _read_json(pm)
+            pdata = _read_json_for_update(pm)
             if slug not in pdata.get("videos", []):
                 pdata.setdefault("videos", []).append(slug)
                 pdata["updated"] = now_iso()
@@ -369,7 +407,7 @@ def ensure_video(title: str, slug: str | None = None, playlist: str | None = Non
 
 def link_app_video(v: VideoFolder, app_video_id: str) -> None:
     with _lock:
-        data = v.manifest()
+        data = v.manifest_for_update()
         ids = data.setdefault("app_video_ids", [])
         if app_video_id not in ids:
             ids.append(app_video_id)
@@ -418,7 +456,7 @@ def add_version(v: VideoFolder, src: Path, *, kind: str | None = None, move: boo
         if version is not None and (v.path / v.file_name(version, kind, ext)).exists():
             raise FileExistsError(f"{v.file_name(version, kind, ext)} already exists")
         dest, n = _place(src, v.path, lambda k: v.file_name(k, kind, ext), start, move)
-        data = v.manifest()
+        data = v.manifest_for_update()
         entry = {"version": n, "file": dest.name, "kind": kind or "render", "source": source, "created": now_iso(),
                  "size_bytes": dest.stat().st_size}
         dur = probe_duration(dest) if ext in VIDEO_EXTS else None
@@ -514,7 +552,7 @@ def loudnorm(v: VideoFolder, version: int | None = None, target: float = -14.0, 
                         "-b:a", "192k", "-ar", "48000", str(tmp)], check=True, timeout=3600)
         os.link(tmp, dest)          # fails (instead of replacing) if the name was taken meanwhile
     with _lock:
-        data = v.manifest()
+        data = v.manifest_for_update()
         data.setdefault("versions", []).append({"version": version, "file": dest.name, "kind": "publish", "source": "loudnorm",
                                                 "created": now_iso(), "size_bytes": dest.stat().st_size,
                                                 "loudness": f"{target} LUFS, TP {tp}"})
@@ -596,7 +634,7 @@ def file_loose_render(path: Path, *, create_missing: bool = True, source: str = 
             if not dest.exists():
                 _place(path, v.path, lambda k: v.file_name(k, "publish", path.suffix), latest, move=True)
                 with _lock:
-                    data = v.manifest()
+                    data = v.manifest_for_update()
                     data.setdefault("versions", []).append({"version": latest, "file": dest.name, "kind": "publish",
                                                             "source": source, "created": now_iso()})
                     v.save(data)

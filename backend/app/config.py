@@ -12,7 +12,7 @@ class Settings(BaseSettings):
 
     # App
     ENV: str = "development"
-    FRONTEND_URL: str = "http://localhost:3000"
+    FRONTEND_URL: str = "http://localhost:3010"   # the app's frontend port (start.sh); CORS also allows 127.0.0.1:3010
 
     # Database. Railway provides DATABASE_URL for its Postgres add-on.
     # Falls back to a local SQLite file for development.

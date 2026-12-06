@@ -12,10 +12,12 @@ Commands typed in the app go into the shared queue folder edit_queue/ (one JSON 
 import asyncio
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import time
 import uuid
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -30,20 +32,18 @@ router = APIRouter(prefix="/edit", tags=["edit"])
 FILES_BASE = "/video-files"
 QUEUE = lib.PROJECT_ROOT / "edit_queue"
 STUDIO_PUBLIC = lib.PROJECT_ROOT / "studio" / "public"
-_ENV = {**os.environ, "PATH": os.environ.get("PATH", "") + ":/opt/homebrew/bin:/usr/local/bin"}
+_ENV = {**os.environ, "PATH": os.pathsep.join([os.environ.get("PATH", ""), "/opt/homebrew/bin", "/usr/local/bin"])}
 
 
 def _read(p: Path, default=None):
     try:
-        return json.loads(p.read_text())
+        return json.loads(p.read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001
         return default
 
 
 def _write(p: Path, data) -> None:
-    tmp = p.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=1))
-    tmp.replace(p)
+    tlv2.write_json_atomic(p, data)   # unique temp file in the same folder + os.replace
 
 
 def _video_dir(path: str) -> Path:
@@ -57,7 +57,7 @@ def _video_dir(path: str) -> Path:
 
 
 def _rel(p: Path) -> str:
-    return str(p.relative_to(lib.videos_root().resolve()))
+    return p.relative_to(lib.videos_root().resolve()).as_posix()
 
 
 def _commands(rel: str) -> list[dict]:
@@ -167,7 +167,10 @@ async def edit_state(path: str, user: User = Depends(get_current_user)):
             "imports": imports,
             "files_base": FILES_BASE,
         }
-    return await asyncio.to_thread(build)
+    try:
+        return await asyncio.to_thread(build)
+    except tlv2.TimelineReadError as exc:
+        raise HTTPException(503, str(exc))
 
 
 @router.post("/import")
@@ -205,7 +208,7 @@ async def sound_library(user: User = Depends(get_current_user)):
             if key in seen:
                 continue
             seen.add(key)
-            relp = str(p.relative_to(STUDIO_PUBLIC))
+            relp = p.relative_to(STUDIO_PUBLIC).as_posix()
             low = relp.lower()
             kind = "music" if ("music" in low or "bed" in low or "song" in low) else "voice" if "voice" in low else "effect"
             items.append({"file": relp, "name": p.stem.replace("_", " "), "kind": kind, "bytes": p.stat().st_size})
@@ -333,7 +336,7 @@ async def new_video(body: NewVideoIn, user: User = Depends(get_current_user)):
         v = lib.ensure_video(title, channel=body.channel)
         plan = v.path / "plan.md"
         if not plan.exists():
-            plan.write_text(f"# {title}\n\nChannel: {body.channel}\nCreated in the Studio app: {time.strftime('%Y-%m-%d %H:%M')}\n\n## Idea (Saud)\n{idea}\n")
+            plan.write_text(f"# {title}\n\nChannel: {body.channel}\nCreated in the Studio app: {time.strftime('%Y-%m-%d %H:%M')}\n\n## Idea (Saud)\n{idea}\n", encoding="utf-8")
         (v.path / "edit").mkdir(exist_ok=True)
         return v.path
 
@@ -365,10 +368,10 @@ async def keywords(user: User = Depends(get_current_user)):
             texts += [str(a) for a in m.get("aliases", []) or []]
             for f in [v.path / "plan.md", *sorted(v.path.glob("v*_script.md"))[-1:]]:
                 try:
-                    texts.append(f.read_text(errors="ignore")[:2500])
+                    texts.append(f.read_text(encoding="utf-8", errors="ignore")[:2500])
                 except OSError:
                     pass
-            out[str(v.path.resolve().relative_to(root))] = " ".join(texts)
+            out[v.path.resolve().relative_to(root).as_posix()] = " ".join(texts)
         return out
     data = await asyncio.to_thread(build)
     _kw_cache.update(at=time.time(), data=data)
@@ -388,13 +391,15 @@ async def save_timeline(body: TimelineIn, user: User = Depends(get_current_user)
     rev would skip the conflict check entirely, which defeats the point of it."""
     d = _video_dir(body.path)
     f = d / "edit" / "timeline.json"
-    cur = _read(f, {}) or {}
-    cur_rev = int(cur.get("rev") or 0)
-    if body.rev != cur_rev:
+    # rev check + write happen together under the file's lock (tlv2.save_checked), so two saves can't both pass;
+    # an unreadable saved file is never treated as "rev 0" and overwritten.
+    try:
+        new_rev = await asyncio.to_thread(tlv2.save_checked, f, body.timeline, body.rev)
+    except tlv2.TimelineReadError as exc:
+        raise HTTPException(503, str(exc))
+    if new_rev is None:
         raise HTTPException(409, "This video was changed in another window. Reloaded the newest version.")
-    tl = {**body.timeline, "v": 2, "rev": cur_rev + 1}
-    _write(f, tl)
-    return {"saved": True, "rev": tl["rev"]}
+    return {"saved": True, "rev": new_rev}
 
 
 class PathIn(BaseModel):
@@ -419,7 +424,8 @@ async def start_final(body: ExportIn, user: User = Depends(get_current_user)):
     _write(e / "full_render.json", {"state": "queued", "at": time.time()})
     rq = QUEUE / "render_requests"
     rq.mkdir(parents=True, exist_ok=True)
-    _write(rq / f"{time.strftime('%Y%m%d-%H%M%S')}-export.json", {"video": rel, "export": True, "created": time.time()})
+    rid = datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(3)   # unique even for two in one second
+    _write(rq / f"{rid}-export.json", {"video": rel, "export": True, "created": time.time()})
     return {"queued": True}
 
 
@@ -504,7 +510,7 @@ async def clip_op(body: OpIn, user: User = Depends(get_current_user)):
             raise HTTPException(400, "Unknown tool.")
         if r.returncode != 0 or not dest.exists():
             raise HTTPException(500, "ffmpeg failed: " + (r.stderr or "")[-300:])
-        return {"src": str(dest.relative_to(d)), "dur": tlv2.probe_dur(dest)}
+        return {"src": dest.relative_to(d).as_posix(), "dur": tlv2.probe_dur(dest)}
     return await asyncio.to_thread(run)
 
 
@@ -515,7 +521,7 @@ async def record_voice(path: str = Form(...), file: UploadFile = File(...), user
     folder = d / "edit" / "imports"
     folder.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    raw = folder / f".voiceover_{stamp}.webm"
+    raw = folder / f".voiceover_{stamp}_{uuid.uuid4().hex[:6]}.webm"
     raw.write_bytes(await file.read())
     dest = _unique(folder, f"voiceover_{stamp}.m4a")
 

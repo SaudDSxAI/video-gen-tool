@@ -10,8 +10,19 @@ import io
 import os
 from dataclasses import dataclass
 
-import cv2
-import numpy as np
+# OpenCV/numpy are loaded on first use (not at import), so the app still starts when they are missing;
+# write_motion() then just returns None and the scene stays a normal picture.
+cv2 = None
+np = None
+
+
+def _load() -> None:
+    global cv2, np
+    if cv2 is None:
+        import cv2 as _cv2
+        import numpy as _np
+        cv2, np = _cv2, _np
+
 
 WORK = 640          # the masks are computed on a small copy (fast), then scaled up
 
@@ -29,6 +40,7 @@ class Layers:
 
 def _png(arr: np.ndarray, mode: str) -> bytes:
     """PNG bytes of an RGB or RGBA array (only OpenCV is needed: it is already in requirements.txt)."""
+    _load()
     bgr = arr[..., [2, 1, 0, 3]] if mode == "RGBA" else arr[..., ::-1]
     ok, enc = cv2.imencode(".png", np.ascontiguousarray(bgr), [cv2.IMWRITE_PNG_COMPRESSION, 3])
     if not ok:
@@ -37,6 +49,7 @@ def _png(arr: np.ndarray, mode: str) -> bytes:
 
 
 def _decode_rgb(data: bytes) -> np.ndarray:
+    _load()
     bgr = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
     if bgr is None:
         raise ValueError("not a picture")
@@ -44,6 +57,7 @@ def _decode_rgb(data: bytes) -> np.ndarray:
 
 
 def _fill_holes(mask: np.ndarray) -> np.ndarray:
+    _load()
     h, w = mask.shape
     flood = mask.copy()
     pad = np.zeros((h + 2, w + 2), np.uint8)
@@ -52,6 +66,7 @@ def _fill_holes(mask: np.ndarray) -> np.ndarray:
 
 
 def build_layers(image_bytes: bytes) -> Layers:
+    _load()
     full = _decode_rgb(image_bytes)
     H, W = full.shape[:2]
     scale = WORK / max(H, W)

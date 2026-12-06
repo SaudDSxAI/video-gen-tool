@@ -20,7 +20,15 @@ const kindOf = (p: string) => {
 
 function TextFile({ path }: { path: string }) {
   const [txt, setTxt] = useState<string | null>(null);
-  useEffect(() => { fetch(folderFileUrl(path)).then((r) => r.text()).then(setTxt).catch(() => setTxt("(could not open)")); }, [path]);
+  useEffect(() => {
+    let on = true;
+    setTxt(null);
+    fetch(folderFileUrl(path))
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
+      .then((x) => { if (on) setTxt(x); })
+      .catch(() => { if (on) setTxt("(could not open)"); });
+    return () => { on = false; };
+  }, [path]);
   return <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap rounded-[8px] border border-border bg-bg p-4 font-sans text-[13.5px] leading-relaxed text-text">{txt ?? "…"}</pre>;
 }
 

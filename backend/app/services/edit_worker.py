@@ -33,19 +33,143 @@ RUNNER = PROJECT_ROOT / "studio_mcp" / "render_runner.py"
 JOB_TIMEOUT_S = 1200  # 20 minutes
 
 
+STOPPED_MSG = "stopped because the app was closed or restarted; render again"
+
+
+def _kind(r: dict) -> str:
+    return "export" if r.get("export") else "final" if r.get("full") else "scenes"
+
+
+def _mark_final_stopped(r: dict, error: str) -> None:
+    """An export/final render that died without finishing leaves edit/full_render.json at "queued"/"rendering"
+    (render_runner never got to write the result): record it as failed, unless another export/final for the same
+    video is already waiting in the queue (then its "queued" state is the right one)."""
+    if not (r.get("export") or r.get("full")) or not r.get("video"):
+        return
+    try:
+        for other in REQ.glob("*.json"):
+            try:
+                o = json.loads(other.read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                continue
+            if o.get("video") == r["video"] and (o.get("export") or o.get("full")):
+                return
+        d = (PROJECT_ROOT / "videos" / r["video"]).resolve()
+        if (PROJECT_ROOT / "videos").resolve() not in d.parents:
+            return
+        st = d / "edit" / "full_render.json"
+        try:
+            cur = json.loads(st.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            cur = {}
+        if cur.get("state") in ("queued", "rendering"):
+            tmp = st.with_name(f".{st.name}.{os.getpid()}.tmp")
+            tmp.write_text(json.dumps({"state": "failed", "error": error, "at": time.time()}, indent=1), encoding="utf-8")
+            os.replace(tmp, st)
+    except Exception:  # noqa: BLE001
+        log.warning("could not update full_render.json", exc_info=True)
+
+
 def _close_interrupted() -> None:
     """A render that was running when the app stopped can never finish: record it as stopped instead of
     leaving it "rendering" forever (runs once when the app starts)."""
     for f in REQ.glob("*.running") if REQ.exists() else []:
         try:
-            r = json.loads(f.read_text())
+            r = json.loads(f.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             r = {}
         if r.get("video"):
-            _history(r["video"], {"id": f.stem, "state": "failed", "kind": "export" if r.get("export") else "final" if r.get("full") else "scenes",
+            _history(r["video"], {"id": f.stem, "state": "failed", "kind": _kind(r),
                                   "scenes": r.get("scenes"), "queued": r.get("created"), "started": r.get("created"),
-                                  "finished": time.time(), "error": "stopped because the app was closed or restarted; render again"})
+                                  "finished": time.time(), "error": STOPPED_MSG})
         f.replace(f.with_suffix(".done"))
+        _mark_final_stopped(r, STOPPED_MSG)
+
+
+def _spawn_opts() -> dict:
+    """Own process group on macOS/Linux, so the whole tree (render_runner -> npx/node -> Chrome, ffmpeg) can be stopped."""
+    return {"start_new_session": True} if os.name == "posix" else {}
+
+
+async def _kill_tree(p: asyncio.subprocess.Process, grace: float = 5.0) -> None:
+    """Stop the render and everything it started: SIGTERM to the process group, then SIGKILL to whatever is left."""
+    if os.name != "posix":
+        if p.returncode is None:
+            try:
+                p.kill()
+            except ProcessLookupError:
+                pass
+        await p.wait()
+        return
+    import signal
+    pgid = p.pid   # start_new_session=True: the runner leads its own group
+    try:
+        os.killpg(pgid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        pass
+    try:
+        await asyncio.wait_for(p.wait(), grace)
+    except asyncio.TimeoutError:
+        pass
+    try:
+        os.killpg(pgid, signal.SIGKILL)   # grandchildren (Chrome, ffmpeg) that outlived the runner
+    except (ProcessLookupError, PermissionError):
+        pass
+    await p.wait()
+
+
+async def _run_one(f) -> None:
+    job = f.with_suffix(".running")
+    try:
+        f.replace(job)
+    except OSError:
+        return
+    r: dict = {}
+    entry = {"id": f.stem, "started": time.time()}
+    cancelled = False
+    try:
+        r = json.loads(job.read_text(encoding="utf-8"))
+        entry.update(kind=_kind(r), scenes=r.get("scenes"), queued=r.get("created"))
+        env = {**os.environ, "PATH": os.pathsep.join([os.environ.get("PATH", ""), "/usr/local/bin", "/opt/homebrew/bin"])}
+        args = ["--export", r["video"]] if r.get("export") else ["--full", r["video"]] if r.get("full") else [r["video"], *r["scenes"], "--scale", str(r.get("scale", 0.5))]
+        p = await asyncio.create_subprocess_exec(
+            sys.executable, str(RUNNER), *args,
+            cwd=str(RUNNER.parent), env=env,
+            stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE, **_spawn_opts())
+        try:
+            _, err = await asyncio.wait_for(p.communicate(), timeout=JOB_TIMEOUT_S)
+            entry["exit"] = p.returncode
+            if p.returncode:
+                entry["error"] = (err or b"").decode(errors="replace").strip()[-600:] or f"render stopped (exit {p.returncode})"
+            log.info("rendered %s %s (exit %s)", r["video"], "FULL" if r.get("full") else r.get("scenes"), p.returncode)
+        except asyncio.TimeoutError:
+            await _kill_tree(p)
+            entry["error"] = f"took longer than {JOB_TIMEOUT_S // 60} minutes and was stopped"
+            log.warning("render request %s timed out after %ss and was killed", f.name, JOB_TIMEOUT_S)
+        except asyncio.CancelledError:
+            # the app is stopping (uvicorn --reload restarts it on every code change): don't leave an orphan render
+            cancelled = True
+            entry["error"] = STOPPED_MSG
+            await _kill_tree(p)
+            raise
+    except asyncio.CancelledError:
+        cancelled = True
+        entry.setdefault("error", STOPPED_MSG)
+        raise
+    except Exception as exc:  # noqa: BLE001
+        entry["error"] = f"{type(exc).__name__}: {exc}"
+        log.warning("render request %s failed", f.name, exc_info=True)
+    finally:
+        entry["finished"] = time.time(); entry["seconds"] = round(entry["finished"] - entry["started"], 1)
+        entry["state"] = "failed" if entry.get("error") else "done"
+        try:
+            if r.get("video"):
+                _history(r["video"], entry)
+            job.replace(job.with_suffix(".done"))
+            if entry.get("error"):
+                _mark_final_stopped(r, entry["error"] if cancelled else f"render failed: {entry['error'][-300:]}")
+        except Exception:  # noqa: BLE001
+            log.warning("could not close render request %s", f.name, exc_info=True)
 
 
 async def run() -> None:
@@ -57,42 +181,7 @@ async def run() -> None:
         try:
             REQ.mkdir(parents=True, exist_ok=True)
             for f in sorted(REQ.glob("*.json")):
-                job = f.with_suffix(".running")
-                try:
-                    f.replace(job)
-                except OSError:
-                    continue
-                r: dict = {}
-                entry = {"id": f.stem, "started": time.time()}
-                try:
-                    r = json.loads(job.read_text())
-                    entry.update(kind="export" if r.get("export") else "final" if r.get("full") else "scenes",
-                                 scenes=r.get("scenes"), queued=r.get("created"))
-                    env = {**os.environ, "PATH": os.environ.get("PATH", "") + ":/usr/local/bin:/opt/homebrew/bin"}
-                    args = ["--export", r["video"]] if r.get("export") else ["--full", r["video"]] if r.get("full") else [r["video"], *r["scenes"], "--scale", str(r.get("scale", 0.5))]
-                    p = await asyncio.create_subprocess_exec(
-                        sys.executable, str(RUNNER), *args,
-                        cwd=str(RUNNER.parent), env=env,
-                        stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
-                    try:
-                        _, err = await asyncio.wait_for(p.communicate(), timeout=JOB_TIMEOUT_S)
-                        entry["exit"] = p.returncode
-                        if p.returncode:
-                            entry["error"] = (err or b"").decode(errors="replace").strip()[-600:] or f"render stopped (exit {p.returncode})"
-                        log.info("rendered %s %s (exit %s)", r["video"], "FULL" if r.get("full") else r.get("scenes"), p.returncode)
-                    except asyncio.TimeoutError:
-                        p.kill()
-                        await p.wait()
-                        entry["error"] = f"took longer than {JOB_TIMEOUT_S // 60} minutes and was stopped"
-                        log.warning("render request %s timed out after %ss and was killed", f.name, JOB_TIMEOUT_S)
-                except Exception as exc:  # noqa: BLE001
-                    entry["error"] = f"{type(exc).__name__}: {exc}"
-                    log.warning("render request %s failed", f.name, exc_info=True)
-                entry["finished"] = time.time(); entry["seconds"] = round(entry["finished"] - entry["started"], 1)
-                entry["state"] = "failed" if entry.get("error") else "done"
-                if r.get("video"):
-                    _history(r["video"], entry)
-                job.replace(job.with_suffix(".done"))
+                await _run_one(f)
         except asyncio.CancelledError:
             raise
         except Exception:  # noqa: BLE001

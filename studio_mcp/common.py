@@ -1,5 +1,8 @@
 """Shared helpers for the studio MCP server and its render runner (standard library only)."""
 import json
+import os
+import stat
+import tempfile
 import time
 from pathlib import Path
 
@@ -10,19 +13,67 @@ QUEUE = PROJECT / "edit_queue"         # commands typed in the app (one JSON fil
 MEMORY = STUDIO / "claude_memory"
 
 
-def read(p: Path, default=None):
+class UnreadableFile(RuntimeError):
+    """A JSON file exists but cannot be read/parsed. Callers must NOT write over it (that is how video.json etc.
+    used to be wiped): stop and report instead."""
+
+
+def read(p: Path, default=None, retries: int = 4):
+    """JSON file -> data. Missing file -> `default`. A file that exists but can't be read or parsed (e.g. caught
+    half-written by another program) is retried briefly, then raises UnreadableFile -- never returns `default`
+    for it, so a read-modify-write caller can't replace a real file with almost nothing."""
+    p = Path(p)
+    last: Exception | None = None
+    for i in range(max(1, retries)):
+        try:
+            text = p.read_text(encoding="utf-8-sig")
+        except FileNotFoundError:
+            return default
+        except OSError as ex:
+            last = ex
+        else:
+            try:
+                return json.loads(text)
+            except ValueError as ex:
+                last = ex
+        if i < retries - 1:
+            time.sleep(0.25)
+    raise UnreadableFile(f"{p} exists but could not be read as JSON ({last}). Nothing was changed; fix the file or "
+                         f"restore it from edit/history (cli.py history / restore) before trying again.")
+
+
+def peek(p: Path, default=None):
+    """Display-only read (status, lists, health): any problem -> `default`. Never use its result to write a file."""
     try:
-        return json.loads(Path(p).read_text())
-    except Exception:  # noqa: BLE001
+        return read(p, default, retries=2)
+    except UnreadableFile:
         return default
 
 
 def write(p: Path, data) -> None:
+    """Atomic JSON write: unique temp file in the same folder, then os.replace (readers never see half a file)."""
     p = Path(p)
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_name(p.name + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2))
-    tmp.replace(p)
+    fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=f".{p.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(data, indent=2))
+            fh.flush()
+            os.fsync(fh.fileno())
+        try:
+            if p.exists():
+                os.chmod(tmp, stat.S_IMODE(p.stat().st_mode))   # mkstemp makes 0600; keep the old file's mode
+            else:
+                os.chmod(tmp, 0o644)
+        except OSError:
+            pass
+        os.replace(tmp, p)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def video_dir(video: str) -> Path:
@@ -43,7 +94,7 @@ def scenes_cfg(video: str) -> dict:
 
 
 def renders(video: str) -> dict:
-    return read(edit_dir(video) / "renders.json", {}) or {}
+    return peek(edit_dir(video) / "renders.json", {}) or {}
 
 
 def set_render(video: str, scene_id: str, **data) -> None:

@@ -186,7 +186,10 @@ function VideosPage() {
           <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {shown.map((v) => <VideoCard key={v.path} v={v} />)}
           </div>
-        ) : <p className="py-10 text-center text-[14px] text-text-muted">Nothing matches “{q}”.</p>}
+        ) : <p className="py-10 text-center text-[14px] text-text-muted">
+          {!all.length ? "No videos yet. Start a new project, or ask Claude in the chat to make one."
+            : q.trim() ? `Nothing matches “${q}”${channel ? ` in ${channel}` : ""}.` : `No videos in ${channel ?? "this view"} yet.`}
+        </p>}
 
     </div>
   );

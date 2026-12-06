@@ -62,6 +62,26 @@ function DragTile({ item, onAdd, className, children, title }: { item: DragItem;
   );
 }
 
+/** one sound in the Audio tab: preview button + name; drag it or press + to add it. (Top-level component: defined
+ * inside LeftPanel it was a new component type on every render, so all rows were thrown away and rebuilt.) */
+function SoundRow({ k, name, url, drag, sub, playing, listen, onAdd }: {
+  k: string; name: string; url: string; drag: DragItem; sub?: string;
+  playing: string | null; listen: (key: string, url: string) => void; onAdd: (item: DragItem) => void;
+}) {
+  return (
+    <DragTile item={drag} onAdd={() => onAdd(drag)} className="flex items-center gap-2 rounded-[6px] px-1.5 py-1.5 hover:bg-white/5" title={name}>
+      <button onClick={() => listen(k, url)} title={playing === k ? "Pause preview" : "Play preview"} aria-label={playing === k ? "Pause preview" : "Play preview"}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] bg-white/5 text-text-muted hover:text-text">
+        {playing === k ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+      </button>
+      <div className="min-w-0 flex-1 pr-6">
+        <p className="truncate text-[13px] text-text">{name}</p>
+        {sub && <p className="truncate text-[11px] text-text-faint">{sub}</p>}
+      </div>
+    </DragTile>
+  );
+}
+
 function MediaTile({ it, url, onAdd }: { it: ImportItem; url: string; onAdd: () => void }) {
   const thumbs = useThumbs(it.media === "video" ? url : null);
   const [dur, setDur] = useState<number | null>(it.dur ?? null);
@@ -114,7 +134,9 @@ export function LeftPanel(p: {
   const listen = (key: string, url: string) => {
     if (!audio.current) { audio.current = new Audio(); audio.current.onended = () => setPlaying(null); }
     if (playing === key) { audio.current.pause(); setPlaying(null); return; }
-    audio.current.src = url; audio.current.currentTime = 0; void audio.current.play(); setPlaying(key);
+    audio.current.src = url; audio.current.currentTime = 0;
+    audio.current.play().catch(() => setPlaying(null));
+    setPlaying(key);
   };
   useEffect(() => () => audio.current?.pause(), []);
 
@@ -140,18 +162,7 @@ export function LeftPanel(p: {
   const nav = subnav[tab];
   const cur = nav ? subOf(tab, nav[0][0]) : "";
 
-  const SoundRow = ({ k, name, url, drag, sub: subline }: { k: string; name: string; url: string; drag: DragItem; sub?: string }) => (
-    <DragTile item={drag} onAdd={() => p.onAdd(drag)} className="flex items-center gap-2 rounded-[6px] px-1.5 py-1.5 hover:bg-white/5" title={name}>
-      <button onClick={() => listen(k, url)} title={playing === k ? "Pause preview" : "Play preview"} aria-label={playing === k ? "Pause preview" : "Play preview"}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] bg-white/5 text-text-muted hover:text-text">
-        {playing === k ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-      </button>
-      <div className="min-w-0 flex-1 pr-6">
-        <p className="truncate text-[13px] text-text">{name}</p>
-        {subline && <p className="truncate text-[11px] text-text-faint">{subline}</p>}
-      </div>
-    </DragTile>
-  );
+  const rowProps = { playing, listen, onAdd: p.onAdd };
 
   return (
     <aside className="flex w-[400px] shrink-0 flex-col overflow-hidden border-r border-border bg-bg-elevated">
@@ -198,7 +209,7 @@ export function LeftPanel(p: {
               {audioSub === "imported" ? (
                 <>
                   <button onClick={pick} disabled={p.importing} className="mb-1 flex items-center justify-center gap-1.5 rounded-[6px] bg-white/[0.07] py-2 text-[13px] text-text hover:bg-white/10"><Upload className="h-3.5 w-3.5" /> {p.importing ? "Importing…" : "Import"}</button>
-                  {sounds.map((s) => <SoundRow key={s.src} k={s.src} name={s.name} url={p.urlOf(s.src)} drag={{ kind: "file", src: s.src, media: "audio", name: s.name }} />)}
+                  {sounds.map((s) => <SoundRow key={s.src} {...rowProps} k={s.src} name={s.name} url={p.urlOf(s.src)} drag={{ kind: "file", src: s.src, media: "audio", name: s.name }} />)}
                   {!sounds.length && <p className="px-1 text-[12.5px] text-text-faint">No sounds imported yet.</p>}
                 </>
               ) : (
@@ -209,7 +220,7 @@ export function LeftPanel(p: {
                   </label>
                   {lib.isLoading && <p className="text-[12.5px] text-text-faint">Loading…</p>}
                   {libList.map((s: LibrarySound) => (
-                    <SoundRow key={s.file} k={s.file} name={s.name} sub={s.file.split("/")[0]} url={fileUrl(`/studio-files/${s.file.split("/").map(encodeURIComponent).join("/")}`)} drag={{ kind: "library", file: s.file, name: s.name }} />
+                    <SoundRow key={s.file} {...rowProps} k={s.file} name={s.name} sub={s.file.split("/")[0]} url={fileUrl(`/studio-files/${s.file.split("/").map(encodeURIComponent).join("/")}`)} drag={{ kind: "library", file: s.file, name: s.name }} />
                   ))}
                 </>
               )}

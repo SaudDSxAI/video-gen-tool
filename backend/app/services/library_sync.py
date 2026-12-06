@@ -114,7 +114,11 @@ async def sync_once() -> dict:
                 match = next((r for r in rows if (r.size_bytes and r.size_bytes in sizes)
                               or _norm_title(r.title) in titles or _norm_title(r.meta_title) in titles), None)
                 if match is not None:
-                    await asyncio.to_thread(lib.link_app_video, v, match.id)
+                    try:
+                        await asyncio.to_thread(lib.link_app_video, v, match.id)
+                    except lib.UnreadableManifest as exc:   # one broken video.json must not stop the whole pass
+                        log.warning("could not link %s: %s", v.rel, exc)
+                        continue
                     linked += 1
                     continue
                 if owner is None:
@@ -132,8 +136,13 @@ async def sync_once() -> dict:
                     topic=f"[{channel}] {title}" if channel else title, meta_tags=[channel] if channel else None,
                 )
                 db.add(video)
-                await db.flush()
-                await asyncio.to_thread(lib.link_app_video, v, video.id)
+                # commit right away (short write transaction): a flush here used to open a write transaction that
+                # stayed open across the slow ffprobe / poster awaits of every later folder -> "database is locked"
+                await db.commit()
+                try:
+                    await asyncio.to_thread(lib.link_app_video, v, video.id)
+                except lib.UnreadableManifest as exc:   # the next pass links it (it matches by file size)
+                    log.warning("could not link %s: %s", v.rel, exc)
                 rows.append(video)
                 by_id[video.id] = video
                 added += 1
@@ -147,8 +156,10 @@ async def sync_once() -> dict:
                     _set_label(r, channel)
                     updated += 1
                     log.info("%s is labelled %s", v.rel, channel)
+                    await db.commit()   # short write transaction, before any slow await below
                 if not (r.file_key or "").startswith(storage.LIB_PREFIX) or r.file_key == key:
                     continue
+                # slow work (ffprobe, poster) first, with no write transaction open; then one short commit
                 info = await asyncio.to_thread(_probe, f)
                 poster = await asyncio.to_thread(_poster_for, v, n)
                 r.file_key = key
@@ -157,6 +168,7 @@ async def sync_once() -> dict:
                     r.duration_seconds, r.width, r.height = info.duration_seconds, info.width, info.height
                 if poster:
                     r.thumbnail_key = storage.lib_key(poster)
+                await db.commit()
                 updated += 1
                 log.info("%s now shows version %d", v.rel, n)
         await db.commit()

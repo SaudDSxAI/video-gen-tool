@@ -25,27 +25,43 @@ async def lifespan(_app: FastAPI):
         pass
     # songs are labelled by listening to them, in the background (new uploads + any not labelled yet)
     from app.services import music_tags
-    music_task = asyncio.create_task(music_tags.worker())
+    tasks = [asyncio.create_task(_supervised("music_tags", music_tags.worker))]
     try:
         await music_tags.catch_up()
     except Exception:  # noqa: BLE001 -- e.g. before the first migration
         pass
-    from app.services import claude_jobs
-    claude_jobs_task = asyncio.create_task(claude_jobs.run())
-    render_sweep_task = asyncio.create_task(_file_loose_renders())
-    from app.services import library_sync
-    library_task = asyncio.create_task(library_sync.run())   # every video in videos/ shows up in the app, and plays locally
-    from app.services import edit_worker
-    edit_task = asyncio.create_task(edit_worker.run())   # Studio page: renders scene clips asked for by Claude
-    from app.services import app_health
-    health_task = asyncio.create_task(app_health.run())   # edit_queue/_app_health.json for Claude (cli.py doctor)
+    from app.services import claude_jobs, library_sync, edit_worker, app_health
+    tasks += [
+        asyncio.create_task(_supervised("claude_jobs", claude_jobs.run)),
+        asyncio.create_task(_supervised("render_sweep", _file_loose_renders)),
+        asyncio.create_task(_supervised("library_sync", library_sync.run)),   # every video in videos/ shows up in the app, and plays locally
+        asyncio.create_task(_supervised("edit_worker", edit_worker.run)),     # Studio page: renders scene clips asked for by Claude
+        asyncio.create_task(_supervised("app_health", app_health.run)),       # edit_queue/_app_health.json for Claude (cli.py doctor)
+    ]
     yield
-    health_task.cancel()
-    library_task.cancel()
-    edit_task.cancel()
-    render_sweep_task.cancel()
-    claude_jobs_task.cancel()
-    music_task.cancel()
+    for t in tasks:
+        t.cancel()
+    # wait for them to finish cleaning up (edit_worker stops its running render instead of orphaning it)
+    await asyncio.gather(*tasks, return_exceptions=True)
+    try:
+        from app.services import remotion_render
+        await asyncio.to_thread(remotion_render.stop_all)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+async def _supervised(name: str, make) -> None:
+    """Runs one background loop forever: if it ever crashes (or returns), log it and start it again."""
+    log = logging.getLogger("background")
+    while True:
+        try:
+            await make()
+            log.warning("background task %s stopped by itself; starting it again", name)
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001
+            log.exception("background task %s crashed; starting it again in 10s", name)
+        await asyncio.sleep(10)
 
 
 async def _file_loose_renders() -> None:
@@ -73,7 +89,7 @@ app = FastAPI(title="Video Gen Playground API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_URL],
+    allow_origins=list(dict.fromkeys([settings.FRONTEND_URL, "http://localhost:3010", "http://127.0.0.1:3010"])),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

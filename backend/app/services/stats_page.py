@@ -23,7 +23,19 @@ from pathlib import Path
 import httpx
 
 from app.config import get_settings
-from app.services import stats, storage
+from app.services import storage
+
+# app.services.stats (reading YouTube/Instagram numbers) was removed from the app. It is imported only where the
+# numbers are needed (publish / auto_worker), so the Cloudflare helpers here (used by the "deploy_site" job) still work.
+
+
+def _stats_module():
+    try:
+        from app.services import stats  # type: ignore[attr-defined]
+    except ImportError:
+        raise StatsPageError("The stats page can't be built: the video-stats module (app/services/stats.py) "
+                             "is no longer part of the app.") from None
+    return stats
 
 log = logging.getLogger("stats_page")
 TEMPLATE = Path(__file__).with_name("stats_page.html")
@@ -166,6 +178,7 @@ def _numbers_hash(data: dict) -> str:
 async def publish(user_id: str, force_refresh: bool = False) -> str:
     """Refreshes the numbers if they are older than 10 minutes, builds the page, puts it online and returns the link."""
     import time
+    stats = _stats_module()
     async with _LOCK:
         videos = await stats.refresh(user_id, max_age_minutes=10, force=force_refresh, limit=30)
         data = await asyncio.to_thread(lambda: snapshot(videos))
@@ -193,6 +206,7 @@ async def auto_worker() -> None:
                 async with AsyncSessionLocal() as db:
                     user = (await db.execute(select(User).order_by(User.created_at.asc()))).scalars().first()
                 if user:
+                    stats = _stats_module()
                     async with _LOCK:
                         videos = await stats.refresh(user.id, max_age_minutes=50, limit=30)
                         data = await asyncio.to_thread(snapshot, videos)

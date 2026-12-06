@@ -135,7 +135,7 @@ def build_command(tl: dict, folder: Path, render_src: Path | None, out: Path, tm
                 if not font or not txt.get("text"):
                     continue
                 tfile = tmp / f"{c['id']}.txt"
-                tfile.write_text(txt["text"])
+                tfile.write_text(txt["text"], encoding="utf-8")
                 size = int((txt.get("size") or 72) * (tf.get("scale") or 1))
                 box = f":box=1:boxcolor={_color(txt.get('bg'))}:boxborderw={max(8, size // 4)}" if txt.get("bg") else ""
                 alpha = f":alpha={_num(tf.get('opacity', 1))}" if tf.get("opacity", 1) < 1 else ""
@@ -236,7 +236,7 @@ def _render_full(video: str, st: Path) -> Path:
         except subprocess.TimeoutExpired:
             raise RuntimeError(f"animation render timed out after {RENDER_TIMEOUT_S}s and was stopped")
     if r.returncode != 0 or not tmp.exists():
-        raise RuntimeError("animation render failed: " + (e / "logs" / "render_full.log").read_text()[-400:])
+        raise RuntimeError("animation render failed: " + (e / "logs" / "render_full.log").read_text(encoding="utf-8", errors="replace")[-400:])
     tmp.replace(rf)
     return rf
 
@@ -295,16 +295,17 @@ def _remotion(video: str, tl: dict, render_src: Path | None, out: Path, opts: di
     e = edit_dir(video)
     shared = STUDIO / "src" / "studio_timeline" / "shared"
     shared.mkdir(parents=True, exist_ok=True)
-    for f in SHARED:
-        shutil.copyfile(FRONT_STUDIO / f, shared / f)
-    rel = str(video_dir(video).relative_to((PROJECT / "videos").resolve()))
+    for f in SHARED:                                     # tracked in git too; only rewrite when the page's copy changed
+        if not (shared / f).exists() or (shared / f).read_bytes() != (FRONT_STUDIO / f).read_bytes():
+            shutil.copyfile(FRONT_STUDIO / f, shared / f)
+    rel = video_dir(video).relative_to((PROJECT / "videos").resolve()).as_posix()
     base = os.environ.get("STUDIO_BACKEND_URL", "http://127.0.0.1:8010").rstrip("/")
     H = int(tl.get("height") or 1920)
     fps = int(opts.get("fps") or tl.get("fps") or 30)
     scale = (int(opts["height"]) / H) if opts.get("height") else 1.0
     props = {"tl": tl, "urls": _urls(tl, rel, render_src, base), "audioUrls": _audio_urls(video, tl, render_src, rel, base), "scale": scale, "fps": fps}
     pf = e / "export_props.json"
-    pf.write_text(json.dumps(props))
+    pf.write_text(json.dumps(props), encoding="utf-8")
     npx = shutil.which("npx") or "npx"
     crf = "14" if opts.get("quality") == "high" else "18"
     tmp = out.with_name(out.stem + ".rendering.mp4")
@@ -312,10 +313,11 @@ def _remotion(video: str, tl: dict, render_src: Path | None, out: Path, opts: di
     st = e / "full_render.json"
     last = 0.0
     timed_out = threading.Event()
-    with open(e / "logs" / "export_render.log", "w") as log:
+    with open(e / "logs" / "export_render.log", "w", encoding="utf-8") as log:
         p = subprocess.Popen([npx, "remotion", "render", "src/studio_timeline_entry.ts", "StudioTimeline", str(tmp), f"--props={pf}",
                               "--codec", "h264", "--crf", crf, "--gl=angle", "--concurrency", "4"],
-                             cwd=STUDIO, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+                             cwd=STUDIO, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
+                             encoding="utf-8", errors="replace")
         # Watchdog: a hang with no output (the per-line loop below never times out on its own) still gets killed.
         watchdog = threading.Timer(RENDER_TIMEOUT_S, lambda: (timed_out.set(), p.kill()))
         watchdog.daemon = True
@@ -338,7 +340,7 @@ def _remotion(video: str, tl: dict, render_src: Path | None, out: Path, opts: di
     if timed_out.is_set():
         raise RuntimeError(f"export render timed out after {RENDER_TIMEOUT_S}s and was stopped")
     if r.returncode != 0 or not tmp.exists():
-        raise RuntimeError("render failed: " + (e / "logs" / "export_render.log").read_text()[-500:])
+        raise RuntimeError("render failed: " + (e / "logs" / "export_render.log").read_text(encoding="utf-8", errors="replace")[-500:])
     tmp.replace(out)
 
 
@@ -366,10 +368,10 @@ def export(video: str) -> None:
             write(st, {"state": "rendering", "step": "Building the final video (basic)", "at": time.time()})
             tmp = e / "export_tmp"
             shutil.rmtree(tmp, ignore_errors=True)
-            tmp.mkdir()
+            tmp.mkdir(exist_ok=True)                         # the Mac folder blocks deletes: rmtree may leave it there
             cmd = build_command(tl, d, render_src, out, tmp)
-            (e / "logs" / "export_cmd.json").write_text(json.dumps(cmd, indent=1))
-            r = subprocess.run(cmd, capture_output=True, text=True)
+            (e / "logs" / "export_cmd.json").write_text(json.dumps(cmd, indent=1), encoding="utf-8")
+            r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
             if r.returncode != 0 or not out.exists():
                 raise RuntimeError("ffmpeg: " + r.stderr[-600:])
         write(st, {"state": "rendering", "step": "Filing the new version", "at": time.time()})

@@ -69,7 +69,7 @@ async def generate(
     keys = []
     for image_bytes in images:
         key = storage.new_key("images", payload.output_format, name_hint=payload.prompt)
-        storage.save_bytes(key, image_bytes)
+        await asyncio.to_thread(storage.save_bytes, key, image_bytes)
         keys.append(key)
 
     row.file_urls = keys

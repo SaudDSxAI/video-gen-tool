@@ -2,11 +2,42 @@
 /** The player canvas: draws renderPlan() (look.ts) with real <video>/<img>/text elements. Same plan as the export. */
 import { useMemo } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { type Timeline, end } from "./model";
+import { type Timeline, LAYER_FX, end } from "./model";
 import { type PlanItem, drawWindow, renderPlan } from "./look";
-import { fontFaceCss } from "./fonts";
 
 export const studioFileUrl = (p: string) => `/api/studio-files/${p.split("/").map(encodeURIComponent).join("/")}`;
+
+type Item = PlanItem & { parked?: boolean };
+const PARKED_BOX: CSSProperties = { position: "absolute", left: 0, top: 0, width: 2, height: 2, opacity: 0, pointerEvents: "none", overflow: "hidden" };
+const PARKED_INNER: CSSProperties = { width: "100%", height: "100%" };
+
+/**
+ * renderPlan() lists only what is visible now. If we drew just that, React would build a NEW <video> element at every
+ * cut (and rebuild all of them whenever an effect/filter layer starts, because those wrap the layers below), which is
+ * what made playback stutter at cuts. So the stage keeps a stable layout:
+ *  - every effect / filter / adjustment layer on a shown track is always drawn as a wrapper (empty style when inactive),
+ *    so the nesting never changes while playing;
+ *  - videos that start within 2.5 s (or just ended) are drawn in the exact place they will occupy, parked invisibly on
+ *    their first frame, so becoming visible is only a style change on the same element.
+ */
+function stablePlan(tl: Timeline, t: number, k: number): Item[] {
+  const plan = renderPlan(tl, t, k);
+  const byKey = new Map(plan.map((p) => [p.key, p]));
+  const out: Item[] = plan.filter((p) => p.kind === "fill" || (p.kind === "media" && p.bg));
+  for (const tr of tl.tracks.filter((x) => x.kind === "video").reverse()) {
+    if (tr.hidden) continue;
+    for (const c of tr.clips) {
+      const live = byKey.get(c.id);
+      if (live) { out.push(live); continue; }
+      if (LAYER_FX.includes(c.media)) { out.push({ kind: "wrap", clip: c, key: c.id, style: {}, overlays: [] }); continue; }
+      if (c.media !== "video" || !c.src) continue;
+      const [w0] = drawWindow(tr, c);
+      const soon = (w0 > t && w0 - t < 2.5) || (t >= end(c) && t - end(c) < 0.3);
+      if (soon) out.push({ kind: "media", clip: c, track: tr, key: c.id, srcT: 0, box: PARKED_BOX, inner: PARKED_INNER, parked: true });
+    }
+  }
+  return out;
+}
 
 export function Stage({ tl, t, k, urlOf, refFor, selected, onPick, onHandle }: {
   tl: Timeline; t: number; k: number;
@@ -16,27 +47,14 @@ export function Stage({ tl, t, k, urlOf, refFor, selected, onPick, onHandle }: {
   onPick: (id: string | null, e: React.PointerEvent) => void;
   onHandle: (kind: "scale" | "rotate", e: React.PointerEvent) => void;
 }) {
-  const plan = useMemo(() => renderPlan(tl, t, k), [tl, t, k]);
-  const fonts = useMemo(() => fontFaceCss(studioFileUrl), []);
-  const shown = new Set(plan.filter((p) => p.kind === "media").map((p) => p.key));
-  // videos that start within 2.5 s: mounted now, parked on their first frame
-  const soon: { key: string; src: string }[] = [];
-  for (const tr of tl.tracks) {
-    if (tr.kind !== "video" || tr.hidden) continue;
-    for (const c of tr.clips) {
-      if (c.media !== "video" || !c.src || shown.has(c.id)) continue;
-      const [w0] = drawWindow(tr, c);
-      if (w0 > t && w0 - t < 2.5) soon.push({ key: c.id, src: c.src });
-      else if (t >= end(c) && t - end(c) < 0.3) soon.push({ key: c.id, src: c.src });
-    }
-  }
+  const plan = useMemo(() => stablePlan(tl, t, k), [tl, t, k]);
 
   let children: ReactNode[] = [];
   const sel = new Set(selected);
   let frame: ReactNode = null;
   for (const it of plan) children = draw(it, children);
 
-  function draw(it: PlanItem, acc: ReactNode[]): ReactNode[] {
+  function draw(it: Item, acc: ReactNode[]): ReactNode[] {
     if (it.kind === "fill") return [...acc, <div key={it.key} style={it.style} />];
     if (it.kind === "wrap") {
       return [
@@ -44,7 +62,7 @@ export function Stage({ tl, t, k, urlOf, refFor, selected, onPick, onHandle }: {
         ...it.overlays.map((o, i) => <div key={`${it.key}-o${i}`} style={o} />),
       ];
     }
-    const isSel = sel.has(it.clip.id) && !(it.kind === "media" && it.bg);
+    const isSel = !it.parked && sel.has(it.clip.id) && !(it.kind === "media" && it.bg);
     // the selection frame copies the layer's box (position / size / rotation / scale) without its look
     const plain = (b: CSSProperties): CSSProperties => ({ position: "absolute", left: b.left, top: b.top, width: b.width, height: b.height, transform: b.transform });
     if (it.kind === "text") {
@@ -66,28 +84,24 @@ export function Stage({ tl, t, k, urlOf, refFor, selected, onPick, onHandle }: {
         <Handles onHandle={onHandle} />
       </div>
     );
+    const pickable = !it.bg && !it.parked;
     const media = c.media === "image"
       ? <img src={urlOf(c.src!)} alt="" draggable={false} style={it.inner} />
       : <video ref={refFor(it.key)} src={urlOf(c.src!)} playsInline preload="auto" muted style={it.inner} />;
     return [...acc, (
-      <div key={it.key} data-clip={it.bg ? undefined : c.id} style={{ ...it.box, cursor: it.bg ? "default" : "move" }}
-        onPointerDown={(e) => { if (!it.bg) onPick(c.id, e); }}>
+      <div key={it.key} data-clip={pickable ? c.id : undefined} style={{ ...it.box, cursor: pickable ? "move" : "default" }}
+        onPointerDown={(e) => { if (pickable) onPick(c.id, e); }}>
         {media}
       </div>
     )];
   }
 
+  // (the font CSS is injected once by the Studio page)
   return (
-    <>
-      <style>{fonts}</style>
-      <div className="absolute inset-0 overflow-hidden" onPointerDown={(e) => { if (e.target === e.currentTarget) onPick(null, e); }}>
-        {children}
-        {frame}
-        {soon.map((s) => (
-          <video key={s.key} ref={refFor(s.key)} src={urlOf(s.src)} playsInline preload="auto" muted style={{ position: "absolute", width: 2, height: 2, opacity: 0, pointerEvents: "none" }} />
-        ))}
-      </div>
-    </>
+    <div className="absolute inset-0 overflow-hidden" onPointerDown={(e) => { if (e.target === e.currentTarget) onPick(null, e); }}>
+      {children}
+      {frame}
+    </div>
   );
 }
 

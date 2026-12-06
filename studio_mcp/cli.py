@@ -7,7 +7,7 @@
   python3 studio_mcp/cli.py status <video>              -> render states
   python3 studio_mcp/cli.py stop   <video>              -> marks the session as not listening
   python3 studio_mcp/cli.py final  <video>              -> final full-quality render on the Mac (the video's render.sh)
-  python3 studio_mcp/cli.py waves  <video>              -> sound waves of map.json "layers" (voice / sfx / music files) for the Studio page
+  python3 studio_mcp/cli.py waves  <video>              -> sound waves of the audio clips in edit/timeline.json -> edit/layers.json
   python3 studio_mcp/cli.py steps  <video>              -> start the progress list (idea, facts, script, style, voice, scenes, final)
   python3 studio_mcp/cli.py step   <video> <id> <state> [note] [--file f ...]
         state: waiting | working | done | needs_you | failed. Files (stills, samples, script...) show on the Studio page at once.
@@ -33,13 +33,21 @@ PROJECT (2 Dec 2026; every command prints JSON with "ok" and a clear "error"):
   commit   <video> "<what changed>"   -> saves them: refuses if Saud changed the same file in the app meanwhile,
                                           takes an undo point first. NEVER write edit/*.json directly."""
 import json
+import secrets
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import project as P  # noqa: E402
-from common import MEMORY, QUEUE, edit_dir, heartbeat, read, renders, scenes_cfg, set_render, video_dir, write  # noqa: E402
+from common import (MEMORY, QUEUE, UnreadableFile, edit_dir, heartbeat, peek, read, renders, scenes_cfg,  # noqa: E402
+                    set_render, video_dir, write)
+
+
+def _request_id() -> str:
+    """Render request file name: unique even for two requests in the same second (same format as the backend)."""
+    return datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(3)
 
 CH = {"Easy Go": "CHANNEL_EASY_GO.md", "Saud Ahmad": "CHANNEL_SAUD_AHMAD.md", "LearnDigit": "CHANNEL_LEARNDIGIT.md",
       "General": "CHANNEL_GENERAL.md"}
@@ -50,7 +58,7 @@ def pending(video):
     for f in sorted(QUEUE.glob("*.json")) if QUEUE.exists() else []:
         if f.name.startswith("_"):
             continue
-        c = read(f)
+        c = peek(f)
         if c and c.get("id") and c.get("status") == "pending" and (video == "any" or c.get("video") == video):
             out.append(f)
     return out
@@ -70,7 +78,7 @@ def app_check():
 def history_tail(v, n=5):
     f = edit_dir(v) / "render_history.jsonl"
     out = []
-    for line in (f.read_text().splitlines()[-n:] if f.exists() else []):
+    for line in (f.read_text(encoding="utf-8", errors="replace").splitlines()[-n:] if f.exists() else []):
         try:
             out.append(json.loads(line))
         except ValueError:
@@ -89,7 +97,7 @@ def doctor(_args=None):
               "studio/claude_memory/channels.json", "backend/.env"):
         if not (PROJECT / f).exists():
             problems.append(f"{f} is missing")
-    h = read(QUEUE / "_app_health.json")
+    h = peek(QUEUE / "_app_health.json")
     age = time.time() - h["at"] if h and h.get("at") else None
     running = age is not None and age < 60
     out = {"ok": False, "app_running": running}
@@ -177,6 +185,14 @@ PROJECT_CMDS = {
 
 
 def main():
+    try:
+        _main()
+    except UnreadableFile as ex:                         # a broken JSON file: report it, never write over it
+        print(json.dumps({"ok": False, "error": str(ex)}, indent=1))
+        sys.exit(1)
+
+
+def _main():
     a = sys.argv[1:]
     cmd = a[0] if a else ""
     if cmd in PROJECT_CMDS:
@@ -220,54 +236,71 @@ def main():
         for sid in ids:
             set_render(v, sid, state="queued")
         rq = QUEUE / "render_requests"; rq.mkdir(parents=True, exist_ok=True)
-        rid = time.strftime("%Y%m%d-%H%M%S")
-        write(rq / f"{rid}.json", {"video": v, "scenes": ids, "scale": 0.5, "created": time.time()})
+        write(rq / f"{_request_id()}.json", {"video": v, "scenes": ids, "scale": 0.5, "created": time.time()})
         print(json.dumps({"ok": True, "queued": ids, **app_check()}))
     elif cmd == "final":
         v = a[1]
         rq = QUEUE / "render_requests"; rq.mkdir(parents=True, exist_ok=True)
         write(edit_dir(v) / "full_render.json", {"state": "queued", "at": time.time()})
-        write(rq / f"{time.strftime('%Y%m%d-%H%M%S')}-final.json", {"video": v, "full": True, "created": time.time()})
+        write(rq / f"{_request_id()}-final.json", {"video": v, "full": True, "created": time.time()})
         print(json.dumps({"ok": True, "queued": "final render", **app_check()}))
     elif cmd == "status":
-        print(json.dumps({"scenes": renders(a[1]), "preview": read(edit_dir(a[1]) / "preview_status.json"),
-                          "final": read(edit_dir(a[1]) / "full_render.json"), "recent_renders": history_tail(a[1]),
+        print(json.dumps({"scenes": renders(a[1]), "preview": peek(edit_dir(a[1]) / "preview_status.json"),
+                          "final": peek(edit_dir(a[1]) / "full_render.json"), "recent_renders": history_tail(a[1]),
                           **app_check()}, indent=1))
     elif cmd == "waves":
         # Sound waves + browser stems for every clip in edit/timeline.json (voice / music / sfx).
         import shutil, subprocess, struct
         from common import PROJECT, STUDIO
-        v = a[1]; e = edit_dir(v)
+        v = a[1]; e = edit_dir(v); vd = video_dir(v)
+        vroot = (PROJECT / "videos").resolve()
         tl = read(e / "timeline.json", {}) or {}
-        studio_rel = (scenes_cfg(v).get("remotion") or {}).get("timeline_file")
-        base_dir = STUDIO / "public" if studio_rel else PROJECT
         out = []
         stems = e / "stems"; stems.mkdir(exist_ok=True)
-        for track, clips in (tl.get("clips") or {}).items():
-            for c in clips or []:
-                if not c.get("file"):
+        # (track kind, clip, source file, needs a copy into stems/) -- v2 "tracks" (current), v1 "clips" (old files)
+        items = []
+        if tl.get("v") == 2 or "tracks" in tl:
+            for tr in tl.get("tracks") or []:
+                if tr.get("kind") != "audio":
                     continue
-                f = base_dir / c["file"]
-                if not f.exists():
-                    f = PROJECT / c["file"]
-                if not f.exists():
-                    continue
-                r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ac", "1", "-ar", "1000", "-f", "s16le", "-"], capture_output=True)
-                n = len(r.stdout) // 2
-                if not n:
-                    continue
-                vals = struct.unpack(f"<{n}h", r.stdout[: n * 2])
-                step = 50                                   # 20 points per second
-                peaks = [round(max(abs(x) for x in vals[i:i + step]) / 32768, 3) for i in range(0, len(vals), step)]
-                mx = max(peaks) or 1
+                for c in tr.get("clips") or []:
+                    src = c.get("src")
+                    if c.get("media") == "audio" and src and src != "@render" and "start" in c and "dur" in c:
+                        items.append((tr.get("name") or tr.get("id") or "audio", c, (vd / src).resolve(), False,
+                                      float(c["start"]), float(c["start"]) + float(c["dur"])))
+        else:
+            studio_rel = (scenes_cfg(v).get("remotion") or {}).get("timeline_file")
+            base_dir = STUDIO / "public" if studio_rel else PROJECT
+            for track, clips in (tl.get("clips") or {}).items():
+                for c in clips or []:
+                    if not c.get("file"):
+                        continue
+                    f = base_dir / c["file"]
+                    if not f.exists():
+                        f = PROJECT / c["file"]
+                    items.append((track, c, f, True, c["start"], c["end"]))
+        for track, c, f, copy, start, end in items:
+            if not f.exists():
+                continue
+            r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ac", "1", "-ar", "1000", "-f", "s16le", "-"], capture_output=True)
+            n = len(r.stdout) // 2
+            if not n:
+                continue
+            vals = struct.unpack(f"<{n}h", r.stdout[: n * 2])
+            step = 50                                   # 20 points per second
+            peaks = [round(max(abs(x) for x in vals[i:i + step]) / 32768, 3) for i in range(0, len(vals), step)]
+            mx = max(peaks) or 1
+            stem = f
+            if copy or vroot not in f.parents:          # browser can only load files inside videos/
                 stem = stems / f"{c['id']}{f.suffix}"
-                shutil.copyfile(f, stem)
-                out.append({"id": c["id"], "kind": track, "name": c.get("name", ""), "start": c["start"], "end": c["end"],
-                            "peaks": [round(p / mx, 3) for p in peaks], "file_dur": round(n / 1000, 2),
-                            "url": str(stem.relative_to(PROJECT / "videos")),
-                            "gain": c.get("gain", 1), "fadeIn": c.get("fadeIn", 0), "fadeOut": c.get("fadeOut", 0),
-                            "mute": bool(c.get("mute")), "loop": bool(c.get("loop"))})
-        write(e / "layers.json", out); print(json.dumps([(o["kind"], o["name"], o["end"] - o["start"]) for o in out]))
+                if stem.resolve() != f.resolve():
+                    shutil.copyfile(f, stem)
+            out.append({"id": c["id"], "kind": track, "name": c.get("name", ""), "start": start, "end": end,
+                        "peaks": [round(p / mx, 3) for p in peaks], "file_dur": round(n / 1000, 2),
+                        "url": stem.resolve().relative_to(vroot).as_posix(),
+                        "gain": c.get("gain", 1), "fadeIn": c.get("fadeIn", 0), "fadeOut": c.get("fadeOut", 0),
+                        "mute": bool(c.get("mute")), "loop": bool(c.get("loop"))})
+        write(e / "layers.json", out); print(json.dumps([(o["kind"], o["name"], round(o["end"] - o["start"], 3)) for o in out]))
     elif cmd == "steps":
         v = a[1]
         names = [("idea", "Idea"), ("facts", "Facts checked"), ("script", "Script"), ("style", "Look and style"),
@@ -297,10 +330,10 @@ def main():
                 print("missing file", fp); continue
             src = src.resolve()
             if vroot in src.parents:
-                rel = str(src.relative_to(vroot))
+                rel = src.relative_to(vroot).as_posix()
             else:
                 dst = e / "progress" / sid_ / src.name; dst.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(src, dst)
-                rel = str(dst.resolve().relative_to(vroot))
+                rel = dst.resolve().relative_to(vroot).as_posix()
             fl = st.setdefault("files", [])
             if not any(x["path"] == rel for x in fl):
                 fl.append({"path": rel, "label": src.stem})

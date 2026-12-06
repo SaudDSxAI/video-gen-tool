@@ -83,7 +83,7 @@ def merge_parts(part_files_in_order: list[bytes], gap_ms: int, output_format: st
             lines.append(f"file '{wav_path.as_posix()}'")
             if silence_path is not None and i < len(normalized) - 1:
                 lines.append(f"file '{silence_path.as_posix()}'")
-        list_path.write_text("\n".join(lines))
+        list_path.write_text("\n".join(lines), encoding="utf-8")
 
         merged_wav = workdir / "merged.wav"
         # NOTE: every input is already 24kHz mono pcm_s16le from normalize_wav_bytes, and each one

@@ -12,13 +12,75 @@ import json
 import os
 import shutil
 import subprocess
+import threading
+import time
+import uuid
 import wave
 from pathlib import Path
 
 AUDIO_EXT = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac", ".aiff", ".aif"}
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"}
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
-_ENV = {**os.environ, "PATH": os.environ.get("PATH", "") + ":/opt/homebrew/bin:/usr/local/bin"}
+_ENV = {**os.environ, "PATH": os.pathsep.join([os.environ.get("PATH", ""), "/opt/homebrew/bin", "/usr/local/bin"])}
+
+
+class TimelineReadError(Exception):
+    """edit/timeline.json exists but could not be read. The file is kept as it is (never replaced by an empty one)."""
+
+
+# one lock per timeline file: the rev check + write of a save, and a first-time migration, never interleave
+_LOCKS: dict[str, threading.Lock] = {}
+_LOCKS_GUARD = threading.Lock()
+
+
+def lock_for(f: Path) -> threading.Lock:
+    key = str(f.resolve())
+    with _LOCKS_GUARD:
+        return _LOCKS.setdefault(key, threading.Lock())
+
+
+def write_json_atomic(p: Path, data) -> None:
+    """Write JSON through a unique temp file in the same folder + os.replace, so a reader never sees half a file."""
+    tmp = p.with_name(f".{p.name}.{uuid.uuid4().hex[:8]}.tmp")
+    try:
+        tmp.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        os.replace(tmp, p)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def read_timeline_file(f: Path, tries: int = 5, delay: float = 0.1):
+    """The parsed timeline.json, or None when there is no file (or it stays empty). A file that exists but cannot be
+    read/parsed (e.g. caught half-written) is retried briefly; if it still fails, it is backed up once as
+    timeline.json.corrupt-<mtime> and TimelineReadError is raised -- the file itself is left untouched."""
+    last: Exception | None = None
+    for n in range(tries):
+        try:
+            txt = f.read_text(encoding="utf-8-sig")
+        except FileNotFoundError:
+            return None
+        except (OSError, UnicodeDecodeError) as exc:
+            last = exc
+        else:
+            if not txt.strip():
+                last = None          # empty: maybe being written right now
+            else:
+                try:
+                    return json.loads(txt)
+                except ValueError as exc:
+                    last = exc
+        if n + 1 < tries:
+            time.sleep(delay)
+    if last is None:
+        return None                  # stayed empty: nothing to lose, treat as no timeline
+    try:
+        bak = f.with_name(f"{f.name}.corrupt-{int(f.stat().st_mtime)}")
+        if not bak.exists():
+            shutil.copyfile(f, bak)
+    except OSError:
+        pass
+    raise TimelineReadError(f"edit/timeline.json could not be read ({type(last).__name__}: {last}). "
+                            "The file was kept (a copy is next to it as timeline.json.corrupt-*); fix it or try again.")
 
 
 def media_of(name: str) -> str | None:
@@ -131,7 +193,7 @@ def migrate(d: Path, old: dict | None, cfg: dict, total: float, studio_public: P
             for x, y in segments(a, b):
                 if y - x < 0.02:
                     continue
-                piece = {"id": f"{c['id']}_{len(pieces)}", "media": "audio", "src": str(src.relative_to(d)),
+                piece = {"id": f"{c['id']}_{len(pieces)}", "media": "audio", "src": src.relative_to(d).as_posix(),
                          "name": c.get("name") or c["id"], "start": r3(to_disp(x)), "dur": r3(y - x), "in": r3(s0 + (x - a)),
                          "gain": c.get("gain", 1), "fadeIn": c.get("fadeIn", 0), "fadeOut": c.get("fadeOut", 0),
                          "mute": bool(c.get("mute")), "loop": bool(c.get("loop"))}
@@ -157,21 +219,38 @@ def migrate(d: Path, old: dict | None, cfg: dict, total: float, studio_public: P
 def load(d: Path, cfg: dict, total: float, studio_public: Path) -> dict:
     """edit/timeline.json as v2 (migrating and saving once if needed)."""
     f = d / "edit" / "timeline.json"
-    try:
-        cur = json.loads(f.read_text())
-    except Exception:  # noqa: BLE001
-        cur = None
+    cur = read_timeline_file(f)   # raises TimelineReadError (file kept) if it exists but can't be read
     if isinstance(cur, dict) and cur.get("v") == 2:
         return cur
-    tl = migrate(d, cur, cfg, total, studio_public)
-    if not cur and total > 0:
-        # a video that never had a timeline: its render already holds all its sound
-        for c in tl["tracks"][0]["clips"]:
-            c["mute"] = False
-    f.parent.mkdir(parents=True, exist_ok=True)
-    if cur:
-        (d / "edit" / "timeline_v1.json").write_text(json.dumps(cur, indent=1))
-    tmp = f.with_name(f.name + ".tmp")
-    tmp.write_text(json.dumps(tl, indent=1))
-    tmp.replace(f)
+    with lock_for(f):
+        cur = read_timeline_file(f)          # again under the lock: a save may have just written it
+        if isinstance(cur, dict) and cur.get("v") == 2:
+            return cur
+        if cur is not None and not (isinstance(cur, dict) and cur.get("v") in (None, 1)):
+            raise TimelineReadError(f"edit/timeline.json is not a timeline this app knows (v={cur.get('v') if isinstance(cur, dict) else type(cur).__name__}); it was kept as it is.")
+        tl = migrate(d, cur, cfg, total, studio_public)
+        if not cur and total > 0:
+            # a video that never had a timeline: its render already holds all its sound
+            for c in tl["tracks"][0]["clips"]:
+                c["mute"] = False
+        f.parent.mkdir(parents=True, exist_ok=True)
+        if cur:
+            write_json_atomic(d / "edit" / "timeline_v1.json", cur)
+        write_json_atomic(f, tl)
     return tl
+
+
+def save_checked(f: Path, timeline: dict, rev: int) -> int | None:
+    """Save a v2 timeline if `rev` matches the saved one (checked and written under the file's lock).
+    Returns the new rev, or None on a rev conflict. Raises TimelineReadError if the saved file can't be read."""
+    with lock_for(f):
+        cur = read_timeline_file(f)
+        cur_rev = int((cur or {}).get("rev") or 0) if isinstance(cur, dict) or cur is None else None
+        if cur_rev is None:
+            raise TimelineReadError("edit/timeline.json is not a timeline this app knows; it was kept as it is.")
+        if rev != cur_rev:
+            return None
+        tl = {**timeline, "v": 2, "rev": cur_rev + 1}
+        f.parent.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(f, tl)
+        return tl["rev"]

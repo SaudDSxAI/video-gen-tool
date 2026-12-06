@@ -144,27 +144,40 @@ if [[ ! -f "$DEPS_MARKER" ]] || [[ requirements.txt -nt "$DEPS_MARKER" ]]; then
   fi
 fi
 
-# Animated video engine (Remotion). Optional: if anything here fails, videos are made in the classic style.
-REMOTION_DIR="$SCRIPT_DIR/remotion"
+# Video render engine (Remotion, in studio/). Optional for starting the app: if anything here fails, the app
+# still starts, but scene renders / exports fail until it is installed (cli.py doctor reports it).
+REMOTION_DIR="$SCRIPT_DIR/studio"
 if [[ -f "$REMOTION_DIR/package.json" ]]; then
   if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
-    REMOTION_MARKER="$RUN_DIR/.remotion_installed"
+    REMOTION_MARKER="$RUN_DIR/.studio_deps_installed"
     if [[ ! -d "$REMOTION_DIR/node_modules" ]] || [[ ! -f "$REMOTION_MARKER" ]] || [[ "$REMOTION_DIR/package.json" -nt "$REMOTION_MARKER" ]]; then
-      echo "Installing the animated video engine (first run only, a few minutes)..."
+      echo "Installing the video render engine in studio/ (first run only, a few minutes)..."
       if (cd "$REMOTION_DIR" && npm install --no-audit --no-fund --loglevel=error && npx remotion browser ensure >/dev/null 2>&1); then
         touch "$REMOTION_MARKER"
       else
-        echo "The animated engine could not be installed (videos will use the classic style). Run start.sh again to retry."
+        echo "The video render engine could not be installed (the app still starts; renders will fail). Run start.sh again to retry."
       fi
     fi
   else
-    echo "Node.js was not found, so videos will use the classic style. Install Node.js 20 or newer for animated videos."
+    echo "Node.js was not found, so videos cannot be rendered. Install Node.js 20 or newer, then run start.sh again."
   fi
 fi
 
 if [[ ! -f ".env" ]]; then
-  echo "No backend/.env yet -- creating one from .env.example. Edit backend/.env with your real values."
-  cp .env.example .env
+  # Never copy .env.example here: it is for a hosted deploy (Postgres URL, ENV=production) and breaks a local start.
+  echo "No backend/.env yet -- creating a local one. Add your OPENAI_API_KEY and ELEVENLABS_API_KEY to backend/.env."
+  JWT_RANDOM="$(openssl rand -hex 32 2>/dev/null || "$PYTHON_BIN" -c 'import secrets; print(secrets.token_hex(32))')"
+  OLD_UMASK="$(umask)"
+  umask 077
+  cat > .env <<EOF
+ENV=development
+DATABASE_URL=sqlite+aiosqlite:///./local_dev.db
+FRONTEND_URL=http://localhost:$FRONTEND_PORT
+JWT_SECRET=$JWT_RANDOM
+OPENAI_API_KEY=
+ELEVENLABS_API_KEY=
+EOF
+  umask "$OLD_UMASK"
 fi
 
 set -a

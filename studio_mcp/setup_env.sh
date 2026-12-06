@@ -15,4 +15,4 @@ for try in 1 2 3; do
   "$V/bin/pip" install --progress-bar on --retries 5 --timeout 60 --only-binary=:all: "mcp>=1.2,<2" && exit 0
   echo "Download broke (try $try of 3), trying again..."; sleep 3
 done
-echo "pip install failed 3 times: check the internet connection, then press Start Claude again."; exit 1
+echo "pip install failed 3 times: check the internet connection, then run: bash studio_mcp/setup_env.sh"; exit 1

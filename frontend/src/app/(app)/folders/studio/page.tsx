@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft, ArrowLeftToLine, ArrowRightToLine, ChevronDown, Copy, Diamond, Download, Eye, EyeOff, FlipHorizontal2, Flag,
@@ -8,11 +8,11 @@ import {
   Snowflake, Sparkles, Sticker, Trash2, Type, Undo2, Unlock, Video, Volume2, VolumeX, Wand2, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ApiError } from "@/lib/api";
+import { ApiError, api } from "@/lib/api";
 import { folderFileUrl } from "@/hooks/use-video-folders";
 import { rememberRecent } from "@/lib/video-nav";
 import {
-  useClipOp, useEditState, useFreeze, useImportFile, useLibraryUse, useRecordVoice, useSaveTimeline, useStartFinal,
+  useClipOp, useEditState, useFreeze, useImportFile, useLibraryUse, useRecordVoice, useStartFinal,
   type EditState, type ExportOptions,
 } from "@/hooks/use-edit";
 import {
@@ -21,6 +21,7 @@ import {
   trimToPlayhead, uid,
 } from "./model";
 import { Player } from "./engine";
+import { Clock, useClock, useClockThrottled } from "./clock";
 import { fmtTC, PEAKS_PER_S, probeDuration, usePeaks, useThumbs } from "./media";
 import { DRAG_MIME, LeftPanel, type DragItem } from "./left-panel";
 import { Inspector, type ClipOps } from "./inspector";
@@ -53,13 +54,28 @@ type Ghost = { id: string; start: number; dur: number; target: string | "new-top
 function Studio({ path }: { path: string }) {
   const { data, isLoading, error, refetch } = useEditState(path);
   if (isLoading) return <div className="capcut flex h-screen items-center justify-center bg-bg text-sm text-text-muted">Loading…</div>;
-  if (error || !data) return <div className="capcut flex h-screen items-center justify-center bg-bg text-sm text-danger">This video was not found.</div>;
-  return <Editor data={data} path={path} refetch={refetch} />;
+  // React Query keeps `data` when a background poll fails (e.g. the backend restarting). Only show an error page when
+  // there is nothing to edit at all -- never unmount the editor (and lose unsaved edits + undo) because of one failed poll.
+  if (!data) {
+    const missing = error instanceof ApiError && (error.status === 404 || error.status === 400);
+    return (
+      <div className="capcut flex h-screen flex-col items-center justify-center gap-3 bg-bg text-sm">
+        <p className={missing ? "text-danger" : "text-text-muted"}>
+          {missing ? "This video was not found."
+            : error instanceof ApiError && error.status === 503 ? error.message   // e.g. timeline.json could not be read (file kept)
+            : "Can't reach the app right now -- retrying…"}
+        </p>
+        <button onClick={() => void refetch()} className="rounded-[5px] bg-white/[0.07] px-3 py-1.5 text-[13px] text-text hover:bg-white/10">Try again</button>
+      </div>
+    );
+  }
+  return <Editor data={data} path={path} refetch={refetch} offline={!!error} />;
 }
 
-function Editor({ data, path, refetch }: { data: EditState; path: string; refetch: () => void }) {
+type Refetch = () => Promise<{ data?: EditState }>;
+
+function Editor({ data, path, refetch, offline }: { data: EditState; path: string; refetch: Refetch; offline: boolean }) {
   const router = useRouter();
-  const save = useSaveTimeline(path);
   const startFinal = useStartFinal(path);
   const doImport = useImportFile(path);
   const libUse = useLibraryUse(path);
@@ -93,20 +109,62 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
   const doUndo = () => { const prev = undoStack.current.pop(); if (!prev) return; redoStack.current.push(tlRef.current); lastKey.current = null; setTl(prev); bump((n) => n + 1); };
   const doRedo = () => { const nx = redoStack.current.pop(); if (!nx) return; undoStack.current.push(tlRef.current); lastKey.current = null; setTl(nx); bump((n) => n + 1); };
 
-  const saving = useRef(false);
-  const flush = async () => {
-    if (saving.current || !dirty.current) return;
-    saving.current = true;
+  // Autosave: 600 ms after the last change. One save at a time; edits made while a save runs are saved right after.
+  // Network/server errors retry with backoff (1 s, 2 s, 4 s ... 15 s); a rejected save (4xx) stops and says why.
+  // Leaving the page or closing the tab sends the last change with keepalive, and the browser asks before closing
+  // while something is unsaved. Export waits for the save first, so it never renders an older timeline.
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "error">("idle");
+  const inflight = useRef<Promise<void> | null>(null);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const fails = useRef(0);
+  const alive = useRef(true);
+  const putTimeline = (body: Timeline, keepalive = false) =>
+    api.put<{ saved: boolean; rev: number }>("/edit/timeline", { path, timeline: body, rev: rev.current }, keepalive ? { keepalive: true } : {});
+  /** another writer (Claude, another window) saved first: show their version, keep ours one Undo away. */
+  const takeServer = async () => {
+    const r = await refetch().catch(() => null);
+    const srv = r?.data?.timeline;
+    if (!srv) return;
+    undoStack.current = [...undoStack.current.slice(-80), tlRef.current]; redoStack.current = [];
+    rev.current = srv.rev ?? 0; dirty.current = false; lastKey.current = null;
+    tlRef.current = asV2(srv); setTlRaw(tlRef.current); bump((n) => n + 1);
+    setNote("This video was changed by Claude or another window -- showing the newest version. Undo (Cmd+Z) brings your edit back.");
+  };
+  const flush = async (): Promise<boolean> => {
+    clearTimeout(retryTimer.current);
+    while (inflight.current) await inflight.current;
+    if (!dirty.current) return true;
     const body = tlRef.current;
-    try {
-      const r = await save.mutateAsync({ timeline: body, rev: rev.current });
-      rev.current = r.rev; setSavedAt(Date.now());
-      if (tlRef.current === body) dirty.current = false;
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 409) { dirty.current = false; setNote("This video was changed in another window -- loaded the newest version."); refetch(); }
-      else setNote("Could not save. Check that the app is running.");
-    } finally { saving.current = false; }
-    if (dirty.current) setTimeout(() => void flush(), 300);
+    const res = { ok: false };
+    const run = (async () => {
+      setSaveState("saving");
+      try {
+        const r = await putTimeline(body);
+        rev.current = r.rev; fails.current = 0; res.ok = true;
+        if (tlRef.current === body) dirty.current = false;
+        setSavedAt(Date.now()); setSaveState("idle");
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 409) { setSaveState("idle"); await takeServer(); return; }
+        setSaveState("error");
+        if (e instanceof ApiError && e.status >= 400 && e.status < 500) { setNote(`Could not save: ${e.message}`); return; }
+        fails.current += 1;
+        const wait = Math.min(15000, 1000 * 2 ** (fails.current - 1));
+        setNote(`Not saved yet -- the app is not answering. Retrying in ${Math.round(wait / 1000)} s…`);
+        if (alive.current) retryTimer.current = setTimeout(() => void flush(), wait);
+      }
+    })();
+    inflight.current = run;
+    try { await run; } finally { inflight.current = null; }
+    if (res.ok && dirty.current && alive.current) retryTimer.current = setTimeout(() => void flush(), 300);
+    return res.ok && !dirty.current;
+  };
+  /** save everything now (used before Export). false = could not save the latest version. */
+  const flushAll = async () => {
+    for (let i = 0; i < 5 && dirty.current; i++) {
+      const before = tlRef.current;
+      if (!(await flush()) && dirty.current && tlRef.current === before) return false;
+    }
+    return !dirty.current;
   };
   useEffect(() => {
     if (!dirty.current) return;
@@ -114,8 +172,24 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
     return () => clearTimeout(id);
   }, [tl]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
+    alive.current = true;
+    const onUnload = (e: BeforeUnloadEvent) => {
+      if (!dirty.current) return;
+      void putTimeline(tlRef.current, true).catch(() => {});
+      e.preventDefault(); e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onUnload);
+    return () => {
+      alive.current = false;
+      window.removeEventListener("beforeunload", onUnload);
+      clearTimeout(retryTimer.current);
+      // leaving the Studio inside the app (Back button): send the last change, don't wait for the 600 ms timer
+      void (inflight.current ?? Promise.resolve()).then(() => { if (dirty.current) return putTimeline(tlRef.current, true); }).catch(() => {});
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
     const srv = data.timeline;
-    if (srv && (srv.rev ?? 0) > rev.current && !dirty.current && !saving.current) {
+    if (srv && (srv.rev ?? 0) > rev.current && !dirty.current && !inflight.current) {
       rev.current = srv.rev ?? 0; tlRef.current = asV2(srv); setTlRaw(tlRef.current);
     }
   }, [data.timeline]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -134,10 +208,12 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
     (src: string) => (src === RENDER ? renderUrl : `${folderFileUrl(`${rel}/${src}`)}?v=${data.assets_v ?? 0}`),
     [renderUrl, rel, data.assets_v],
   );
-  const [t, setT] = useState(0);
+  const clockRef = useRef<Clock | null>(null);
+  if (!clockRef.current) clockRef.current = new Clock();
+  const clock = clockRef.current;
   const [playing, setPlaying] = useState(false);
   const player = useRef<Player | null>(null);
-  if (!player.current) player.current = new Player(tl, urlOf, setT, setPlaying);
+  if (!player.current) player.current = new Player(tl, urlOf, clock.set, setPlaying);
   useEffect(() => { player.current?.setUrlOf(urlOf); }, [urlOf]);
   useEffect(() => () => player.current?.close(), []);
   useEffect(() => { player.current?.setTimeline(tl); }, [tl]);
@@ -157,14 +233,16 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
   const primary = sel.length ? sel[sel.length - 1] : null;
   const selF = primary ? findClip(tl, primary) : null;
   const pick = (id: string | null, add = false) => setSel((s) => (id === null ? [] : add ? (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]) : [id]));
-  const editSel = (f: (c: Clip) => Clip, key?: string) => {
-    const cur = primary ? findClip(tlRef.current, primary) : null;
+  /** change one clip by id (async tools use this, so a selection change while they run can't hit the wrong clip). */
+  const editClip = (id: string | null, f: (c: Clip) => Clip, key?: string) => {
+    const cur = id ? findClip(tlRef.current, id) : null;
     if (!cur || cur.track.locked) return;
     let next = normalize(mapClip(tlRef.current, cur.clip.id, f));
     const after = findClip(next, cur.clip.id);
     if (after && !after.track.main && !fits(after.track, after.clip.start, after.clip.dur, after.clip.id)) next = place(next, after.clip, after.track.id, after.clip.start);
     commit(next, key ? `${cur.clip.id}:${key}` : undefined);
   };
+  const editSel = (f: (c: Clip) => Clip, key?: string) => editClip(primary, f, key);
   const editTl = (f: (x: Timeline) => Timeline) => commit(normalize(f(tlRef.current)));
 
   // ---------------- adding things ----------------
@@ -292,12 +370,13 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
     busy,
     reverse: async (c) => {
       if (!c.src) return;
-      if (c.fx?.includes("reverse") && c.origSrc) { editSel((x) => ({ ...x, src: x.origSrc, in: x.origIn ?? 0, origSrc: undefined, origIn: undefined, fx: x.fx?.filter((f) => f !== "reverse") })); return; }
+      if (c.fx?.includes("reverse") && c.origSrc) { editClip(c.id, (x) => ({ ...x, src: x.origSrc, in: x.origIn ?? 0, origSrc: undefined, origIn: undefined, fx: x.fx?.filter((f) => f !== "reverse") })); return; }
       setBusy("Reversing…");
       try {
         const len = c.dur * (c.speed ?? 1);
         const r = await clipOp.mutateAsync({ op: "reverse", src: c.src, inp: c.in ?? 0, length: len });
-        editSel((x) => ({ ...x, origSrc: x.src, origIn: x.in, src: r.src, in: 0, srcDur: r.dur ?? len, fx: [...(x.fx ?? []), "reverse"] }));
+        if (!r.src) throw new Error("Reverse failed.");
+        editClip(c.id, (x) => ({ ...x, origSrc: x.src, origIn: x.in, src: r.src, in: 0, srcDur: r.dur ?? len, fx: [...(x.fx ?? []), "reverse"] }));
       } catch (e) { setNote(e instanceof Error ? e.message : "Reverse failed."); } finally { setBusy(null); }
     },
     extractAudio: async (c) => {
@@ -306,7 +385,9 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
       try {
         const len = c.dur * (c.speed ?? 1);
         const r = await clipOp.mutateAsync({ op: "extract", src: c.src, inp: c.in ?? 0, length: len });
-        const a: Clip = { id: uid(), media: "audio", src: r.src!, name: `Audio of ${c.name ?? "video"}`, start: c.start, dur: c.dur, in: 0, speed: c.speed, srcDur: r.dur ?? len, gain: c.gain };
+        if (!r.src) throw new Error("Could not extract the audio.");
+        if (!findClip(tlRef.current, c.id)) return;
+        const a: Clip = { id: uid(), media: "audio", src: r.src, name: `Audio of ${c.name ?? "video"}`, start: c.start, dur: c.dur, in: 0, speed: c.speed, srcDur: r.dur ?? len, gain: c.gain };
         let n = mapClip(tlRef.current, c.id, (x) => ({ ...x, mute: true }));
         const [n2, tid] = addTrack(n, "audio", mainTrack(n).id, "below");
         n = place(n2, a, tid, c.start);
@@ -319,7 +400,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
       try {
         const r = await clipOp.mutateAsync({ op: "normalize", src: c.src, inp: c.in ?? 0, length: c.dur * (c.speed ?? 1) });
         const g = Math.pow(10, (r.gain_db ?? 0) / 20);
-        editSel((x) => ({ ...x, gain: r3(clamp(g, 0, 4)), points: undefined, kf: x.kf ? { ...x.kf, volume: undefined } : undefined }));
+        editClip(c.id, (x) => ({ ...x, gain: r3(clamp(g, 0, 4)), points: undefined, kf: x.kf ? { ...x.kf, volume: undefined } : undefined }));
         setNote(`Loudness set to -14 LUFS (${(r.gain_db ?? 0) > 0 ? "+" : ""}${r.gain_db} dB).`);
       } catch (e) { setNote(e instanceof Error ? e.message : "Could not measure."); } finally { setBusy(null); }
     },
@@ -327,26 +408,37 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
       const orig = c.origSrc ?? c.src;
       if (!orig) return;
       const keep = (c.fx ?? []).filter((f) => f === "reverse");
-      if (!fx.length) { editSel((x) => ({ ...x, src: orig, origSrc: undefined, fx: keep.length ? keep : undefined })); return; }
+      if (!fx.length) { editClip(c.id, (x) => ({ ...x, src: orig, origSrc: undefined, fx: keep.length ? keep : undefined })); return; }
       setBusy("Processing sound…");
       try {
         const r = await clipOp.mutateAsync({ op: "audiofx", src: orig, fx });
-        editSel((x) => ({ ...x, origSrc: orig, src: r.src, fx: [...keep, ...fx] }));
+        if (!r.src) throw new Error("Sound processing failed.");
+        editClip(c.id, (x) => ({ ...x, origSrc: orig, src: r.src, fx: [...keep, ...fx] }));
       } catch (e) { setNote(e instanceof Error ? e.message : "Sound processing failed."); } finally { setBusy(null); }
     },
   };
 
   // record voiceover
   const [rec, setRec] = useState<{ mr: MediaRecorder; t0: number } | null>(null);
+  const recLive = useRef<{ mr: MediaRecorder; stream: MediaStream } | null>(null);
+  // leaving the page while recording: release the microphone (and don't try to save half a take)
+  useEffect(() => () => {
+    const r = recLive.current; if (!r) return;
+    r.mr.onstop = null;
+    try { if (r.mr.state !== "inactive") r.mr.stop(); } catch { /* */ }
+    r.stream.getTracks().forEach((x) => x.stop());
+  }, []);
   const toggleRecord = async () => {
     if (rec) { rec.mr.stop(); return; }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mr = new MediaRecorder(stream);
+      recLive.current = { mr, stream };
       const chunks: Blob[] = [];
       const t0 = now();
       mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       mr.onstop = async () => {
+        recLive.current = null;
         stream.getTracks().forEach((x) => x.stop());
         player.current?.pause();
         setRec(null);
@@ -361,7 +453,10 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
       mr.start();
       setRec({ mr, t0 });
       player.current?.play();
-    } catch { setNote("The microphone is not available (allow it in the browser)."); }
+    } catch {
+      recLive.current?.stream.getTracks().forEach((x) => x.stop()); recLive.current = null;
+      setNote("The microphone is not available (allow it in the browser).");
+    }
   };
 
   // ---------------- timeline geometry ----------------
@@ -393,19 +488,26 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
     setZoom(nz);
     requestAnimationFrame(() => { if (sc) sc.scrollLeft = anchorT * (laneVis / viewLen) * nz - before; });
   };
+  // listeners attach once and call the newest code through a ref (re-attaching on every render dropped events)
+  const wheelRef = useRef<(e: WheelEvent) => void>(() => {});
+  wheelRef.current = (e) => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zoomTo(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); };
   useEffect(() => {
     const sc = scroller.current;
     if (!sc) return;
-    const onWheel = (e: WheelEvent) => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zoomTo(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); };
+    const onWheel = (e: WheelEvent) => wheelRef.current(e);
     sc.addEventListener("wheel", onWheel, { passive: false });
     return () => sc.removeEventListener("wheel", onWheel);
-  });
+  }, []);
+  // while playing, keep the playhead in view (page by page, like CapCut)
+  const ppsRef = useRef(pps); ppsRef.current = pps;
   useEffect(() => {
-    const sc = scroller.current;
-    if (!sc || !playing) return;
-    const x = t * pps;
-    if (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth - HEAD_W - 60) sc.scrollLeft = x - 40;
-  }, [t, playing, pps]);
+    if (!playing) return;
+    return clock.subscribe(() => {
+      const sc = scroller.current; if (!sc) return;
+      const x = clock.t * ppsRef.current;
+      if (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth - HEAD_W - 60) sc.scrollLeft = x - 40;
+    });
+  }, [playing, clock]);
 
   const snapPoints = (ignore: string[]) => {
     const pts = [0, now(), ...(tlRef.current.markers ?? [])];
@@ -572,7 +674,8 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
     setDropHint(null);
     const raw = e.dataTransfer.getData(DRAG_MIME);
     if (raw) {
-      const it = JSON.parse(raw) as DragItem;
+      let it: DragItem;
+      try { it = JSON.parse(raw) as DragItem; } catch { return; }
       if (it.kind === "transition") { seek(at); applyTransition(it.type); return; }
       const c = await resolve(it).catch(() => null);
       if (!c) { setNote("Could not add that."); return; }
@@ -588,12 +691,29 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
   const [menu, setMenu] = useState<{ x: number; y: number; id: string } | null>(null);
   useEffect(() => { if (!menu) return; const close = () => setMenu(null); window.addEventListener("pointerdown", close); return () => window.removeEventListener("pointerdown", close); }, [menu]);
 
+  /** right-click a clip: it becomes the clip every menu action works on. */
+  const openMenu = (c: Clip, e: React.MouseEvent) => {
+    e.preventDefault();
+    setSel((s) => (s.includes(c.id) ? [...s.filter((x) => x !== c.id), c.id] : [c.id]));
+    setMenu({ x: e.clientX, y: e.clientY, id: c.id });
+  };
+
   // ---------------- keyboard ----------------
+  const [exportOpen, setExportOpen] = useState(false);
+  const [ratioOpen, setRatioOpen] = useState(false);
+  const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest("input, textarea, select")) return;
-      const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
-      if (e.code === "Space") { e.preventDefault(); player.current?.toggle(); }
+    const onKey = (e: KeyboardEvent) => keyRef.current(e);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  keyRef.current = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest?.("input, textarea, select, [contenteditable]")) return;
+      // a dialog is open: Esc closes it, nothing else reaches the timeline behind it
+      if (exportOpen) { if (e.key === "Escape") setExportOpen(false); return; }
+      if (e.key === "Escape" && (menu || ratioOpen)) { setMenu(null); setRatioOpen(false); return; }
+      const mod = e.metaKey || e.ctrlKey, k = (e.key ?? "").toLowerCase();
+      if (e.code === "Space") { if (e.repeat) { e.preventDefault(); return; } e.preventDefault(); player.current?.toggle(); }
       else if (mod && k === "z" && e.shiftKey) { e.preventDefault(); doRedo(); }
       else if (mod && (k === "z" || k === "y")) { e.preventDefault(); if (k === "z") doUndo(); else doRedo(); }
       else if (mod && k === "b" && e.shiftKey) { e.preventDefault(); actSplitAll(); }
@@ -626,10 +746,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
       else if (k === "home") seek(0);
       else if (k === "end") seek(total);
       else if (k === "escape") { setSel([]); setMenu(null); }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  };
 
   // ---------------- preview ----------------
   const stageBox = useRef<HTMLDivElement>(null);
@@ -712,12 +829,21 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
   const curStep = steps.find((x) => x.id === leftStep) ?? steps.find((x) => x.state === "needs_you") ?? steps.find((x) => x.state === "working") ?? [...steps].reverse().find((x) => x.state === "done");
   const final = data.final;
   const exporting = final?.state === "queued" || final?.state === "rendering";
-  const status = note ?? (busy ?? (save.isPending ? "Saving…" : savedAt ? "Saved" : ""));
+  const status = note ?? busy ?? (saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : offline ? "Reconnecting to the app…" : savedAt ? "Saved" : "");
+  const statusBad = !note && !busy && (saveState === "error" || offline);
   useEffect(() => { if (!note) return; const id = setTimeout(() => setNote(null), 5000); return () => clearTimeout(id); }, [note]);
   const empty = !tl.tracks.some((x) => x.clips.length);
   const rulerStep = [0.5, 1, 2, 5, 10, 15, 30, 60].find((s) => s * pps >= 90) ?? 120;
-  const [exportOpen, setExportOpen] = useState(false);
-  const [ratioOpen, setRatioOpen] = useState(false);
+  /** Export: save the newest edit first, then queue the render; say so if either step fails. */
+  const doExport = async (o: ExportOptions) => {
+    setExportOpen(false);
+    setNote("Saving before export…");
+    if (!(await flushAll())) { setNote("Export not started: your latest changes could not be saved. Check that the app is running."); return; }
+    startFinal.mutate(o, {
+      onSuccess: () => setNote("Export started -- you can keep editing."),
+      onError: (e) => setNote(`Export could not start: ${e instanceof Error ? e.message : "unknown error"}`),
+    });
+  };
   const trackLabel = (tr: Track) => {
     if (tr.main) return "Main";
     if (tr.name) return tr.name;
@@ -741,6 +867,18 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
   };
   const menuClip = menu ? findClip(tl, menu.id) : null;
   const fontCss = useMemo(() => fontFaceCss(studioFileUrl), []);
+  // stable handlers for the (memoized) clip boxes: they always run the newest code
+  const live = useRef({ startMove, startTrim, openMenu });
+  live.current = { startMove, startTrim, openMenu };
+  const onClipDown = useCallback((id: string, e: React.PointerEvent) => {
+    const f = findClip(tlRef.current, id); if (f) live.current.startMove(f.track, f.clip, e);
+  }, []);
+  const onClipTrim = useCallback((id: string, side: "l" | "r", e: React.PointerEvent) => {
+    const f = findClip(tlRef.current, id); if (f) live.current.startTrim(f.track, f.clip, side, e);
+  }, []);
+  const onClipMenu = useCallback((id: string, e: React.MouseEvent) => {
+    const f = findClip(tlRef.current, id); if (f) live.current.openMenu(f.clip, e); else e.preventDefault();
+  }, []);
 
   return (
     <div className="capcut flex h-screen flex-col overflow-hidden bg-bg text-text">
@@ -753,7 +891,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
         </div>
         <p className="pointer-events-none absolute left-1/2 max-w-[40vw] -translate-x-1/2 truncate text-[13.5px] text-text-muted">{data.title}</p>
         <div className="flex items-center gap-2">
-          {status && <span className={cn("max-w-[30vw] truncate text-[12px]", note ? "text-accent" : "text-text-faint")}>{status}</span>}
+          {status && <span title={status} className={cn("max-w-[30vw] truncate text-[12px]", statusBad ? "text-danger" : note ? "text-accent" : "text-text-faint")}>{status}</span>}
           <ProjectStatus stage={data.project?.stage ?? null} approvals={data.project?.approvals ?? null} history={data.render_history ?? []} />
           {final?.state === "done" && !exporting && <span className="text-[12px] text-success" title={final.file ?? ""}>Exported ✓</span>}
           {final?.state === "failed" && !exporting && <span className="max-w-[20vw] truncate text-[12px] text-danger" title={final.error ?? ""}>Export failed</span>}
@@ -780,7 +918,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
               <div className="h-full w-full overflow-y-auto p-4"><StepDetail step={curStep} big /></div>
             ) : (
               <div ref={stage} className="relative overflow-hidden bg-black shadow-[0_0_0_1px_rgba(255,255,255,0.06)]" style={{ width: fitW, height: (fitW * H) / W }}>
-                <Stage tl={tl} t={t} k={k} urlOf={urlOf} refFor={refFor} selected={sel} onPick={onPickStage} onHandle={onHandle} />
+                <LiveStage clock={clock} tl={tl} k={k} urlOf={urlOf} refFor={refFor} selected={sel} onPick={onPickStage} onHandle={onHandle} />
                 {empty && (
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-[13px] text-white/50">
                     <Plus className="h-6 w-6" />Import media on the left, then drag it onto the timeline.
@@ -798,13 +936,13 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
                   <button onClick={() => player.current?.toggle()} className="flex h-8 w-8 items-center justify-center text-white hover:text-accent" title="Play / pause (Space)">
                     {playing ? <Pause className="h-[18px] w-[18px]" fill="currentColor" /> : <Play className="h-[18px] w-[18px]" fill="currentColor" />}
                   </button>
-                  <span className="font-mono text-[12.5px] tabular-nums text-white/80">{fmtTC(t, FPS)} / {fmtTC(total, FPS)}</span>
+                  <span className="font-mono text-[12.5px] tabular-nums text-white/80"><ClockText clock={clock} fps={FPS} /> / {fmtTC(total, FPS)}</span>
                 </div>
               </>
             )}
           </div>
           <div className="relative flex h-10 shrink-0 items-center justify-between border-t border-border px-3">
-            <span className="font-mono text-[12.5px] tabular-nums"><span className="text-accent">{fmtTC(t, FPS)}</span><span className="text-text-faint"> / {fmtTC(total, FPS)}</span></span>
+            <span className="font-mono text-[12.5px] tabular-nums"><span className="text-accent"><ClockText clock={clock} fps={FPS} /></span><span className="text-text-faint"> / {fmtTC(total, FPS)}</span></span>
             <button onClick={() => player.current?.toggle()} className="absolute left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center text-text hover:text-accent" title="Play / pause (Space)">
               {playing ? <Pause className="h-[18px] w-[18px]" fill="currentColor" /> : <Play className="h-[18px] w-[18px]" fill="currentColor" />}
             </button>
@@ -825,7 +963,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
           </div>
         </div>
 
-        <Inspector clip={selF?.clip ?? null} track={selF?.track ?? null} tl={tl} t={t} edit={editSel} setTl={editTl} title={data.title}
+        <LiveInspector clock={clock} playing={playing} clip={selF?.clip ?? null} track={selF?.track ?? null} tl={tl} edit={editSel} setTl={editTl} title={data.title}
           ops={ops} nextAdj={!!(selF && nextAdjacent(selF.track, selF.clip))} exportState={final ?? null} />
       </div>
 
@@ -917,10 +1055,9 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
                         </div>
                       )}
                       {tr.clips.map((c) => (
-                        <ClipBox key={c.id} c={c} tr={tr} pps={pps} view={view} selected={sel.includes(c.id)} dimmed={ghost?.id === c.id}
-                          urlOf={urlOf} data={data} fps={FPS} split={mode === "split"}
-                          onDown={(e) => startMove(tr, c, e)} onTrim={(side, e) => startTrim(tr, c, side, e)}
-                          onMenu={(e) => { e.preventDefault(); if (!sel.includes(c.id)) pick(c.id); setMenu({ x: e.clientX, y: e.clientY, id: c.id }); }} />
+                        <ClipBox key={c.id} c={c} h={rowH(tr) - 4} locked={!!tr.locked} pps={pps} view={view} selected={sel.includes(c.id)} dimmed={ghost?.id === c.id}
+                          urlOf={urlOf} scenes={data.scenes} frames={data.frames} fps={FPS} split={mode === "split"}
+                          onDown={onClipDown} onTrim={onClipTrim} onMenu={onClipMenu} />
                       ))}
                       {tr.clips.filter((c) => c.trans && nextAdjacent(tr, c)).map((c) => (
                         <button key={`tr-${c.id}`} title={`Transition: ${c.trans!.type} (${c.trans!.dur}s) -- click to edit`} onPointerDown={(e) => { e.stopPropagation(); pick(c.id); }}
@@ -938,9 +1075,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
 
             {(ghost?.target === "new-bottom" || dropHint?.row === "new-bottom") && <div className="h-0.5 bg-accent" style={{ marginLeft: HEAD_W }} />}
 
-            <div className={cn("pointer-events-none absolute bottom-0 top-0 z-30 w-px bg-white", (t * pps < view[0] - 1 || t * pps > view[1]) && "hidden")} style={{ left: HEAD_W + t * pps }}>
-              <div className="absolute -left-[6px] top-0 h-3.5 w-[13px] bg-white [clip-path:polygon(0_0,100%_0,100%_60%,50%_100%,0_60%)]" />
-            </div>
+            <Playhead clock={clock} pps={pps} view={view} />
           </div>
           {band && <div className="pointer-events-none fixed z-50 border border-accent bg-accent/10" style={{ left: Math.min(band.x0, band.x1), top: Math.min(band.y0, band.y1), width: Math.abs(band.x1 - band.x0), height: Math.abs(band.y1 - band.y0) }} />}
         </div>
@@ -956,8 +1091,8 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
             ["Freeze frame", "", () => void actFreeze(), menuClip.clip.media === "video"],
             ["Reverse", "", () => void ops.reverse(menuClip.clip), menuClip.clip.media === "video"],
             ["Extract audio", "", () => void ops.extractAudio(menuClip.clip), menuClip.clip.media === "video"],
-            [menuClip.clip.mute ? "Unmute clip" : "Mute clip", "", () => editSel((c) => ({ ...c, mute: !c.mute })), menuClip.clip.media === "video" || menuClip.clip.media === "audio"],
-            ["Remove transition", "", () => editSel((c) => ({ ...c, trans: undefined })), !!menuClip.clip.trans],
+            [menuClip.clip.mute ? "Unmute clip" : "Mute clip", "", () => editClip(menuClip.clip.id, (c) => ({ ...c, mute: !c.mute })), menuClip.clip.media === "video" || menuClip.clip.media === "audio"],
+            ["Remove transition", "", () => editClip(menuClip.clip.id, (c) => ({ ...c, trans: undefined })), !!menuClip.clip.trans],
           ] as [string, string, () => void, boolean][]).filter((x) => x[3]).map(([l, kb, f], i) => (
             l === "-" ? <div key={`sep${i}`} className="my-1 h-px bg-border" /> : (
               <button key={l} onClick={() => { setMenu(null); f(); }} className="flex w-full items-center justify-between px-3 py-1.5 text-left text-text hover:bg-accent/20">
@@ -969,7 +1104,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
       )}
 
       {exportOpen && <ExportDialog title={data.title} W={W} H={H} fps={FPS} onClose={() => setExportOpen(false)}
-        onExport={(o) => { startFinal.mutate(o); setExportOpen(false); setNote("Export started -- you can keep editing."); }} />}
+        onExport={(o) => void doExport(o)} />}
     </div>
   );
 }
@@ -1046,25 +1181,47 @@ function HeadBtn({ icon: Icon, title, onClick, on }: { icon: React.ElementType; 
   return <button onClick={onClick} title={title} className={cn("rounded p-0.5 hover:bg-white/10", on ? "text-accent" : "text-text-faint hover:text-text")}><Icon className="h-3.5 w-3.5" /></button>;
 }
 
-/** one clip on the timeline (CapCut look): film strip / picture / wave / label, trim handles, keyframes. */
-function ClipBox({ c, tr, pps, view, selected, dimmed, urlOf, data, fps, split, onDown, onTrim, onMenu }: {
-  c: Clip; tr: Track; pps: number; view: [number, number]; selected: boolean; dimmed: boolean;
-  urlOf: (src: string) => string; data: EditState; fps: number; split: boolean;
-  onDown: (e: React.PointerEvent) => void; onTrim: (side: "l" | "r", e: React.PointerEvent) => void; onMenu: (e: React.MouseEvent) => void;
+/* ---- pieces that follow the playhead: only these re-render every frame while playing ---- */
+function LiveStage({ clock, ...p }: Omit<React.ComponentProps<typeof Stage>, "t"> & { clock: Clock }) {
+  const t = useClock(clock);
+  return <Stage t={t} {...p} />;
+}
+function LiveInspector({ clock, playing, ...p }: Omit<React.ComponentProps<typeof Inspector>, "t"> & { clock: Clock; playing: boolean }) {
+  // the inspector only needs the time for keyframe values: ~8 updates a second while playing is plenty
+  const t = useClockThrottled(clock, playing ? 120 : 0);
+  return <Inspector t={t} {...p} />;
+}
+function ClockText({ clock, fps }: { clock: Clock; fps: number }) {
+  return <>{fmtTC(useClock(clock), fps)}</>;
+}
+function Playhead({ clock, pps, view }: { clock: Clock; pps: number; view: [number, number] }) {
+  const x = useClock(clock) * pps;
+  return (
+    <div className={cn("pointer-events-none absolute bottom-0 top-0 z-30 w-px bg-white", (x < view[0] - 1 || x > view[1]) && "hidden")} style={{ left: HEAD_W + x }}>
+      <div className="absolute -left-[6px] top-0 h-3.5 w-[13px] bg-white [clip-path:polygon(0_0,100%_0,100%_60%,50%_100%,0_60%)]" />
+    </div>
+  );
+}
+
+/** one clip on the timeline (CapCut look): film strip / picture / wave / label, trim handles, keyframes.
+ * Memoized: handlers are stable and take the clip id, so only clips that actually changed re-render. */
+const ClipBox = memo(function ClipBox({ c, h, locked, pps, view, selected, dimmed, urlOf, scenes, frames, fps, split, onDown, onTrim, onMenu }: {
+  c: Clip; h: number; locked: boolean; pps: number; view: [number, number]; selected: boolean; dimmed: boolean;
+  urlOf: (src: string) => string; scenes: EditState["scenes"]; frames: EditState["frames"]; fps: number; split: boolean;
+  onDown: (id: string, e: React.PointerEvent) => void; onTrim: (id: string, side: "l" | "r", e: React.PointerEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void;
 }) {
   const x = c.start * pps, w = Math.max(4, c.dur * pps);
-  const h = rowH(tr) - 4;
   const label = c.media === "text" ? (c.text?.text || "Text") : c.media === "sticker" ? `${c.sticker ?? ""} Sticker` : (c.name ?? c.src ?? "");
   const vx0 = Math.max(0, view[0] - x - 50), vx1 = Math.min(w, view[1] - x + 50);
   const kfTimes = selected ? [...new Set(Object.values(c.kf ?? {}).flatMap((p) => (p ?? []).map((k) => k.t)))] : [];
   return (
-    <div onPointerDown={onDown} onContextMenu={onMenu}
+    <div onPointerDown={(e) => onDown(c.id, e)} onContextMenu={(e) => onMenu(c.id, e)}
       className={cn("absolute top-0.5 overflow-hidden rounded-[5px]", CLIP_COLOR[c.media], selected ? "z-10 ring-2 ring-white" : "ring-1 ring-black/50", dimmed && "opacity-40", c.mute && "opacity-60")}
-      style={{ left: x, width: w, height: h, cursor: tr.locked ? "not-allowed" : split ? "crosshair" : "grab" }}>
-      {c.media === "video" && <Strip c={c} h={h} w={w} vx={[vx0, vx1]} pps={pps} urlOf={urlOf} data={data} />}
+      style={{ left: x, width: w, height: h, cursor: locked ? "not-allowed" : split ? "crosshair" : "grab" }}>
+      {c.media === "video" && <Strip c={c} h={h} w={w} vx={[vx0, vx1]} pps={pps} urlOf={urlOf} frames={frames} />}
       {c.media === "image" && c.src && <div className="absolute inset-0 bg-repeat-x opacity-90" style={{ backgroundImage: `url(${urlOf(c.src)})`, backgroundSize: "auto 100%" }} />}
       {c.media === "audio" && c.src && <Wave c={c} url={urlOf(c.src)} h={h} vx={[vx0, vx1]} pps={pps} />}
-      {c.src === RENDER && data.scenes.map((s) => {
+      {c.src === RENDER && scenes.map((s) => {
         const sp = c.speed ?? 1, inn = c.in ?? 0;
         if (s.start_s < inn || s.start_s >= inn + c.dur * sp) return null;
         return <span key={s.id} className="pointer-events-none absolute bottom-0 border-l border-white/40 pl-0.5 font-mono text-[9.5px] text-white/70" style={{ left: ((s.start_s - inn) / sp) * pps }}>{sid(s.id)}</span>;
@@ -1082,16 +1239,16 @@ function ClipBox({ c, tr, pps, view, selected, dimmed, urlOf, data, fps, split, 
       {kfTimes.map((kt) => <Diamond key={kt} className="pointer-events-none absolute bottom-0.5 h-2.5 w-2.5 -translate-x-1/2 text-white" fill="currentColor" style={{ left: kt * pps }} />)}
       {!split && (
         <>
-          <div onPointerDown={(e) => onTrim("l", e)} className={cn("absolute inset-y-0 left-0 w-2 cursor-ew-resize", selected && "bg-white")}>{selected && <span className="absolute left-[3px] top-1/2 h-3 w-px -translate-y-1/2 bg-black/50" />}</div>
-          <div onPointerDown={(e) => onTrim("r", e)} className={cn("absolute inset-y-0 right-0 w-2 cursor-ew-resize", selected && "bg-white")}>{selected && <span className="absolute right-[3px] top-1/2 h-3 w-px -translate-y-1/2 bg-black/50" />}</div>
+          <div onPointerDown={(e) => onTrim(c.id, "l", e)} className={cn("absolute inset-y-0 left-0 w-2 cursor-ew-resize", selected && "bg-white")}>{selected && <span className="absolute left-[3px] top-1/2 h-3 w-px -translate-y-1/2 bg-black/50" />}</div>
+          <div onPointerDown={(e) => onTrim(c.id, "r", e)} className={cn("absolute inset-y-0 right-0 w-2 cursor-ew-resize", selected && "bg-white")}>{selected && <span className="absolute right-[3px] top-1/2 h-3 w-px -translate-y-1/2 bg-black/50" />}</div>
         </>
       )}
     </div>
   );
-}
+});
 
-function Strip({ c, h, w, vx, pps, urlOf, data }: { c: Clip; h: number; w: number; vx: [number, number]; pps: number; urlOf: (s: string) => string; data: EditState }) {
-  const fr = c.src === RENDER ? data.frames : null;
+function Strip({ c, h, w, vx, pps, urlOf, frames }: { c: Clip; h: number; w: number; vx: [number, number]; pps: number; urlOf: (s: string) => string; frames: EditState["frames"] }) {
+  const fr = c.src === RENDER ? frames : null;
   const thumbs = useThumbs(c.src && c.src !== RENDER ? urlOf(c.src) : null);
   const aspect = fr ? fr.w / fr.h : c.mw && c.mh ? c.mw / c.mh : 16 / 9;
   const tw = Math.max(16, Math.round(h * aspect));

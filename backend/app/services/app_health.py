@@ -15,7 +15,7 @@ from app.services.video_library import PROJECT_ROOT
 
 log = logging.getLogger("app_health")
 OUT = PROJECT_ROOT / "edit_queue" / "_app_health.json"
-PATH = os.environ.get("PATH", "") + ":/opt/homebrew/bin:/usr/local/bin"
+PATH = os.pathsep.join([os.environ.get("PATH", ""), "/opt/homebrew/bin", "/usr/local/bin"])
 _remote: dict = {"at": 0.0}
 
 
@@ -59,7 +59,7 @@ async def _check_keys() -> dict:
 def _env_has(name: str) -> bool:
     """True if backend/.env sets this key to something (the value is never read out)."""
     try:
-        for line in (PROJECT_ROOT / "backend" / ".env").read_text().splitlines():
+        for line in (PROJECT_ROOT / "backend" / ".env").read_text(encoding="utf-8", errors="replace").splitlines():
             if line.strip().startswith(name + "=") and line.split("=", 1)[1].strip():
                 return True
     except OSError:
@@ -112,7 +112,7 @@ async def run() -> None:
             rep = await asyncio.to_thread(_report, await _port_open(int(os.environ.get("FRONTEND_PORT") or 3010)))
             OUT.parent.mkdir(parents=True, exist_ok=True)
             tmp = OUT.with_name(OUT.name + ".tmp")
-            tmp.write_text(json.dumps(rep, indent=1))
+            tmp.write_text(json.dumps(rep, indent=1), encoding="utf-8")
             tmp.replace(OUT)
         except asyncio.CancelledError:
             raise

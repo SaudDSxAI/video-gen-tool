@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (!isAuthenticated) {
     return (
       <div className="flex h-screen items-center justify-center bg-bg px-6 text-center text-sm text-text-muted">
-        The studio backend is not answering. Start the app with <code className="mx-1 font-mono">bash start.sh</code> and reload.
+        The studio backend is not answering yet. Start the app with <code className="mx-1 font-mono">bash start.sh</code> -- this page opens by itself once it is running.
       </div>
     );
   }

@@ -81,6 +81,21 @@ def video_out(video: Video) -> VideoOut:
     )
 
 
+def _warm_indexes() -> None:
+    """channel_index()/app_id_index() rescan the whole videos/ folder when their few-second cache is stale."""
+    try:
+        video_library.channel_index()
+        video_library.app_id_index()
+    except Exception:  # noqa: BLE001 -- video_out copes on its own
+        pass
+
+
+async def _video_out(video: Video) -> VideoOut:
+    """video_out, with the library scan it may trigger done in a thread instead of on the event loop."""
+    await asyncio.to_thread(_warm_indexes)
+    return video_out(video)
+
+
 async def get_owned_video(db: AsyncSession, user_id: str, video_id: str) -> Video:
     result = await db.execute(select(Video).where(Video.id == video_id, Video.user_id == user_id))
     video = result.scalar_one_or_none()
@@ -168,7 +183,7 @@ async def create_video(
     payload: VideoCreate, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     video = await create_assembled_video(db, user, payload)
-    return video_out(video)
+    return await _video_out(video)
 
 
 @router.post("/upload", response_model=VideoOut)
@@ -204,7 +219,7 @@ async def upload_finished_video(
         await asyncio.to_thread(video_library.file_app_video, video.id, video.title, data, thumbnail, source="upload")
     except Exception:  # noqa: BLE001
         pass
-    return video_out(video)
+    return await _video_out(video)
 
 
 @router.get("", response_model=list[VideoOut])
@@ -215,12 +230,13 @@ async def list_videos(
     if client_id:
         query = query.where(Video.client_id == client_id)
     result = await db.execute(query.order_by(Video.created_at.desc()))
+    await asyncio.to_thread(_warm_indexes)
     return [video_out(v) for v in result.scalars().all()]
 
 
 @router.get("/{video_id}", response_model=VideoOut)
 async def get_video(video_id: str, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    return video_out(await get_owned_video(db, user.id, video_id))
+    return await _video_out(await get_owned_video(db, user.id, video_id))
 
 
 @router.patch("/{video_id}", response_model=VideoOut)
@@ -242,7 +258,7 @@ async def update_video(
         setattr(video, key, value)
     await db.commit()
     await db.refresh(video)
-    return video_out(video)
+    return await _video_out(video)
 
 
 POST_PLATFORMS = ("youtube", "instagram", "facebook", "tiktok")
@@ -259,7 +275,7 @@ async def set_posted(video_id: str, payload: PostedIn, user: User = Depends(get_
     video.posted = marks
     await db.commit()
     await db.refresh(video)
-    return video_out(video)
+    return await _video_out(video)
 
 
 @router.post("/{video_id}/render", response_model=VideoOut)
@@ -278,7 +294,7 @@ async def render_again(video_id: str, user: User = Depends(get_current_user), db
     await db.commit()
     await db.refresh(video)
     start_render(video.id)
-    return video_out(video)
+    return await _video_out(video)
 
 
 @router.delete("/{video_id}")
@@ -318,7 +334,7 @@ async def save_to_cloud(video_id: str, user: User = Depends(get_current_user), d
         raise HTTPException(502, "Some files couldn't be sent to cloud storage. Please try again.") from exc
     await db.commit()
     await db.refresh(video)
-    return video_out(video)
+    return await _video_out(video)
 
 
 @router.get("/{video_id}/download")
@@ -385,7 +401,7 @@ async def add_clip(
         await own_clips.attach_clip(db, video, data, ext, from_scene - 1, (to_scene if to_scene is not None else from_scene) - 1)
     except own_clips.ClipError as exc:
         raise HTTPException(400, str(exc)) from exc
-    return video_out(video)
+    return await _video_out(video)
 
 
 @router.delete("/{video_id}/clips/{from_scene}", response_model=VideoOut)
@@ -397,4 +413,4 @@ async def remove_clip(video_id: str, from_scene: int, user: User = Depends(get_c
         await own_clips.remove_clip(db, video, from_scene - 1)
     except own_clips.ClipError as exc:
         raise HTTPException(404 if "No clip" in str(exc) else 409, str(exc)) from exc
-    return video_out(video)
+    return await _video_out(video)

@@ -13,16 +13,28 @@ from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 
 CLI = Path(__file__).resolve().parent / "cli.py"
+PROJECT = CLI.parents[1]
 mcp = FastMCP("studio")
 
 
-def _cli(*args: str) -> dict:
-    r = subprocess.run([sys.executable, str(CLI), *args], capture_output=True, text=True, timeout=120)
-    out = r.stdout.strip()
+def _cli(*args: str, timeout: int = 180) -> dict:
+    """Run cli.py from the project folder (relative paths mean the same as in a chat without MCP). stdin is closed so
+    a stray prompt can never hang the MCP server; stderr comes back on failure."""
     try:
-        return json.loads(out)
+        r = subprocess.run([sys.executable, str(CLI), *args], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", cwd=str(PROJECT), stdin=subprocess.DEVNULL, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": f"cli.py {args[0] if args else ''} did not finish within {timeout} s (stopped)."}
+    out = r.stdout.strip()
+    err = r.stderr.strip()[-1500:] or None
+    try:
+        res = json.loads(out)
     except ValueError:
-        return {"ok": r.returncode == 0, "output": out[-2000:], "error": r.stderr.strip()[-1000:] or None}
+        return {"ok": r.returncode == 0, "output": out[-2000:], "error": err if r.returncode else None,
+                **({"stderr": err} if err and not r.returncode else {})}
+    if r.returncode and isinstance(res, dict) and err:
+        res.setdefault("stderr", err)
+    return res if isinstance(res, dict) else {"ok": r.returncode == 0, "result": res}
 
 
 @mcp.tool()
@@ -119,6 +131,46 @@ def render_status(video: str) -> dict:
 def add_change_note(video: str, text: str) -> dict:
     """One line under "Latest changes" on the Studio page."""
     return _cli("change", video, text)
+
+
+@mcp.tool()
+def init_project(video: str) -> dict:
+    """Add the project fields/files (stage, approvals, settings, research.md, visual_plan.md) to an older video. Never overwrites."""
+    return _cli("init", video)
+
+
+@mcp.tool()
+def build_tracks(video: str) -> dict:
+    """Studio timeline the editable way: live render (frame strip) + separate Voice / Music / Effects tracks
+    (needs scenes.json remotion.audio). Run after every new build. Refused if your open checkout has uncommitted
+    timeline.json edits (commit first)."""
+    return _cli("tracks", video, timeout=600)
+
+
+@mcp.tool()
+def sync_sfx(video: str) -> dict:
+    """Refresh scenes.json's sfx entries from the composition's own exported CUES/SFX (if it has them). Run before
+    build_tracks; a final render does this by itself."""
+    return _cli("syncsfx", video, timeout=300)
+
+
+@mcp.tool()
+def progress_steps(video: str) -> dict:
+    """Start the live progress list on the Studio page (idea, facts, script, style, voice, scenes, sound, final)."""
+    return _cli("steps", video)
+
+
+@mcp.tool()
+def progress_step(video: str, step_id: str, state: str, note: str = "", files: list[str] | None = None) -> dict:
+    """Update one progress step. state: waiting | working | done | needs_you | failed. files: paths (inside the project
+    or absolute) of what you made -- stills, samples, script -- shown on the Studio page at once."""
+    return _cli("step", video, step_id, state, *([note] if note else []), *(["--file", *files] if files else []))
+
+
+@mcp.tool()
+def sound_waves(video: str) -> dict:
+    """Sound waves of the audio clips in edit/timeline.json, written to edit/layers.json for the Studio page."""
+    return _cli("waves", video, timeout=300)
 
 
 if __name__ == "__main__":

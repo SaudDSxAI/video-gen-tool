@@ -3,7 +3,11 @@
  * backend sets on login/signup, so every request just needs
  * credentials: "include".
  */
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+// The backend runs on port 8010 (start.sh). Without NEXT_PUBLIC_API_URL, use the same host the page was opened on,
+// so uploads work from localhost and 127.0.0.1 alike.
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  (typeof window !== "undefined" ? `${window.location.protocol}//${window.location.hostname}:8010` : "http://localhost:8010");
 
 export class ApiError extends Error {
   status: number;
@@ -50,8 +54,9 @@ export const api = {
     request<T>(path, { method: "POST", body: body !== undefined ? JSON.stringify(body) : undefined }),
   patch: <T>(path: string, body?: unknown) =>
     request<T>(path, { method: "PATCH", body: body !== undefined ? JSON.stringify(body) : undefined }),
-  put: <T>(path: string, body?: unknown) =>
-    request<T>(path, { method: "PUT", body: body !== undefined ? JSON.stringify(body) : undefined }),
+  /** `init` e.g. { keepalive: true } so a last save still reaches the server while the tab closes. */
+  put: <T>(path: string, body?: unknown, init: RequestInit = {}) =>
+    request<T>(path, { ...init, method: "PUT", body: body !== undefined ? JSON.stringify(body) : undefined }),
   delete: <T>(path: string) => request<T>(path, { method: "DELETE" }),
 };
 
@@ -68,8 +73,8 @@ export function downloadUrl(path: string) {
 /**
  * Downloads a backend file route (a zip, a single image, ...) via fetch
  * instead of a plain <a href download> link. A plain link to a different
- * origin (our API is on :8000, the site on :3000) is unreliable for
- * downloads -- some browsers ignore the `download` attribute cross-origin
+ * origin is unreliable for downloads -- some browsers ignore the `download` attribute cross-origin
+ * (the API is on :8010, the site on :3010)
  * and just navigate/open the file instead of saving it. Fetching it
  * ourselves and saving the bytes as a blob works the same way everywhere,
  * and lets us show a real error if it fails instead of nothing happening.

@@ -254,18 +254,21 @@ async def generate_part_audio(
         await db.refresh(part)
         raise HTTPException(502, f"Voice generation failed: {exc}") from exc
 
-    if part.file_url:
-        storage.delete_key(part.file_url)
+    old_key = part.file_url
     key = storage.new_key("voice_parts", "wav")
-    storage.save_bytes(key, audio_bytes)
 
-    from app.services.audio_merge import get_duration_seconds
-    import tempfile
-    from pathlib import Path
-    with tempfile.TemporaryDirectory() as tmp:
-        p = Path(tmp) / "part.wav"
-        p.write_bytes(audio_bytes)
-        duration = get_duration_seconds(p)
+    def store() -> float | None:   # file + ffprobe work: in a thread, not on the event loop
+        from app.services.audio_merge import get_duration_seconds
+        import tempfile
+        from pathlib import Path
+        if old_key:
+            storage.delete_key(old_key)
+        storage.save_bytes(key, audio_bytes)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "part.wav"
+            p.write_bytes(audio_bytes)
+            return get_duration_seconds(p)
+    duration = await asyncio.to_thread(store)
 
     part.file_url = key
     part.duration_seconds = duration
@@ -294,12 +297,12 @@ async def merge_voiceover(
         raise HTTPException(400, "Every part needs to be generated before merging.")
 
     audio_blobs = [await asyncio.to_thread(storage.read_bytes, p.file_url) for p in parts]
-    merged_bytes, duration = merge_parts(audio_blobs, voiceover.gap_ms, output_format)
+    merged_bytes, duration = await asyncio.to_thread(merge_parts, audio_blobs, voiceover.gap_ms, output_format)
 
     if voiceover.merged_file_url:
-        storage.delete_key(voiceover.merged_file_url)
+        await asyncio.to_thread(storage.delete_key, voiceover.merged_file_url)
     key = storage.new_key("voiceovers", output_format)
-    storage.save_bytes(key, merged_bytes)
+    await asyncio.to_thread(storage.save_bytes, key, merged_bytes)
 
     voiceover.merged_file_url = key
     voiceover.merged_duration_seconds = duration

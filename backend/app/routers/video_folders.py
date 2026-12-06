@@ -48,7 +48,7 @@ async def delete_folder(path: str, user: User = Depends(get_current_user)):
         if dest.exists():
             dest = trash / f"{p.name}__{int(time.time())}"
         shutil.move(str(p), str(dest))
-        return str(dest.relative_to(root))
+        return dest.relative_to(root).as_posix()
 
     moved_to = await asyncio.to_thread(do_move)
     return {"deleted": True, "movedTo": moved_to}
@@ -77,7 +77,8 @@ async def folder_detail(path: str, user: User = Depends(get_current_user)):
             order = {s: i for i, s in enumerate(pm.get("videos", []))}
             vids.sort(key=lambda d: order.get(d["slug"], 1_000))
             files = [lib._file_info(f) for f in sorted((p / lib.ASSETS).rglob("*")) if f.is_file()] if (p / lib.ASSETS).exists() else []
-            return {"kind": "playlist", "slug": p.name, "path": p.name, "title": pm.get("title") or p.name,
+            # path relative to videos/ (a playlist inside a channel folder is "<Channel>/<playlist>", not just its name)
+            return {"kind": "playlist", "slug": p.name, "path": p.relative_to(lib.videos_root().resolve()).as_posix(), "title": pm.get("title") or p.name,
                     "channel": pm.get("channel"), "description": pm.get("description"), "videos": vids, "files": files}
         out = await asyncio.to_thread(playlist)
     else:

@@ -35,7 +35,13 @@ function ChannelCard({ ch, onSaved }: { ch: Channel; onSaved: () => void }) {
   const [busy, setBusy] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const general = ch.name === "General";
-  const dirty = FIELDS.some((f) => vals[f.key] !== (ch.settings[f.key] == null ? "" : String(ch.settings[f.key])));
+  // numbers compare by value, so "1.0" typed and 1 saved count as the same (otherwise Save stayed lit after saving)
+  const same = (f: (typeof FIELDS)[number], typed: string, saved: unknown) => {
+    const s = saved == null ? "" : String(saved);
+    if (f.type === "number" && typed.trim() !== "" && s !== "" && !Number.isNaN(Number(typed))) return Number(typed) === Number(s);
+    return typed.trim() === s;
+  };
+  const dirty = FIELDS.some((f) => !same(f, vals[f.key], ch.settings[f.key]));
 
   const save = async () => {
     setBusy(true); setMsg(null);

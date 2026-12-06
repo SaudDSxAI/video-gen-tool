@@ -53,6 +53,37 @@ class SceneFiles:
     motion: dict | None = None   # depth + life: layer files (names in the public folder), colours, particles (see motion.py)
 
 
+_LIVE: set = set()   # renders running right now (render_silent runs in a worker thread, which a task cancel can't stop)
+
+
+def stop_all() -> None:
+    """Called when the app shuts down (e.g. uvicorn --reload): stop every running render instead of orphaning it."""
+    for p in list(_LIVE):
+        _kill_tree(p)
+
+
+def _kill_tree(proc: subprocess.Popen, grace: float = 5.0) -> None:
+    """Stop the render and its children (headless Chrome, ffmpeg): on macOS/Linux the render runs in its own process
+    group (start_new_session), so SIGTERM the group, then SIGKILL whatever is left. Elsewhere: plain kill."""
+    if os.name != "posix":
+        if proc.poll() is None:
+            proc.kill()
+        return
+    import signal
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        pass
+    try:
+        proc.wait(timeout=grace)
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
 def _binary() -> Path:
     return REMOTION_DIR / "node_modules" / ".bin" / ("remotion.cmd" if os.name == "nt" else "remotion")
 
@@ -113,8 +144,11 @@ def render_silent(
         cmd.append(f"--concurrency={os.environ['REMOTION_CONCURRENCY']}")
     env = {**os.environ, "REMOTION_TELEMETRY": "0", "NO_COLOR": "1", "CI": "1"}
     proc = subprocess.Popen(cmd, cwd=str(REMOTION_DIR), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, env=env)
-    watchdog = threading.Timer(RENDER_TIME_LIMIT, proc.kill)
+                            stderr=subprocess.STDOUT, env=env,
+                            **({"start_new_session": True} if os.name == "posix" else {}))
+    _LIVE.add(proc)
+    watchdog = threading.Timer(RENDER_TIME_LIMIT, lambda: _kill_tree(proc))
+    watchdog.daemon = True
     watchdog.start()
     tail: list[str] = []
     best = 10
@@ -143,8 +177,9 @@ def render_silent(
         code = proc.wait()
     finally:
         watchdog.cancel()
+        _LIVE.discard(proc)
         if proc.poll() is None:
-            proc.kill()
+            _kill_tree(proc)
     if code != 0 or not out_path.exists():
         raise RemotionError("The animated render failed: " + " | ".join(tail[-4:]))
     return out_path

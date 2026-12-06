@@ -130,7 +130,36 @@ def video_costs(video: str) -> dict:
 
 
 def _write_status(folder: Path, **data) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
     (folder / "status.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
+def _save(path: Path, data: bytes) -> None:
+    """Write a (paid-for) result file in one go: temp file + replace, so a crash never leaves half a file that the
+    "already made, skip it" checks would then keep."""
+    tmp = path.with_name(f".{path.name}.part")
+    tmp.write_bytes(data)
+    tmp.replace(path)
+
+
+def _sig(*parts) -> str:
+    import hashlib
+    return hashlib.sha1(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def _made(folder: Path) -> dict:
+    """folder/_made.json: {result name: fingerprint of what was asked}. A paid result is only reused after a restart
+    when it was made from the SAME request (a re-sent job with a new prompt under the same name is made again)."""
+    try:
+        return json.loads((folder / "_made.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _mark_made(folder: Path, name: str, sig: str) -> None:
+    m = _made(folder)
+    m[name] = sig
+    _save(folder / "_made.json", json.dumps(m, indent=1).encode("utf-8"))
 
 
 async def _retry(make, seconds: int = 120, tries: int = 3):
@@ -158,7 +187,7 @@ async def _speech(job: dict, folder: Path, key: str) -> list[str]:
             files.append(f"{lid}.wav")
             continue
         wav = await _retry(lambda: generate_speech(key, str(line["text"]), line.get("voice") or base_voice, instr))
-        (folder / f"{lid}.wav").write_bytes(wav)
+        _save(folder / f"{lid}.wav", wav)
         from app.services import pricing
         secs = await asyncio.to_thread(_audio_seconds, folder / f"{lid}.wav")
         _record(folder.name, job.get("video"), "voice", lid, secs / 60 * pricing.TTS_PER_MINUTE, seconds=round(secs, 2))
@@ -251,10 +280,10 @@ async def _speech_eleven(job: dict, folder: Path) -> list[str]:
     # next_request_ids (ElevenLabs' own recommended, stronger way to keep flow between generations,
     # and exactly what "force"-redoing one line later needs so it still matches its neighbours).
     rid_path = folder / "_request_ids.json"
-    req_ids: dict[str, str] = json.loads(rid_path.read_text()) if rid_path.exists() else {}
+    req_ids: dict[str, str] = json.loads(rid_path.read_text(encoding="utf-8")) if rid_path.exists() else {}
 
     def _save_rids() -> None:
-        rid_path.write_text(json.dumps(req_ids))
+        rid_path.write_text(json.dumps(req_ids), encoding="utf-8")
 
     files: list[str] = []
     async with httpx.AsyncClient(timeout=180) as client:
@@ -295,13 +324,20 @@ async def _speech_eleven(job: dict, folder: Path) -> list[str]:
                     _save_rids()
             if not reused:
                 VOICE_CACHE.mkdir(parents=True, exist_ok=True)
-                cached.write_bytes(mp3)  # also refreshes the cache, so later non-forced reuse gets the new take
+                _save(cached, mp3)  # also refreshes the cache, so later non-forced reuse gets the new take
             tmp = folder / f"{lid}.mp3"
             tmp.write_bytes(mp3)
+            # convert into a temp wav and rename it at the end: a restart mid-convert must not leave a half wav
+            # that the "already made" check above would keep forever
+            part = folder / f".{lid}.part.wav"
             proc = await asyncio.create_subprocess_exec("ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-ac", "1", "-ar", "24000",
-                                                        "-c:a", "pcm_s16le", str(folder / f"{lid}.wav"))
+                                                        "-c:a", "pcm_s16le", str(part))
             await proc.wait()
             tmp.unlink(missing_ok=True)
+            if proc.returncode != 0 or not part.exists():
+                part.unlink(missing_ok=True)
+                raise RuntimeError(f"ffmpeg could not convert the ElevenLabs audio for line {lid} (exit {proc.returncode})")
+            part.replace(folder / f"{lid}.wav")
             secs = await asyncio.to_thread(_audio_seconds, folder / f"{lid}.wav")
             # ElevenLabs bills in credits (characters), not dollars: cost 0 here, the characters are logged.
             _record(folder.name, job.get("video"), "voice_eleven_reused" if reused else "voice_eleven", lid, 0.0,
@@ -318,6 +354,16 @@ async def _images(items: list[dict], job: dict, folder: Path, key: str) -> list[
         fmt = it.get("format") or job.get("format") or "png"
         size = it.get("size") or job.get("size") or "1024x1536"
         quality = it.get("quality") or job.get("quality") or "high"
+        count = int(it.get("count") or job.get("count") or 1)
+        background = it.get("background") or job.get("background") or "auto"
+        # already made from this same request before a restart: keep it (no second charge).
+        # "force": true (job or item) makes it again.
+        sig = _sig("image", it["prompt"], size, quality, fmt, background, count)
+        expected = [f"{name}.{fmt}"] if count == 1 else [f"{name}_{n + 1}.{fmt}" for n in range(count)]
+        if (not (job.get("force") or it.get("force")) and _made(folder).get(name) == sig
+                and all((folder / fn).exists() for fn in expected)):
+            files.extend(expected)
+            continue
 
         async def call():
             import base64
@@ -325,16 +371,18 @@ async def _images(items: list[dict], job: dict, folder: Path, key: str) -> list[
             from app.services.openai_client import IMAGE_MODEL
             r = await AsyncOpenAI(api_key=key).images.generate(
                 model=IMAGE_MODEL, prompt=it["prompt"], size=size, quality=quality,
-                background=it.get("background") or job.get("background") or "auto", output_format=fmt,
-                n=int(it.get("count") or job.get("count") or 1))
+                background=background, output_format=fmt,
+                n=count)
             return [base64.b64decode(d.b64_json) for d in r.data], _usage_dict(getattr(r, "usage", None))
         blobs, usage = await _retry(call, seconds=300)
         _record(folder.name, job.get("video"), "picture", name, _image_cost(usage, size, quality) * (1 if usage.get("output_tokens") else len(blobs)),
                 usage, size=size, quality=quality, count=len(blobs))
         for n, b in enumerate(blobs):
             fn = f"{name}.{fmt}" if len(blobs) == 1 else f"{name}_{n + 1}.{fmt}"
-            (folder / fn).write_bytes(b)
+            _save(folder / fn, b)
             files.append(fn)
+        if len(blobs) == count:
+            _mark_made(folder, name, sig)
         _write_status(folder, state="running", files=files)
     return files
 
@@ -374,7 +422,7 @@ async def _import_video(job: dict, folder: Path) -> list[str]:
         )
         db.add(video)
         await db.commit()
-        (folder / "video_id.txt").write_text(video.id)
+        (folder / "video_id.txt").write_text(video.id, encoding="utf-8")
     # keep videos/ in step: a file from inside videos/ is linked to the new app video; any other file is filed there too
     from app.services import video_library
     try:
@@ -393,13 +441,22 @@ def _resolve(p: str) -> Path:
 async def _transcribe(job: dict, folder: Path, key: str) -> list[str]:
     from app.services.captions import transcribe_words
     src = _resolve(job["file"])
+    try:
+        st = src.stat()
+        sig = _sig("transcribe", str(src), st.st_size, st.st_mtime)
+    except OSError:
+        sig = None
+    if sig and not job.get("force") and (folder / "words.json").exists() and _made(folder).get("words.json") == sig:
+        return ["words.json"]   # already done for this same file before a restart: no second charge
     data = await asyncio.to_thread(src.read_bytes)
     words = await _retry(lambda: transcribe_words(key, data, src.suffix.lstrip(".") or "mp3"), seconds=300)
     from app.services import pricing
     secs = await asyncio.to_thread(_audio_seconds, src)
     _record(folder.name, job.get("video"), "word_timing", src.name, secs / 60 * pricing.WHISPER_PER_MINUTE, seconds=round(secs, 2))
     out = [{"word": w.word, "start": round(w.start, 3), "end": round(w.end, 3)} for w in words]
-    (folder / "words.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    _save(folder / "words.json", json.dumps(out, indent=1).encode("utf-8"))
+    if sig:
+        _mark_made(folder, "words.json", sig)
     return ["words.json"]
 
 
@@ -416,6 +473,7 @@ async def _build_sounds(job: dict, folder: Path) -> list[str]:
         out, _ = await asyncio.wait_for(proc.communicate(), timeout=int(job.get("timeout", 3600)))
     except asyncio.TimeoutError:
         proc.kill()
+        await proc.wait()
         out = b"timed out"
     (folder / "log.txt").write_bytes(out or b"")
     if proc.returncode not in (0, None):
@@ -511,7 +569,11 @@ async def _image_edit(job: dict, folder: Path, key: str) -> list[str]:
     import io
     from openai import AsyncOpenAI
     from app.services.openai_client import IMAGE_MODEL
+    name = _safe(job.get("name") or "edited")
     src = _resolve(job["file"])
+    sig = _sig("image_edit", str(src), job["prompt"], job.get("size") or "1024x1536", job.get("quality") or "high")
+    if not job.get("force") and (folder / f"{name}.png").exists() and _made(folder).get(f"{name}.png") == sig:
+        return [f"{name}.png"]   # already made from this same request before a restart: no second charge
     data = await asyncio.to_thread(src.read_bytes)
 
     async def call():
@@ -521,10 +583,10 @@ async def _image_edit(job: dict, folder: Path, key: str) -> list[str]:
                                                         size=job.get("size") or "1024x1536", quality=job.get("quality") or "high")
         return base64.b64decode(r.data[0].b64_json), _usage_dict(getattr(r, "usage", None))
     out, usage = await _retry(call, seconds=300)
-    name = _safe(job.get("name") or "edited")
     _record(folder.name, job.get("video"), "picture_repaint", name,
             _image_cost(usage, job.get("size") or "1024x1536", job.get("quality") or "high"), usage)
-    (folder / f"{name}.png").write_bytes(out)
+    _save(folder / f"{name}.png", out)
+    _mark_made(folder, f"{name}.png", sig)
     return [f"{name}.png"]
 
 
@@ -558,11 +620,16 @@ async def _deploy_site(job: dict, folder: Path) -> list[str]:
     proc = await asyncio.create_subprocess_exec(
         npx, "--yes", "wrangler@4", "pages", "deploy", str(src), "--project-name", project, "--branch", "main", "--commit-dirty=true",
         stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, env=env)
-    out, _ = await asyncio.wait_for(proc.communicate(), 300)
+    try:
+        out, _ = await asyncio.wait_for(proc.communicate(), 300)
+    except asyncio.TimeoutError:
+        proc.kill()
+        await proc.wait()
+        raise RuntimeError("wrangler took longer than 5 minutes and was stopped") from None
     (folder / "log.txt").write_bytes(out or b"")
     if proc.returncode != 0:
         raise RuntimeError("wrangler failed (see log.txt)")
-    (folder / "url.txt").write_text(f"https://{host}/")
+    (folder / "url.txt").write_text(f"https://{host}/", encoding="utf-8")
     return ["url.txt", "log.txt"]
 
 
@@ -591,7 +658,7 @@ async def _eleven_sfx(job: dict, folder: Path) -> list[str]:
                     raise RuntimeError(f"ElevenLabs {r.status_code}: {r.text[:200].replace(key, '***')}")
                 return r.content
 
-            (folder / f"{nm}.mp3").write_bytes(await _retry(call))
+            _save(folder / f"{nm}.mp3", await _retry(call))
             _record(folder.name, job.get("video"), "sfx_eleven", nm, 0.0, characters=len(str(it["text"])))
             files.append(f"{nm}.mp3")
             _write_status(folder, state="running", files=files)
@@ -622,7 +689,7 @@ async def _eleven_music(job: dict, folder: Path) -> list[str]:
                     raise RuntimeError(f"ElevenLabs {r.status_code}: {r.text[:300].replace(key, '***')}")
                 return r.content
 
-            (folder / f"{nm}.mp3").write_bytes(await _retry(call, seconds=600))
+            _save(folder / f"{nm}.mp3", await _retry(call, seconds=600))
             _record(folder.name, job.get("video"), "music_eleven", nm, 0.0, seconds=it.get("seconds", 120))
             files.append(f"{nm}.mp3")
             _write_status(folder, state="running", files=files)
@@ -650,7 +717,14 @@ def _job_folder(path: Path, name: str) -> Path:
     return folder
 
 
-async def run_job(path: Path, key: str) -> None:
+OPENAI_KINDS = {"image", "images", "image_edit", "transcribe"}   # + speech with "provider": "openai"
+
+
+def _needs_openai(job: dict) -> bool:
+    return job.get("type") in OPENAI_KINDS or (job.get("type") == "speech" and job.get("provider") == "openai")
+
+
+async def run_job(path: Path, key: str | None) -> None:
     name = _safe(path.stem)
     OUT.mkdir(parents=True, exist_ok=True)
     folder = _job_folder(path, name)
@@ -658,7 +732,11 @@ async def run_job(path: Path, key: str) -> None:
     _write_status(folder, state="running", files=[])
     try:
         job = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(job, dict):
+            raise ValueError("the job file must hold one JSON object")
         kind = job.get("type")
+        if _needs_openai(job) and not key:
+            raise ValueError(f"no OPENAI_API_KEY in backend/.env (a {kind!r} job needs OpenAI)")
         if kind == "speech" and (job.get("provider") or "elevenlabs") == "elevenlabs":
             files = await _speech_eleven(job, folder)
         elif kind == "speech" and job.get("provider") == "openai":
@@ -703,21 +781,48 @@ async def run_job(path: Path, key: str) -> None:
     shutil.move(str(path), str(DONE / path.name))
 
 
+_STUCK: set[str] = set()   # job files that failed AND could not be moved out of the inbox: skipped, so the queue goes on
+
+
+def _give_up(p: Path, error: str) -> None:
+    """A job that crashed outside run_job's own error handling: record it as failed and move it out of the inbox,
+    so one bad job can never block the jobs after it."""
+    try:
+        _write_status(OUT / _safe(p.stem), state="failed", error=error)
+    except Exception:  # noqa: BLE001
+        log.warning("job %s: could not write status", p.name, exc_info=True)
+    try:
+        DONE.mkdir(parents=True, exist_ok=True)
+        if p.exists():
+            shutil.move(str(p), str(DONE / p.name))
+    except Exception:  # noqa: BLE001
+        log.warning("job %s: could not move it out of the inbox; skipping it from now on", p.name, exc_info=True)
+        _STUCK.add(str(p))
+
+
 async def run() -> None:
-    key = get_settings().OPENAI_API_KEY
+    import time
     for d in (INBOX, OUT, DONE):
         d.mkdir(parents=True, exist_ok=True)
     log.info("claude jobs: watching %s", INBOX)
     while True:
         try:
+            key = get_settings().OPENAI_API_KEY   # only OpenAI jobs need it (checked per job in run_job)
             for p in sorted(INBOX.glob("*.json")):
-                if p.stat().st_mtime > __import__("time").time() - 1:   # still being written
+                if str(p) in _STUCK:
                     continue
-                if not key:
-                    _write_status((OUT / _safe(p.stem)), state="failed", error="no OPENAI_API_KEY in the app")
-                    shutil.move(str(p), str(DONE / p.name))
+                try:
+                    if p.stat().st_mtime > time.time() - 1:   # still being written
+                        continue
+                except FileNotFoundError:
                     continue
-                await run_job(p, key)
+                try:
+                    await run_job(p, key)
+                except asyncio.CancelledError:
+                    raise   # app stopping: the job stays in the inbox and resumes (skipping finished files) next start
+                except Exception as exc:  # noqa: BLE001
+                    log.warning("job %s crashed", p.name, exc_info=True)
+                    _give_up(p, f"{type(exc).__name__}: {exc}")
         except asyncio.CancelledError:
             raise
         except Exception:  # noqa: BLE001

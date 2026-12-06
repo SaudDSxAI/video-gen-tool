@@ -7,11 +7,12 @@ commit refuses if the app (Saud) changed a file that Claude also changed since c
 first, and raises timeline.json's rev so an open Studio tab reloads instead of saving over it."""
 import hashlib
 import json
+import os
 import shutil
 import time
 from pathlib import Path
 
-from common import MEMORY, VIDEOS, read, write
+from common import MEMORY, PROJECT, VIDEOS, peek, read, write
 
 STAGES = ["topic", "research", "script", "visuals", "voice", "build", "review", "final", "done"]
 APPROVALS = {"script": "visuals", "visuals": "voice", "voice": "build", "final": "done"}  # approving X -> next stage
@@ -59,21 +60,23 @@ def init_project(d: Path, channel: str | None) -> dict:
     (d / "script").mkdir(exist_ok=True)
     (d / "edit" / "history").mkdir(parents=True, exist_ok=True)
     if not (d / "research.md").exists():
-        (d / "research.md").write_text(f"# Research: {m.get('title', '')}\n\n| # | Fact used in the script | Source (link) | Checked on |\n|---|---|---|---|\n")
+        (d / "research.md").write_text(f"# Research: {m.get('title', '')}\n\n| # | Fact used in the script | Source (link) | Checked on |\n|---|---|---|---|\n",
+                                       encoding="utf-8")
     if not (d / "visual_plan.md").exists():
-        (d / "visual_plan.md").write_text(f"# Visual plan: {m.get('title', '')}\n\nPalette:\nFonts:\nStyle:\nCaptions:\n\n| Time / script part | On screen | Motion | Sound |\n|---|---|---|---|\n")
+        (d / "visual_plan.md").write_text(f"# Visual plan: {m.get('title', '')}\n\nPalette:\nFonts:\nStyle:\nCaptions:\n\n| Time / script part | On screen | Motion | Sound |\n|---|---|---|---|\n",
+                                          encoding="utf-8")
     return m
 
 
 def rel(d: Path) -> str:
-    return str(d.relative_to(VIDEOS.resolve()))
+    return d.relative_to(VIDEOS.resolve()).as_posix()
 
 
 def info(video: str) -> dict:
     d = _vdir(video); m = _meta(d); e = d / "edit"
     scripts = sorted(p.name for p in (d / "script").glob("*.md")) if (d / "script").exists() else []
     snaps = sorted(p.name for p in (e / "history").iterdir() if p.is_dir()) if (e / "history").exists() else []
-    tl = read(e / "timeline.json", {}) or {}
+    tl = peek(e / "timeline.json", {}) or {}
     return {"ok": True, "video": rel(d), "title": m.get("title"), "channel": m.get("channel"),
             "stage": m.get("stage", "unknown (old video, run `cli.py init`)"), "approvals": m.get("approvals", {}),
             "settings": m.get("settings", {}),
@@ -82,10 +85,10 @@ def info(video: str) -> dict:
                       "approved_script": (d / "script" / "approved.md").exists(),
                       "scenes": (e / "scenes.json").exists(), "timeline_rev": tl.get("rev"),
                       "imports": sorted(p.name for p in (e / "imports").iterdir()) if (e / "imports").exists() else []},
-            "renders": {"scenes": read(e / "renders.json", {}), "preview": read(e / "preview_status.json"),
-                        "final": read(e / "full_render.json")},
+            "renders": {"scenes": peek(e / "renders.json", {}), "preview": peek(e / "preview_status.json"),
+                        "final": peek(e / "full_render.json")},
             "versions": [v.get("file") for v in m.get("versions", [])][-5:],
-            "snapshots": snaps[-10:], "claude_checkout_open": bool((read(e / ".claude_work" / "base.json", {}) or {}).get("open")),
+            "snapshots": snaps[-10:], "claude_checkout_open": bool((peek(e / ".claude_work" / "base.json", {}) or {}).get("open")),
             "updated": m.get("updated")}
 
 
@@ -94,7 +97,10 @@ def list_projects(channel: str | None = None) -> dict:
     for f in sorted(VIDEOS.glob("*/*/video.json")) + sorted(VIDEOS.glob("*/*/*/video.json")):
         if any(part.startswith("_") for part in f.relative_to(VIDEOS).parts):
             continue
-        m = read(f, {}) or {}
+        m = peek(f, None)
+        if m is None:                                    # one broken video.json must not hide the whole list
+            out.append({"video": f.parent.relative_to(VIDEOS).as_posix(), "error": "video.json could not be read"})
+            continue
         if channel and (m.get("channel") or "").lower() != channel.lower():
             continue
         out.append({"video": rel(f.parent.resolve()), "title": m.get("title"), "channel": m.get("channel"),
@@ -112,12 +118,18 @@ def set_stage(video: str, stage: str) -> dict:
 
 def save_script(video: str, src: str) -> dict:
     d = _vdir(video); s = d / "script"; s.mkdir(exist_ok=True)
-    n = 1 + max([int(p.stem[1:]) for p in s.glob("v[0-9]*.md") if p.stem[1:].isdigit()] or [0])
-    dst = s / f"v{n:02d}.md"; shutil.copyfile(src, dst)
+    p = Path(src)
+    if not p.is_absolute():                              # relative = inside the project (like `cli.py step`), not cwd
+        p = PROJECT / src if (PROJECT / src).exists() or not p.exists() else p.resolve()
+    if not p.is_file():
+        return {"ok": False, "error": f"script file not found: {src} (give a path inside the project or an absolute path)"}
+    n = 1 + max([int(q.stem[1:]) for q in s.glob("v[0-9]*.md") if q.stem[1:].isdigit()] or [0])
+    dst = s / f"v{n:02d}.md"; shutil.copyfile(p, dst)
     m = _meta(d)
-    if STAGES.index(m.get("stage", "topic")) < STAGES.index("script"):
+    stage = m.get("stage", "topic")
+    if stage not in STAGES or STAGES.index(stage) < STAGES.index("script"):
         m["stage"] = "script"; _save_meta(d, m)
-    return {"ok": True, "video": rel(d), "saved": str(dst.relative_to(d)), "version": n}
+    return {"ok": True, "video": rel(d), "saved": dst.relative_to(d).as_posix(), "version": n}
 
 
 def approve(video: str, what: str, note: str = "") -> dict:
@@ -158,7 +170,7 @@ def snapshot(video: str, note: str = "") -> dict:
 
 def history(video: str) -> dict:
     d = _vdir(video); h = d / "edit" / "history"
-    out = [{"snapshot": p.name, **(read(p / "_snapshot.json", {}) or {})} for p in sorted(h.iterdir()) if p.is_dir()] if h.exists() else []
+    out = [{"snapshot": p.name, **(peek(p / "_snapshot.json", {}) or {})} for p in sorted(h.iterdir()) if p.is_dir()] if h.exists() else []
     return {"ok": True, "video": rel(d), "snapshots": out}
 
 
@@ -166,15 +178,18 @@ def restore(video: str, sid: str) -> dict:
     d = _vdir(video); e = d / "edit"; src = e / "history" / Path(sid).name
     if not src.is_dir():
         return {"ok": False, "error": f"no snapshot {sid} (cli.py history {rel(d)})"}
+    # read every snapshot file first: a broken copy raises here, before anything live was touched
+    old = {n: read(src / n) for n in EDIT_FILES if (src / n).exists()}
+    m_old = read(src / "video.json", {}) or {}
     before = snapshot(video, f"automatic, before restoring {sid}")["snapshot"]
     live_rev = int((read(e / "timeline.json", {}) or {}).get("rev") or 0)
     done = []
-    for n in EDIT_FILES:
-        if (src / n).exists():
-            data = read(src / n)
-            if n == "timeline.json" and isinstance(data, dict):
-                data["rev"] = live_rev + 1        # open Studio tabs get 409 and reload, never save over this
-            write(e / n, data); done.append(f"edit/{n}")
+    for n, data in old.items():
+        if data is None:
+            continue
+        if n == "timeline.json" and isinstance(data, dict):
+            data["rev"] = live_rev + 1            # open Studio tabs get 409 and reload, never save over this
+        write(e / n, data); done.append(f"edit/{n}")
     for n in ("research.md", "visual_plan.md", "plan.md"):
         if (src / n).exists():
             shutil.copyfile(src / n, d / n); done.append(n)
@@ -182,7 +197,6 @@ def restore(video: str, sid: str) -> dict:
         for f in (src / "script").iterdir():
             shutil.copyfile(f, d / "script" / f.name)
         done.append("script/")
-    m_old = read(src / "video.json", {}) or {}
     m = _meta(d)
     for k in ("stage", "approvals", "settings"):         # versions (rendered files) are kept as they are now
         if k in m_old:
@@ -278,6 +292,82 @@ def realign(old_cfg: dict, new_cfg: dict, tl: dict) -> tuple[dict, dict]:
 
 
 # ---------------------------------------------------------------- safe save of edit files
+#
+# There is ONE way edit files reach the live edit/*.json: _save_live() (conflict check against the hashes the
+# change was based on, realign Saud's clips when scene times move, undo point first, timeline rev + 1, keep map.json's
+# "latest changes"). Two kinds of callers use it:
+#   - commit: Claude's checkout copies in edit/.claude_work/ (base = the hashes recorded at checkout);
+#   - automatic refreshes (tracks, syncsfx, the step after a final render): they read the live files, change them in
+#     memory and save straight through _save_live (base = the hashes they just read). They NEVER touch
+#     edit/.claude_work/, so an open checkout of Claude's is never overwritten. If that checkout already has
+#     uncommitted changes to a file the refresh would write, the refresh is refused/deferred instead (otherwise
+#     Claude's next commit would hit a conflict and the work would have to be redone).
+def _checkout_changes(e: Path) -> list[str]:
+    """Edit files Claude changed in an OPEN checkout (edit/.claude_work/) and has not committed yet."""
+    w = e / ".claude_work"
+    base = read(w / "base.json")
+    if not base or not base.get("open", True) or "present" not in base:
+        return []
+    return [n for n in EDIT_FILES if (w / n).exists() and _hash(w / n) != base["files"].get(n)
+            and (n in base["present"] or (w / n).stat().st_mtime > base.get("t", 0))]
+
+
+def _busy(e: Path, names: list[str]) -> dict | None:
+    dirty = [n for n in _checkout_changes(e) if n in names]
+    if not dirty:
+        return None
+    return {"ok": False, "deferred": True, "uncommitted": dirty,
+            "error": f"an open checkout has uncommitted changes to {', '.join(dirty)} (edit/.claude_work). Nothing was "
+                     "changed, so that work is safe. Commit it first (cli.py commit), then run this again (cli.py tracks)."}
+
+
+def _no_rev(x):
+    return {k: v for k, v in x.items() if k != "rev"} if isinstance(x, dict) else x
+
+
+def _save_live(video: str, d: Path, e: Path, new: dict, base_files: dict, note: str, skip_same: bool = False) -> dict:
+    """Write `new` ({file name: data}) to the live edit files. `base_files` = sha1 of each live file the change was
+    based on: a file that changed since then (Saud in the app, or another refresh) is a conflict and nothing is saved."""
+    new = dict(new)
+    if skip_same:                                         # automatic refreshes: no write, no undo point when nothing differs
+        new = {n: v for n, v in new.items() if _no_rev(v) != _no_rev(read(e / n))}
+        if not new:
+            return {"ok": True, "video": rel(d), "changed": [], "note": "already up to date (nothing saved)"}
+    for n, data in new.items():
+        if not isinstance(data, dict):
+            return {"ok": False, "video": rel(d), "error": f"{n} must be a JSON object. Nothing was saved."}
+    clash = [n for n in new if _hash(e / n) != base_files.get(n) and n != "map.json"]
+    if clash:
+        return {"ok": False, "video": rel(d), "error": "these were changed after your checkout (by Saud in the app, or by "
+                "tracks / syncsfx / a final render refreshing the timeline): " + ", ".join(clash)
+                + ". Nothing was saved. Run checkout again and redo your change on the new version.", "conflict": clash}
+    report = None
+    to_render = []
+    if "scenes.json" in new:
+        live_cfg = read(e / "scenes.json", {}) or {}
+        before = {s.get("id"): s for s in live_cfg.get("scenes", [])}   # only new / different scenes need a render
+        to_render = [s.get("id") for s in new["scenes.json"].get("scenes", []) if before.get(s.get("id")) != s]
+        tl = new["timeline.json"] if "timeline.json" in new else read(e / "timeline.json")   # keep Saud's clips with their scenes
+        if isinstance(tl, dict) and tl.get("v") == 2:
+            tl, report = realign(live_cfg, new["scenes.json"], tl)
+            if report["moved"] or report.get("not_moved"):
+                new["timeline.json"] = tl
+    snap = snapshot(video, f"before: {note}")["snapshot"]
+    for n in EDIT_FILES:
+        if n not in new:
+            continue
+        data = new[n]
+        if n == "timeline.json":
+            data["rev"] = int((read(e / n, {}) or {}).get("rev") or 0) + 1
+        if n == "map.json":                               # keep "latest changes" lines added meanwhile
+            live = read(e / n, {}) or {}
+            if live.get("changes"):
+                data["changes"] = live["changes"]
+        write(e / n, data)
+    return {"ok": True, "video": rel(d), "changed": [n for n in EDIT_FILES if n in new], "undo_with": snap,
+            "clips_moved_with_scenes": report, "scenes_to_render": to_render}
+
+
 def checkout(video: str) -> dict:
     d = _vdir(video); e = d / "edit"; w = e / ".claude_work"
     w.mkdir(parents=True, exist_ok=True)               # the Mac folder does not allow deletes: reuse, overwrite in place
@@ -286,9 +376,9 @@ def checkout(video: str) -> dict:
         if (e / n).exists():
             shutil.copyfile(e / n, w / n); base["present"].append(n)
         base["files"][n] = _hash(e / n)
-    base["timeline_rev"] = (read(e / "timeline.json", {}) or {}).get("rev")
+    base["timeline_rev"] = (peek(e / "timeline.json", {}) or {}).get("rev")
     write(w / "base.json", base)
-    return {"ok": True, "video": rel(d), "edit_these": {n: str((w / n).relative_to(VIDEOS.resolve().parent)) for n in EDIT_FILES},
+    return {"ok": True, "video": rel(d), "edit_these": {n: (w / n).relative_to(VIDEOS.resolve().parent).as_posix() for n in EDIT_FILES},
             "then": f"python3 studio_mcp/cli.py commit \"{rel(d)}\" \"<what changed>\""}
 
 
@@ -297,52 +387,112 @@ def commit(video: str, note: str) -> dict:
     base = read(w / "base.json")
     if not base or not base.get("open", True) or "present" not in base:
         return {"ok": False, "error": "no checkout open. Run cli.py checkout first."}
-    changed = [n for n in EDIT_FILES if (w / n).exists() and _hash(w / n) != base["files"].get(n)
-               and (n in base["present"] or (w / n).stat().st_mtime > base.get("t", 0))]
+    changed = _checkout_changes(e)
     if not changed:
         write(w / "base.json", {**base, "open": False})
         return {"ok": True, "video": rel(d), "changed": [], "note": "nothing changed"}
-    clash = [n for n in changed if _hash(e / n) != base["files"].get(n) and n != "map.json"]
-    if clash:
-        return {"ok": False, "video": rel(d), "error": "Saud changed these in the app after your checkout: "
-                + ", ".join(clash) + ". Nothing was saved. Run checkout again and redo your change on the new version.",
-                "conflict": clash}
+    new = {}
     for n in changed:
         try:
-            json.loads((w / n).read_text())
+            new[n] = json.loads((w / n).read_text(encoding="utf-8-sig"))
         except Exception as ex:  # noqa: BLE001
             return {"ok": False, "error": f"{n} in .claude_work is not valid JSON ({ex}). Nothing was saved."}
-    report = None
-    to_render = []
-    if "scenes.json" in changed:                          # only scenes that are new or different need a render
-        before = {s.get("id"): s for s in (read(e / "scenes.json", {}) or {}).get("scenes", [])}
-        to_render = [s.get("id") for s in (read(w / "scenes.json", {}) or {}).get("scenes", []) if before.get(s.get("id")) != s]
-    if "scenes.json" in changed:                          # keep Saud's clips with their scenes
-        src_tl = w / "timeline.json" if "timeline.json" in changed else e / "timeline.json"
-        tl = read(src_tl)
-        if isinstance(tl, dict) and tl.get("v") == 2:
-            tl, report = realign(read(e / "scenes.json", {}) or {}, read(w / "scenes.json", {}) or {}, tl)
-            if report["moved"] or report.get("not_moved"):
-                write(w / "timeline.json", tl)
-                if "timeline.json" not in changed:
-                    changed.append("timeline.json")
-    snap = snapshot(video, f"before: {note}")["snapshot"]
-    for n in changed:
-        data = read(w / n)
-        if n == "timeline.json":
-            data["rev"] = int((read(e / n, {}) or {}).get("rev") or 0) + 1
-        if n == "map.json":                                  # keep "latest changes" lines added meanwhile
-            live = read(e / n, {}) or {}
-            if live.get("changes"):
-                data["changes"] = live["changes"]
-        write(e / n, data)
-    write(w / "base.json", {**base, "open": False})       # closed (files stay; the Mac folder does not allow deletes)
-    return {"ok": True, "video": rel(d), "changed": changed, "undo_with": snap, "clips_moved_with_scenes": report,
-            "scenes_to_render": to_render,
-            "next": "render scenes_to_render plus any scene whose Remotion code you changed (cli.py render), then cli.py change"}
+    res = _save_live(video, d, e, new, base["files"], note)
+    if res.get("ok"):
+        write(w / "base.json", {**base, "open": False})   # closed (files stay; the Mac folder does not allow deletes)
+        res["next"] = "render scenes_to_render plus any scene whose Remotion code you changed (cli.py render), then cli.py change"
+    return res
 
 
 # ---------------------------------------------------------------- auto SFX-track sync (4 Dec 2026)
+def _component_module(root: str, comp: str) -> tuple[str | None, str | None]:
+    """studio/src/Root.tsx text + composition id -> (component name, import path). Looks at each whole
+    <Composition ... /> element (attributes in any order, arrows / '>' inside attribute values are fine)."""
+    import re
+    for m in re.finditer(r"<Composition\b(.*?)/>", root, re.S):
+        attrs = m.group(1)
+        idm = re.search(r"""(?<![\w-])id\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*["'`]([^"'`]*)["'`]\s*\})""", attrs)
+        if not idm or next(g for g in idm.groups() if g is not None) != comp:
+            continue
+        cm = re.search(r"(?<![\w-])component\s*=\s*\{\s*([\w$]+)\s*\}", attrs)
+        if not cm:
+            return None, None
+        component = cm.group(1)
+        c = re.escape(component)
+        im = (re.search(r"""import\s+(?:type\s+)?\{[^}]*\b""" + c + r"""\b[^}]*\}\s*from\s*["']([^"']+)["']""", root)
+              or re.search(r"""import\s+""" + c + r"""\s*(?:,\s*\{[^}]*\})?\s*from\s*["']([^"']+)["']""", root))
+        return component, (im.group(1) if im else None)
+    return None, None
+
+
+def _read_sfx_cues(d: Path) -> tuple[dict, list | None, Path | None]:
+    """(status, cues, composition source file). cues is None when there is nothing to sync (status says why)."""
+    import subprocess
+    import tempfile
+    from common import STUDIO
+
+    manifest = read(d / "video.json", {}) or {}
+    comp = (manifest.get("remotion") or {}).get("composition")
+    if not comp:
+        return {"ok": True, "skipped": "no remotion.composition in video.json"}, None, None
+    root = (STUDIO / "src" / "Root.tsx").read_text(encoding="utf-8")
+    component, module_path = _component_module(root, comp)
+    if not component:
+        return {"ok": True, "skipped": f"composition {comp!r} not found in src/Root.tsx"}, None, None
+    if not module_path:
+        return {"ok": True, "skipped": f"no import for component {component!r} in src/Root.tsx"}, None, None
+
+    src_file = (STUDIO / "src" / (module_path[2:] if module_path.startswith("./") else module_path))
+    for ext in (".tsx", ".ts"):
+        if src_file.with_suffix(ext).exists():
+            src_file = src_file.with_suffix(ext)
+            break
+    if not src_file.exists():
+        return {"ok": True, "skipped": f"composition source file not found: {module_path}"}, None, None
+    import re
+    text = src_file.read_text(encoding="utf-8")
+    if not re.search(r"export\s*\{[^}]*\bCUES\b[^}]*\bSFX\b|export\s*\{[^}]*\bSFX\b[^}]*\bCUES\b", text):
+        return {"ok": True, "skipped": "composition does not export CUES and SFX -- no baked-in sfx cues to sync"}, None, None
+
+    esbuild = STUDIO / "node_modules" / ".bin" / ("esbuild.cmd" if os.name == "nt" else "esbuild")
+    if not esbuild.exists():
+        return {"ok": False, "error": "studio/node_modules/.bin/esbuild not found -- run npm install in studio/"}, None, None
+
+    # The probe lives in its own temp folder (unique per run, always removed) and imports the composition by its
+    # absolute path, so two overlapping runs never share a file and nothing is left behind in studio/src.
+    with tempfile.TemporaryDirectory(prefix="sfx_probe_") as tmp:
+        probe = Path(tmp) / "probe.ts"
+        bundle = Path(tmp) / "bundle.cjs"
+        probe.write_text(
+            f'import {{ CUES, SFX }} from {json.dumps(src_file.with_suffix("").as_posix())};\n'
+            'process.stdout.write(JSON.stringify(CUES.map((c: any, i: number) => {\n'
+            '  const [file, vol, off] = (SFX as any)[c.k];\n'
+            '  return { i, t: c.t, k: c.k, file, vol, off };\n'
+            '})));\n',
+            encoding="utf-8")
+        r = subprocess.run([str(esbuild), str(probe), "--bundle", "--platform=node", "--format=cjs",
+                            f"--outfile={bundle}"], cwd=STUDIO, capture_output=True, text=True, timeout=120)
+        if r.returncode:
+            return {"ok": False, "error": f"could not bundle {module_path} to read its cues: {r.stderr[-500:]}"}, None, None
+        rn = subprocess.run(["node", str(bundle)], capture_output=True, text=True, timeout=60)
+        if rn.returncode:
+            return {"ok": False, "error": f"could not run {module_path}'s cue list: {rn.stderr[-500:]}"}, None, None
+        cues = json.loads(rn.stdout)
+    return {"ok": True, "composition": comp}, cues, src_file
+
+
+def _with_sfx(cfg: dict, cues: list, src_file: Path) -> dict:
+    cfg = json.loads(json.dumps(cfg))                     # a copy
+    audio = [a for a in (cfg["remotion"].get("audio") or []) if a.get("kind") != "sfx"]
+    sfx_dir = src_file.parent.name  # the composition's own folder name under studio/public, e.g. "dt_reg6"
+    for c in cues:
+        start = round(max(0.0, c["t"] - c["off"]), 3)
+        audio.append({"kind": "sfx", "file": f"{sfx_dir}/sfx/{c['file']}", "start": start,
+                      "gain": round(c["vol"], 4), "name": f"{c['k']} {c['i'] + 1}"})
+    cfg["remotion"]["audio"] = audio
+    return cfg
+
+
 def sync_sfx_cues(video: str) -> dict:
     """Keep edit/scenes.json's remotion.audio sfx entries in step with a composition's own baked-in
     sound-effect cues, so the Studio editor's Effects track always matches the real render --
@@ -353,108 +503,38 @@ def sync_sfx_cues(video: str) -> dict:
     current values (by actually bundling and running that source file, never by re-implementing its
     timing logic separately, which is exactly the kind of duplicate copy that goes stale). A
     composition that doesn't export these is left alone (not an error: most don't use this pattern).
-    Call before build_tracks() so the Effects track it builds reflects this. Safe to call any time;
-    changes only scenes.json's sfx entries via the normal checkout/commit, never scenes directly."""
-    import re
-    import subprocess
-    import tempfile
-    from common import STUDIO
-
-    d = _vdir(video)
-    manifest = read(d / "video.json", {}) or {}
-    comp = (manifest.get("remotion") or {}).get("composition")
-    if not comp:
-        return {"ok": True, "skipped": "no remotion.composition in video.json"}
-
-    root = (STUDIO / "src" / "Root.tsx").read_text(encoding="utf-8")
-    m = re.search(r'id="' + re.escape(comp) + r'"[^>]*component=\{(\w+)\}', root)
-    if not m:
-        return {"ok": True, "skipped": f"composition {comp!r} not found in src/Root.tsx"}
-    component = m.group(1)
-    m2 = re.search(r'import\s*\{[^}]*\b' + re.escape(component) + r'\b[^}]*\}\s*from\s*"([^"]+)"', root)
-    if not m2:
-        return {"ok": True, "skipped": f"no import for component {component!r} in src/Root.tsx"}
-    module_path = m2.group(1)  # e.g. "./dt_reg6/Main" -- relative to studio/src, same as Root.tsx uses
-
-    src_file = (STUDIO / "src" / (module_path[2:] if module_path.startswith("./") else module_path))
-    for ext in (".tsx", ".ts"):
-        if src_file.with_suffix(ext).exists():
-            src_file = src_file.with_suffix(ext)
-            break
-    if not src_file.exists():
-        return {"ok": True, "skipped": f"composition source file not found: {module_path}"}
-    text = src_file.read_text(encoding="utf-8")
-    if not (re.search(r"\bCUES\b", text) and re.search(r"\bSFX\b", text) and "export" in text
-            and re.search(r"export\s*\{[^}]*\bCUES\b[^}]*\bSFX\b|export\s*\{[^}]*\bSFX\b[^}]*\bCUES\b", text)):
-        return {"ok": True, "skipped": "composition does not export CUES and SFX -- no baked-in sfx cues to sync"}
-
-    esbuild = STUDIO / "node_modules" / ".bin" / "esbuild"
-    if not esbuild.exists():
-        return {"ok": False, "error": "studio/node_modules/.bin/esbuild not found -- run npm install in studio/"}
-
-    with tempfile.TemporaryDirectory() as tmp:
-        probe = STUDIO / "src" / "_sfx_probe_tmp.ts"   # lives beside Root.tsx so the import path matches exactly
-        bundle = Path(tmp) / "bundle.cjs"
-        probe.write_text(
-            f'import {{ CUES, SFX }} from "{module_path}";\n'
-            'process.stdout.write(JSON.stringify(CUES.map((c: any, i: number) => {\n'
-            '  const [file, vol, off] = (SFX as any)[c.k];\n'
-            '  return { i, t: c.t, k: c.k, file, vol, off };\n'
-            '})));\n',
-            encoding="utf-8")
-        try:
-            r = subprocess.run([str(esbuild), str(probe), "--bundle", "--platform=node", "--format=cjs",
-                                f"--outfile={bundle}"], cwd=STUDIO, capture_output=True, text=True, timeout=120)
-            if r.returncode:
-                return {"ok": False, "error": f"could not bundle {module_path} to read its cues: {r.stderr[-500:]}"}
-            rn = subprocess.run(["node", str(bundle)], capture_output=True, text=True, timeout=60)
-            if rn.returncode:
-                return {"ok": False, "error": f"could not run {module_path}'s cue list: {rn.stderr[-500:]}"}
-            cues = json.loads(rn.stdout)
-        finally:
-            try:
-                probe.unlink(missing_ok=True)
-            except OSError:
-                pass  # harmless leftover scratch file; next run overwrites it anyway
-
-    co = checkout(video)
-    w = d / "edit" / ".claude_work"
-    cfg = read(w / "scenes.json", {}) or {}
+    Call before build_tracks() so the Effects track it builds reflects this. Saves through the same
+    path as commit (undo point, conflict check) but never touches edit/.claude_work."""
+    d = _vdir(video); e = d / "edit"
+    busy = _busy(e, ["scenes.json"])
+    if busy:
+        return busy
+    st, cues, src_file = _read_sfx_cues(d)
+    if cues is None:
+        return st
+    base = {n: _hash(e / n) for n in EDIT_FILES}
+    cfg = read(e / "scenes.json", {}) or {}
     if not cfg.get("remotion"):
-        write(w / "base.json", {**read(w / "base.json", {}), "open": False})
         return {"ok": False, "error": "edit/scenes.json has no remotion section yet"}
-    audio = [a for a in (cfg["remotion"].get("audio") or []) if a.get("kind") != "sfx"]
-    comp_dir = module_path.rsplit("/", 1)[0].lstrip("./").lstrip("/") or Path(module_path).parent.name
-    sfx_dir = src_file.parent.name  # the composition's own folder name under studio/public, e.g. "dt_reg6"
-    for c in cues:
-        start = round(max(0.0, c["t"] - c["off"]), 3)
-        audio.append({"kind": "sfx", "file": f"{sfx_dir}/sfx/{c['file']}", "start": start,
-                      "gain": round(c["vol"], 4), "name": f"{c['k']} {c['i'] + 1}"})
-    cfg["remotion"]["audio"] = audio
-    write(w / "scenes.json", cfg)
-    res = commit(video, f"sync Effects track with {comp}'s current sfx cues ({len(cues)} found)")
+    res = _save_live(video, d, e, {"scenes.json": _with_sfx(cfg, cues, src_file)}, base,
+                     f"sync Effects track with {st.get('composition')}'s current sfx cues ({len(cues)} found)", skip_same=True)
     res["cues_synced"] = len(cues)
     return res
 
 
 # ---------------------------------------------------------------- timeline with separate tracks (2 Dec 2026)
-def build_tracks(video: str) -> dict:
-    """Make the Studio timeline the editable way (like 031): main track = this video's live Remotion render ("@render",
-    shows the frame strip, its own baked sound muted), and SEPARATE tracks for Voice, Music and Effects from the files the
-    composition plays. Needs edit/scenes.json -> remotion.audio = [{"kind": "voice"|"music"|"sfx", "file": "<path in
-    studio/public>", "gain": 1, "start": 0, "fadeIn": 0, "fadeOut": 0, "name": "..."}]. Keeps Saud's overlay tracks and his
-    own audio tracks; replaces only the main track and the tracks this command made before. Undo point first (commit)."""
+def _tracks_plan(e: Path, cfg: dict) -> tuple[dict, dict | None]:
+    """(info, new timeline) from scenes.json's remotion.audio; timeline None = error/skip in info."""
     import subprocess
     from common import STUDIO
-    d = _vdir(video); e = d / "edit"
-    cfg = read(e / "scenes.json", {}) or {}
     rem = cfg.get("remotion") or {}
     audio = rem.get("audio")
     if not cfg.get("scenes"):
-        return {"ok": False, "error": "edit/scenes.json has no scenes yet"}
+        return {"ok": False, "error": "edit/scenes.json has no scenes yet"}, None
     if not audio:
-        return {"ok": False, "error": "edit/scenes.json remotion.audio is missing: list the voice / music / sfx files the composition "
-                "plays (path inside studio/public, gain, start, fadeIn, fadeOut), via checkout/commit, then run tracks again."}
+        return {"ok": False, "no_audio": True,
+                "error": "edit/scenes.json remotion.audio is missing: list the voice / music / sfx files the composition "
+                "plays (path inside studio/public, gain, start, fadeIn, fadeOut), via checkout/commit, then run tracks again."}, None
     fps = float(rem.get("fps") or 30)
     total = round((max(s["to"] for s in cfg["scenes"]) + 1) / fps, 3)
     stems = e / "stems"; stems.mkdir(exist_ok=True)
@@ -462,19 +542,22 @@ def build_tracks(video: str) -> dict:
     def probe(p: Path) -> float:
         r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)],
                            capture_output=True, text=True)
-        return round(float(r.stdout.strip() or 0), 3)
+        try:
+            return round(float(r.stdout.strip() or 0), 3)
+        except ValueError:                                 # "N/A"
+            return 0.0
     new_tracks: dict[str, dict] = {}
     names = {"voice": "Voice", "music": "Music", "sfx": "Effects"}
     for i, a in enumerate(audio):
         kind = a.get("kind") if a.get("kind") in names else "sfx"
         src = STUDIO / "public" / a["file"]
         if not src.exists():
-            return {"ok": False, "error": f"audio file not found: studio/public/{a['file']}"}
+            return {"ok": False, "error": f"audio file not found: studio/public/{a['file']}"}, None
         out = stems / f"{kind}{i + 1:02d}.mp3"
         r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-c:a", "libmp3lame", "-b:a", "192k", str(out)],
                            capture_output=True, text=True)
         if r.returncode:
-            return {"ok": False, "error": f"could not convert {a['file']}: {r.stderr[-300:]}"}
+            return {"ok": False, "error": f"could not convert {a['file']}: {r.stderr[-300:]}"}, None
         sdur = probe(out); start = float(a.get("start") or 0)
         loop = kind == "music" and sdur < total - start
         dur = round(total - start, 3) if loop or kind == "music" else round(min(sdur, total - start), 3)
@@ -483,20 +566,78 @@ def build_tracks(video: str) -> dict:
                             "name": a.get("name") or Path(a["file"]).stem, "start": start, "dur": dur, "in": 0,
                             "gain": float(a.get("gain", 1)), "fadeIn": float(a.get("fadeIn", 0)), "fadeOut": float(a.get("fadeOut", 0)),
                             "mute": False, "loop": loop, "srcDur": sdur})
-    co = checkout(video)
-    w = e / ".claude_work"
-    tl = read(w / "timeline.json") or {"v": 2, "rev": 0, "magnet": True, "tracks": []}
+    tl = read(e / "timeline.json") or {"v": 2, "rev": 0, "magnet": True, "tracks": []}
     tl.update(v=2, width=rem.get("width", tl.get("width", 1080)), height=rem.get("height", tl.get("height", 1920)), fps=int(fps))
     dropped = [c.get("src") for t in tl.get("tracks", []) if t.get("main") for c in t.get("clips", []) if c.get("src") != "@render"]
     keep = [t for t in tl.get("tracks", []) if not t.get("main") and not t.get("auto") and not str(t.get("id", "")).startswith("auto_")]
     main = {"id": "main", "kind": "video", "main": True,
             "clips": [{"id": "render_main", "media": "video", "src": "@render", "name": "Video", "start": 0, "dur": total,
                        "in": 0, "srcDur": total, "mute": True}]}
+    old_main = next((t for t in tl.get("tracks", []) if t.get("main")), None)
+    old_clips = (old_main or {}).get("clips") or []
+    if old_clips and all(c.get("src") == "@render" and abs(float(c.get("srcDur") or 0) - total) < 0.05 for c in old_clips):
+        # same render length and only @render pieces: keep Saud's cuts/splits on the main track (sound comes from the
+        # separate tracks, so the pieces stay muted)
+        main = {**old_main, "clips": [{**c, "mute": True} for c in old_clips]}
     overlays = [t for t in keep if t.get("kind") == "video"]
     others = [t for t in keep if t.get("kind") != "video"]
     tl["tracks"] = overlays + [main] + [new_tracks[k] for k in ("voice", "music", "sfx") if k in new_tracks] + others
-    write(w / "timeline.json", tl)
-    res = commit(video, "timeline rebuilt: live render (frame strip) + separate Voice / Music / Effects tracks")
-    res.update(total_seconds=total, tracks=[t.get("name") or t["id"] for t in tl["tracks"]],
-               removed_from_main_track=dropped, note="removed main-track files stay in edit/imports; nothing deleted")
+    return {"ok": True, "total_seconds": total, "tracks": [t.get("name") or t["id"] for t in tl["tracks"]],
+            "removed_from_main_track": dropped, "note": "removed main-track files stay in edit/imports; nothing deleted"}, tl
+
+
+def build_tracks(video: str) -> dict:
+    """Make the Studio timeline the editable way (like 031): main track = this video's live Remotion render ("@render",
+    shows the frame strip, its own baked sound muted), and SEPARATE tracks for Voice, Music and Effects from the files the
+    composition plays. Needs edit/scenes.json -> remotion.audio = [{"kind": "voice"|"music"|"sfx", "file": "<path in
+    studio/public>", "gain": 1, "start": 0, "fadeIn": 0, "fadeOut": 0, "name": "..."}]. Keeps Saud's overlay tracks and his
+    own audio tracks; replaces only the main track and the tracks this command made before. Undo point first; saved like
+    commit, never touching edit/.claude_work."""
+    d = _vdir(video); e = d / "edit"
+    busy = _busy(e, ["timeline.json"])
+    if busy:
+        return busy
+    base = {n: _hash(e / n) for n in EDIT_FILES}
+    info, tl = _tracks_plan(e, read(e / "scenes.json", {}) or {})
+    if tl is None:
+        info.pop("no_audio", None)
+        return info
+    res = _save_live(video, d, e, {"timeline.json": tl}, base,
+                     "timeline rebuilt: live render (frame strip) + separate Voice / Music / Effects tracks", skip_same=True)
+    res.update({k: v for k, v in info.items() if k != "ok"})
+    return res
+
+
+def refresh_after_render(video: str) -> dict:
+    """After a final render: sync the Effects cues and rebuild the Studio tracks in ONE save (one undo point, none when
+    nothing changed). Deferred -- nothing written -- if Claude has an open checkout with uncommitted edits to
+    scenes.json or timeline.json. Returns {"ok", "changed", "notes": [...]} (notes are short plain-words lines)."""
+    d = _vdir(video); e = d / "edit"
+    busy = _busy(e, ["scenes.json", "timeline.json"])
+    if busy:
+        return {**busy, "notes": ["Studio timeline NOT refreshed after this render: an open checkout has uncommitted changes to "
+                                  + ", ".join(busy["uncommitted"]) + ". Commit it, then run cli.py syncsfx and cli.py tracks."]}
+    base = {n: _hash(e / n) for n in EDIT_FILES}
+    cfg = read(e / "scenes.json", {}) or {}
+    notes: list[str] = []
+    new: dict = {}
+    st, cues, src_file = _read_sfx_cues(d)
+    if cues is not None:
+        if cfg.get("remotion"):
+            cfg = new["scenes.json"] = _with_sfx(cfg, cues, src_file)
+        else:
+            notes.append("Effects track not refreshed: edit/scenes.json has no remotion section")
+    elif not st.get("ok"):
+        notes.append(f"Effects track could not be refreshed: {st.get('error')}")
+    info, tl = _tracks_plan(e, cfg)
+    if tl is not None:
+        new["timeline.json"] = tl
+    elif not info.get("no_audio"):                      # no remotion.audio = an older video without separate tracks: skip quietly
+        notes.append(f"Studio timeline could not be refreshed: {info.get('error')}")
+    if not new:
+        return {"ok": not notes, "changed": [], "notes": notes}
+    res = _save_live(video, d, e, new, base, "after final render: Effects cues synced + Studio tracks rebuilt", skip_same=True)
+    if not res.get("ok"):
+        notes.append(f"Studio timeline not refreshed: {res.get('error')}")
+    res["notes"] = notes
     return res

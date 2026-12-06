@@ -50,11 +50,15 @@ export class Player {
     const want = this.urlOf(f.clip.src);
     if (!want || el.getAttribute("src") === want) return;
     const wasPlaying = !el.paused;
-    const at = el.currentTime;
     el.src = want;
     el.load();
-    el.currentTime = at;
-    if (wasPlaying) el.play().catch(() => {});
+    // a position set right after load() is ignored until the new file's metadata is in: re-sync to the clock then,
+    // otherwise a paused preview jumps to frame 0 whenever a new render lands
+    el.addEventListener("loadedmetadata", () => {
+      if (this.videos.get(key) !== el) return;
+      this.syncVideo(key, el, true);
+      if (wasPlaying && this.playing) el.play().catch(() => {});
+    }, { once: true });
   }
   /** Same idea as reloadIfStale, for the <audio> elements the audio sync loop (below) keeps per clip. Audio clips
    * (e.g. edit/stems/voice01.mp3) are files an outside fix can overwrite in place, so they need the same forced
@@ -62,12 +66,15 @@ export class Player {
   private reloadAudioIfStale(id: string, a: AudioSlot) {
     const want = this.urlOf(a.src);
     if (!want || a.el.getAttribute("src") === want) return;
-    const wasPlaying = !a.el.paused;
     const at = a.el.currentTime;
     a.el.src = want;
     a.el.load();
-    a.el.currentTime = at;
-    if (wasPlaying) a.el.play().catch(() => {});
+    // the audio sync loop puts it back at the right place and plays it again (only while the clock runs)
+    a.el.addEventListener("loadedmetadata", () => {
+      if (this.audios.get(id) !== a) return;
+      try { a.el.currentTime = at; } catch { /* */ }
+      this.sync();
+    }, { once: true });
   }
   registerVideo(key: string, el: HTMLVideoElement | null) {
     if (el) { this.videos.set(key, el); this.syncVideo(key, el, true); } else this.videos.delete(key);
@@ -104,7 +111,9 @@ export class Player {
   }
   close() {
     cancelAnimationFrame(this.raf);
+    this.playing = false;
     this.dropAudio();
+    if (this.extra) { this.extra.el.pause(); this.extra = null; }
     for (const el of this.videos.values()) el.pause();
     void this.ctx?.close();
   }

@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <QueryProvider>
             {children}
-            <Toaster position="bottom-right" theme="system" />
+            <Toaster position="bottom-right" theme="dark" />
           </QueryProvider>
         </ThemeProvider>
       </body>
