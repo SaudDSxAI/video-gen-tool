@@ -7,6 +7,8 @@ Full history until 2 Dec 2026 (reference only, never rules): studio/claude_memor
 - Backend FastAPI (port 8010, uvicorn --reload): auth, edit (Studio state, timeline save with rev check, imports, export), video_folders (+ GET /video-folders/system), settings (+ channels). Old image/voice/media/videos/usage APIs are off unless LEGACY_ROUTES=1 in backend/.env.
 - edit/full_render.json is shared by Studio Export and Claude's final render; "kind" says which ("export" / "final"). Exports are filed with source "studio-export" and never used as the Studio's base render.
 - Tests: `python3 -m unittest discover -s tests -t tests -v` (stdlib only; ffmpeg tests skip without ffmpeg).
+- The Studio main track follows scenes.json on every save (project.follow_scenes); `cli.py commit` also builds the
+  Voice/Music/Effects tracks, re-times scenes to the voice and renders changed scenes. Home polls /video-folders/stamp (2 s).
 - Background loops in the backend: claude_jobs (job drop folder: speech/images/transcribe/sfx/music/import/cost), edit_worker (renders from edit_queue/render_requests, writes edit/render_history.jsonl), library_sync.
 - Autostart: macOS LaunchAgent com.saud.videoapp runs start.sh at login (tools/autostart).
 - Secrets only in backend/.env (OPENAI_API_KEY, ELEVENLABS_API_KEY, ...). Never print them.
