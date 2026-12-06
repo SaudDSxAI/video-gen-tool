@@ -837,7 +837,9 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
   const steps = data.progress?.steps ?? [];
   const curStep = steps.find((x) => x.id === leftStep) ?? steps.find((x) => x.state === "needs_you") ?? steps.find((x) => x.state === "working") ?? [...steps].reverse().find((x) => x.state === "done");
   const final = data.final;
-  const exporting = final?.state === "queued" || final?.state === "rendering";
+  const exporting = final?.state === "queued" || final?.state === "rendering";   // Export or Claude's final render: one at a time
+  const finalWhat = final?.kind === "final" ? "Final render" : "Export";
+  const finalNote = [final?.note, final?.cut, final?.tracks_error].filter(Boolean).join("\n") || null;
   const status = note ?? busy ?? (saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : offline ? "Reconnecting to the app…" : savedAt ? "Saved" : "");
   const statusBad = !note && !busy && (saveState === "error" || offline);
   useEffect(() => { if (!note) return; const id = setTimeout(() => setNote(null), 5000); return () => clearTimeout(id); }, [note]);
@@ -904,14 +906,17 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
           <ProjectStatus stage={data.project?.stage ?? null} approvals={data.project?.approvals ?? null} history={data.render_history ?? []} />
           {data.audio_refreshing && <span className="flex items-center gap-1 text-[12px] text-text-muted" title="The voice, music or sound files changed. The app is copying the new ones into the Studio.">
             <Loader2 className="h-3 w-3 animate-spin" /> Updating audio…</span>}
-          {final?.state === "done" && !exporting && <span className="text-[12px] text-success" title={final.file ?? ""}>Exported ✓</span>}
+          {final?.state === "done" && !exporting && (finalNote
+            ? <button onClick={() => setErrOpen((o) => !o)} className="text-[12px] text-warning underline-offset-2 hover:underline" title="Show the notes">
+                {finalWhat === "Export" ? "Exported" : "Final render done"}, with notes</button>
+            : <span className="text-[12px] text-success" title={final.file ?? ""}>{finalWhat === "Export" ? "Exported ✓" : "Final render done ✓"}</span>)}
           {final?.state === "failed" && !exporting && (
             <button onClick={() => setErrOpen((o) => !o)} className="max-w-[20vw] truncate text-[12px] text-danger underline-offset-2 hover:underline"
-              title="Show why">Export failed — why?</button>
+              title="Show why">{finalWhat} failed — why?</button>
           )}
           {exporting && (
             <span className="flex items-center gap-2 text-[12px] text-accent">
-              {final?.step ?? (final?.state === "queued" ? "Export waiting…" : "Exporting…")}
+              {final?.step ?? (final?.state === "queued" ? `${finalWhat} waiting…` : finalWhat === "Export" ? "Exporting…" : "Final render…")}
               {final?.progress != null && (
                 <span className="h-1 w-20 overflow-hidden rounded-full bg-white/10">
                   <span className="block h-full bg-accent transition-[width] duration-700" style={{ width: `${Math.round(final.progress * 100)}%` }} />
@@ -927,10 +932,15 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
           </button>
         </div>
       </div>
-      {errOpen && final?.state === "failed" && !exporting && (
-        <div className="flex shrink-0 items-start gap-3 border-b border-danger/40 bg-danger-soft px-4 py-2.5">
-          <pre className="max-h-40 flex-1 overflow-auto whitespace-pre-wrap font-sans text-[12.5px] text-danger">{final.error || "The export failed without a reason. Ask Claude to look at edit/full_render.json."}</pre>
-          <button onClick={() => setErrOpen(false)} className="rounded p-1 text-danger hover:bg-white/10" aria-label="Hide"><X className="h-3.5 w-3.5" /></button>
+      {errOpen && !exporting && (final?.state === "failed" || (final?.state === "done" && finalNote)) && (
+        <div className={cn("flex shrink-0 items-start gap-3 border-b px-4 py-2.5",
+          final.state === "failed" ? "border-danger/40 bg-danger-soft text-danger" : "border-border bg-bg-subtle text-warning")}>
+          <pre className="max-h-40 flex-1 overflow-auto whitespace-pre-wrap font-sans text-[12.5px]">
+            {final.state === "failed"
+              ? final.error || `The ${finalWhat.toLowerCase()} failed without a reason. Ask Claude to look at edit/full_render.json.`
+              : finalNote}
+          </pre>
+          <button onClick={() => setErrOpen(false)} className="rounded p-1 hover:bg-white/10" aria-label="Hide"><X className="h-3.5 w-3.5" /></button>
         </div>
       )}
       {keysOpen && <ShortcutsDialog onClose={() => setKeysOpen(false)} />}

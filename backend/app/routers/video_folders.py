@@ -158,5 +158,5 @@ async def new_folder(body: NewVideoIn, user: User = Depends(get_current_user)):
         raise HTTPException(400, "A title is required.")
     if body.channel is not None and body.channel not in lib.CHANNEL_DIRS:
         raise HTTPException(400, "Pick a known channel.")
-    v = await asyncio.to_thread(lib.ensure_video, title, None, body.playlist, body.channel)
+    v = await asyncio.to_thread(lambda: lib.ensure_video(title, None, body.playlist, body.channel, fresh=True))
     return {"path": v.rel, "slug": v.slug, "title": title, "channel": body.channel}

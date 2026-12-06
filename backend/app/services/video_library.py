@@ -29,6 +29,7 @@ Only the Python standard library is used, so the command line tool (tools/video.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import shutil
@@ -209,9 +210,19 @@ def _read_json_for_update(p: Path, tries: int = 4, delay: float = 0.1) -> dict:
 
 
 def _write_json(p: Path, data: dict) -> None:
-    tmp = p.with_name(p.name + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    os.replace(tmp, p)
+    """Atomic write with a UNIQUE temp name: the backend and tools/video.py (another process) can write the same
+    video.json at once; a shared "video.json.tmp" made one of them fail with FileNotFoundError."""
+    fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=f".{p.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        os.replace(tmp, p)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 class VideoFolder:
@@ -360,11 +371,24 @@ def ensure_playlist(title: str, slug: str | None = None, channel: str | None = N
 
 
 def ensure_video(title: str, slug: str | None = None, playlist: str | None = None, channel: str | None = None,
-                 **extra) -> VideoFolder:
-    """Return the folder for this video, creating it (and its manifest) when it does not exist yet."""
+                 fresh: bool = False, **extra) -> VideoFolder:
+    """Return the folder for this video, creating it (and its manifest) when it does not exist yet.
+    fresh=True (the app's New video): always a NEW folder, never an existing video that happens to have the same
+    slug in some channel (that used to open an old project with its old timeline)."""
     slug = slugify(slug or title)
     existing = None
-    for cand in iter_videos():
+    if fresh:
+        # a slug used anywhere already gets -2, -3...: a second folder with the same slug is reported as a duplicate
+        # by check_library (and `finish` fails on it), and finding a video by its slug would be ambiguous
+        base, n = slug, 2
+        taken = set()
+        for c in iter_videos():
+            taken |= {c.path.name, c.slug, base_stem(c.slug), c.manifest().get("slug") or ""}
+        root = videos_root()
+        taken |= {p.name for p in root.iterdir()} if root.exists() else set()
+        while slug in taken:
+            slug, n = f"{base}-{n}", n + 1
+    for cand in ([] if fresh else iter_videos()):
         if (cand.path.name == slug or cand.manifest().get("slug") == slug) and \
                 (not playlist or cand.playlist == slugify(playlist)):
             existing = cand
@@ -546,15 +570,23 @@ def loudnorm(v: VideoFolder, version: int | None = None, target: float = -14.0, 
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(src), "-af", f"loudnorm=I={target}:TP={tp}:LRA=11:print_format=json",
                         "-f", "null", "-"], capture_output=True, text=True, timeout=1800)
     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr, re.S)
-    if not m:
+    j = json.loads(m.group(0)) if m else None
+    try:
+        silent = j is None or not math.isfinite(float(j["input_i"]))
+    except (TypeError, ValueError, KeyError):
+        silent = True
+    if j is None and "Stream #" in r.stderr and "Audio:" in r.stderr:
         raise RuntimeError("loudness measurement failed")
-    j = json.loads(m.group(0))
-    af = (f"loudnorm=I={target}:TP={tp}:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
-          f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
     with tempfile.TemporaryDirectory(dir=v.path) as td:
         tmp = Path(td) / "publish.mp4"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", af, "-c:v", "copy", "-c:a", "aac",
-                        "-b:a", "192k", "-ar", "48000", str(tmp)], check=True, timeout=3600)
+        if silent:
+            # no sound at all (or all muted): loudnorm cannot work with "-inf" -- the upload copy is the render as is
+            shutil.copyfile(src, tmp)
+        else:
+            af = (f"loudnorm=I={target}:TP={tp}:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
+                  f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", af, "-c:v", "copy", "-c:a", "aac",
+                            "-b:a", "192k", "-ar", "48000", str(tmp)], check=True, timeout=3600)
         os.link(tmp, dest)          # fails (instead of replacing) if the name was taken meanwhile
     with _lock:
         data = v.manifest_for_update()
@@ -695,6 +727,38 @@ def latest_upload(v: VideoFolder) -> Path | None:
     return None
 
 
+def export_versions(v: VideoFolder) -> set[int]:
+    """Version numbers that are Studio exports (the edited timeline), not Remotion renders of the composition."""
+    out = set()
+    for e in v.manifest().get("versions") or []:
+        if e.get("source") == "studio-export" or str(e.get("original_name") or "").endswith("_export.mp4"):
+            try:
+                out.add(int(e.get("version")))
+            except (TypeError, ValueError):
+                pass
+    return out
+
+
+def base_render(v: VideoFolder) -> Path | None:
+    """The composition's newest full render, for the Studio's "@render" base layer. Never a Studio export: that
+    already has the timeline's text and sound in it (they were applied twice). Older renders may sit in old/ after
+    finish, so it looks there too; edit/render_full.mp4 (cached by the exporter) wins when it is newer."""
+    skip = export_versions(v)
+    best: tuple[int, Path] | None = None
+    for folder in (v.path, v.path / "old"):
+        if not folder.is_dir():
+            continue
+        for f in folder.iterdir():
+            p = parse_versioned(f.name) if f.is_file() else None
+            if p and p[0] == v.slug and p[2] is None and p[3] in VIDEO_EXTS and p[1] not in skip:
+                if best is None or p[1] > best[0] or (p[1] == best[0] and folder == v.path):
+                    best = (p[1], f)
+    rf = v.path / "edit" / "render_full.mp4"
+    if rf.is_file() and (best is None or rf.stat().st_mtime >= best[1].stat().st_mtime):
+        return rf
+    return best[1] if best else None
+
+
 def tidy_video(v: VideoFolder) -> list[Path]:
     """Keep only the NEWEST version's files at the top of the video's folder. Files of older versions
     move to old/ (nothing is deleted). Thumbnail/script/text/captions made for an older version are first
@@ -765,7 +829,7 @@ def check_library(slug: str | None = None) -> list[tuple[str, str]]:
     seen_other = {(base_stem(v.slug)): v for v in iter_videos()}
     del seen_other
     for v in iter_videos():
-        if slug and slug not in (v.slug, v.path.name):
+        if slug and slug not in (v.slug, v.path.name, v.rel):     # rel: "Channel/NNN_slug" (exact, what tools pass)
             continue
         vers = v.versions()
         for f in sorted(v.path.iterdir()) if v.path.exists() else []:
@@ -788,7 +852,7 @@ def check_library(slug: str | None = None) -> list[tuple[str, str]]:
         for f in out_dir.iterdir():
             if f.is_file() and f.suffix.lower() in VIDEO_EXTS:
                 out.append(("WARN", f"loose video in studio/out: {f.name}"))
-    if slug and not any(m_.slug == slug or m_.path.name == slug for m_ in iter_videos()):
+    if slug and not any(slug in (m_.slug, m_.path.name, m_.rel) for m_ in iter_videos()):
         out.append(("FAIL", f"no video folder called {slug!r}"))
     return out
 

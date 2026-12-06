@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { folderFileUrl, useVideoFolder } from "@/hooks/use-video-folders";
+import { ApiError } from "@/lib/api";
 import type { FolderFile, FolderVideo } from "@/types";
 
 function size(n: number) {
@@ -103,7 +104,7 @@ function FolderView() {
     <div className="flex flex-col gap-4">
       <Button asChild variant="ghost" size="sm" className="self-start"><Link href="/folders/open"><ArrowLeft className="h-4 w-4" /> All folders</Link></Button>
       {isLoading ? <p className="text-sm text-text-muted">Loading...</p>
-        : error || !data ? <p className="text-sm text-danger">This folder was not found.</p>
+        : !data ? <p className="text-sm text-danger">{error instanceof ApiError && error.status !== 404 ? `Could not load this folder: ${error.message}` : "This folder was not found."}</p>
         : data.kind === "video" ? <VideoDetail v={data} />
         : (
           <div className="flex flex-col gap-4">

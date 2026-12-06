@@ -114,10 +114,28 @@ def run_with_progress(cmd: list[str], cwd, log_path: Path, status_file: Path, la
     import threading
     timed_out = threading.Event()
     last = 0.0
+
+    def kill_tree(p) -> None:
+        """npx starts node, node starts Chrome: killing only npx left them running with stdout open, so the read loop
+        below never ended and the timeout did nothing. Stop the whole group."""
+        timed_out.set()
+        try:
+            if os.name == "posix":
+                import signal
+                os.killpg(p.pid, signal.SIGKILL)
+            else:
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+        except (OSError, ProcessLookupError):
+            pass
+        try:
+            p.kill()
+        except OSError:
+            pass
+
     with open(log_path, "w", encoding="utf-8") as log:
         p = subprocess.Popen(cmd, cwd=str(cwd), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
-                             encoding="utf-8", errors="replace")
-        dog = threading.Timer(timeout, lambda: (timed_out.set(), p.kill()))
+                             encoding="utf-8", errors="replace", **({"start_new_session": True} if os.name == "posix" else {}))
+        dog = threading.Timer(timeout, lambda: kill_tree(p))
         dog.daemon = True
         dog.start()
         try:

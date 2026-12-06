@@ -36,9 +36,29 @@ def _has_audio(p) -> bool:
 
 
 def base_video(video: str):
-    """The newest full render of this video (used for scenes that have no clip of their own yet)."""
+    """The newest full render of the COMPOSITION (used for scenes that have no clip of their own yet). Never a Studio
+    export (vNN filed from edit/*_export.mp4): that is the edited timeline, and cutting scenes out of it put the
+    timeline's text and sound into the preview twice. Never a _publish/_preview copy. Looks in old/ too, because
+    finish moves older versions there; edit/render_full.mp4 (the exporter's cached render) counts as well."""
+    import re
+    from common import peek
     d = video_dir(video)
-    cands = [p for p in list(d.glob("v*.mp4")) + list((d / "work").glob("*.mp4")) if p.is_file()]
+    exports = set()
+    for e in (peek(d / "video.json", {}) or {}).get("versions") or []:
+        if e.get("source") == "studio-export" or str(e.get("original_name") or "").endswith("_export.mp4"):
+            try:
+                exports.add(int(e.get("version")))
+            except (TypeError, ValueError):
+                pass
+    cands = []
+    for folder in (d, d / "old"):
+        for p in folder.glob("v*.mp4") if folder.is_dir() else []:
+            m = re.match(r"v(\d+)_(.+)\.mp4$", p.name)
+            if p.is_file() and m and int(m.group(1)) not in exports and not m.group(2).endswith(("_publish", "_preview")):
+                cands.append(p)
+    cands += [p for p in (d / "work").glob("*.mp4") if p.is_file()] if (d / "work").is_dir() else []
+    if (d / "edit" / "render_full.mp4").is_file():
+        cands.append(d / "edit" / "render_full.mp4")
     return max(cands, key=lambda p: p.stat().st_mtime) if cands else None
 
 
@@ -109,15 +129,15 @@ def full_render(video: str) -> None:
     chk = check(video, final=True)
     if not chk["ok"]:                     # plain-words reasons BEFORE Remotion starts (e.g. plan.json without TOTAL)
         msg = "Not rendered: " + " | ".join(chk["errors"])
-        write(st, {"state": "failed", "error": msg, "errors": chk["errors"], "at": time.time()})
+        write(st, {"kind": "final", "state": "failed", "error": msg, "errors": chk["errors"], "at": time.time()})
         sys.stderr.write(msg + "\n")
         sys.exit(1)
     started = time.time()
-    write(st, {"state": "rendering", "step": "Starting the final render", "progress": 0, "started": started, "at": time.time()})
+    write(st, {"kind": "final", "state": "rendering", "step": "Starting the final render", "progress": 0, "started": started, "at": time.time()})
     t0 = time.time()
     (e / "logs").mkdir(parents=True, exist_ok=True)
     code = run_with_progress(["bash", str(sh)], video_dir(video), e / "logs" / "full_render.log", st,
-                             "Final render", 3 * 3600, extra={"started": started})
+                             "Final render", 3 * 3600, extra={"kind": "final", "started": started})
     tail = _log_tail(e / "logs" / "full_render.log", 600)
     if code == -9:
         tail = "stopped after 3 hours with no end\n" + tail
@@ -141,7 +161,7 @@ def full_render(video: str) -> None:
                 tracks_note = "render is done, but: " + "; ".join(res["notes"])
         except (Exception, SystemExit) as exc:  # noqa: BLE001 -- the render itself still succeeded either way
             tracks_note = f"render is done, but the Studio timeline could not be refreshed: {exc}"
-    write(st, {"state": "done" if code == 0 else "failed", "seconds": round(time.time() - t0), "log": tail,
+    write(st, {"kind": "final", "state": "done" if code == 0 else "failed", "seconds": round(time.time() - t0), "log": tail,
                **({} if code == 0 else {"error": _reason(tail)}),
                "cut": note, "tracks_error": tracks_note, "at": time.time()})
     if code != 0:              # so the app's render list shows "failed" with the reason, not "done"
@@ -162,8 +182,10 @@ def _reason(log: str) -> str:
         return "The composition's code imports a file that does not exist (see the log). Fix the import, then render again."
     if "ENOSPC" in log or "No space left" in log:
         return "The Mac's disk is full: free some space, then render again."
-    if "stopped after 3 hours" in log:
-        return "The render ran for 3 hours without finishing and was stopped."
+    if "stopped after 3 hours" in log or "timed out after" in log:
+        return "The render ran too long without finishing and was stopped."
+    if "could not determine executable to run" in log or "remotion: not found" in log or "'remotion' is not recognized" in log:
+        return "Remotion is not installed in the studio folder: run `npm install` inside studio/, then render again."
     return "The render stopped with an error (the last lines of the log are below)."
 
 
@@ -269,7 +291,9 @@ def main() -> None:
         return full_render(args[1])
     if args and args[0] == "--export":
         from exporter import export
-        return export(args[1])
+        if not export(args[1]):
+            sys.exit(1)          # failed: the app's render list must say failed (with the reason), not done
+        return
     if args and args[0] == "--task":
         return run_task(args[1], args[2], json.loads(args[3]) if len(args) > 3 else {})
     video, ids = args[0], args[1:]

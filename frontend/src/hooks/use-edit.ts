@@ -35,7 +35,9 @@ export type EditState = {
   path: string; title: string; channel: string | null; has_scenes: boolean; fps: number;
   scenes: EditScene[]; map: EditMap; preview: string | null;
   wave: { duration: number; peaks: number[] } | null;
-  final: { state: string; step?: string; error?: string; file?: string; seconds?: number; at?: number; progress?: number } | null;
+  /** edit/full_render.json: the Studio's Export ("export") or Claude's final render ("final"); old files have no kind */
+  final: { kind?: "export" | "final"; state: string; step?: string; error?: string; file?: string; seconds?: number; at?: number; progress?: number;
+    note?: string | null; missing?: string[] | null; cut?: string | null; tracks_error?: string | null } | null;
   timeline: Timeline;
   frames: { fps: number; count: number; cols: number; rows: number; w: number; h: number; url: string; v: number } | null;
   progress: { steps: ProgressStep[] }; preview_mtime: number | null; full_render: string | null; assets_v: number;
@@ -50,7 +52,8 @@ export type EditState = {
 
 /** One render of this video (edit/render_history.jsonl, plus waiting/running requests). */
 export type RenderEntry = {
-  id: string; state: "waiting" | "rendering" | "done" | "failed"; kind?: "scenes" | "final" | "export";
+  /** kind "task:resync" / "task:voice" = a step the app ran for Claude (not a render) */
+  id: string; state: "waiting" | "rendering" | "done" | "failed"; kind?: "scenes" | "final" | "export" | `task:${string}`;
   scenes?: string[] | null; queued?: number; started?: number; finished?: number; seconds?: number; error?: string;
 };
 

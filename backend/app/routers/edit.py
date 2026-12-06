@@ -60,13 +60,43 @@ def _rel(p: Path) -> str:
     return p.relative_to(lib.videos_root().resolve()).as_posix()
 
 
+_CMD_CACHE: dict[str, tuple[float, dict | None]] = {}
+
+
 def _commands(rel: str) -> list[dict]:
+    """This video's commands. The Studio asks every 2 s and the queue only grows, so each file is parsed once and
+    re-read only when it changes (by its modification time)."""
     if not QUEUE.exists():
         return []
-    out = [c for c in (_read(f) for f in QUEUE.glob("*.json") if not f.name.startswith("_"))
-           if c and c.get("id") and c.get("video") == rel]
+    seen = set()
+    out = []
+    for f in QUEUE.glob("*.json"):
+        if f.name.startswith("_"):
+            continue
+        key = str(f)
+        seen.add(key)
+        try:
+            mt = f.stat().st_mtime
+        except OSError:
+            continue
+        hit = _CMD_CACHE.get(key)
+        if not hit or hit[0] != mt:
+            hit = (mt, _read(f))
+            _CMD_CACHE[key] = hit
+        c = hit[1]
+        if c and c.get("id") and c.get("video") == rel:
+            out.append(c)
+    for k in [k for k in _CMD_CACHE if k not in seen]:
+        _CMD_CACHE.pop(k, None)
     out.sort(key=lambda c: c.get("created", 0))
     return out[-60:]
+
+
+def _good_scene(s) -> bool:
+    """A scene the Studio can show: id plus whole-number frames. Claude writes scenes.json; one broken entry used to
+    make every Studio poll fail (500), so the page could not open at all."""
+    return isinstance(s, dict) and isinstance(s.get("id"), str) and isinstance(s.get("from"), int) \
+        and isinstance(s.get("to"), int) and s["to"] >= s["from"]
 
 
 def _listener() -> dict | None:
@@ -76,10 +106,14 @@ def _listener() -> dict | None:
     return None
 
 
+def _fps(cfg: dict) -> float:
+    f = (cfg.get("remotion") or {}).get("fps", 30)
+    return f if isinstance(f, (int, float)) and 1 <= f <= 240 else 30
+
+
 def _total(cfg: dict) -> float:
-    fps = (cfg.get("remotion") or {}).get("fps", 30)
-    sc = cfg.get("scenes") or []
-    return (sc[-1]["to"] + 1) / fps if sc else 0.0
+    sc = [s for s in cfg.get("scenes") or [] if _good_scene(s)]
+    return (max(s["to"] for s in sc) + 1) / _fps(cfg) if sc else 0.0
 
 
 def _unique(folder: Path, name: str) -> Path:
@@ -107,7 +141,8 @@ def _render_history(e: Path, rel: str) -> list[dict]:
             j = _read(r, {}) or {}
             if j.get("video") == rel:
                 out.append({"id": r.stem, "state": "rendering" if r.suffix == ".running" else "waiting",
-                            "kind": "export" if j.get("export") else "final" if j.get("full") else "scenes",
+                            "kind": "export" if j.get("export") else "final" if j.get("full")
+                            else f"task:{j['task']}" if j.get("task") else "scenes",
                             "scenes": j.get("scenes"), "queued": j.get("created")})
     return sorted(out, key=lambda x: x.get("started") or x.get("queued") or 0, reverse=True)[:30]
 
@@ -156,10 +191,16 @@ async def edit_state(path: str, user: User = Depends(get_current_user)):
         e = d / "edit"
         e.mkdir(exist_ok=True)
         cfg = _read(e / "scenes.json", {}) or {}
-        fps = (cfg.get("remotion") or {}).get("fps", 30)
+        if not isinstance(cfg, dict):
+            cfg = {}
+        fps = _fps(cfg)
         renders = _read(e / "renders.json", {}) or {}
+        if not isinstance(renders, dict):
+            renders = {}
         scenes = []
-        for s in cfg.get("scenes", []):
+        for s in cfg.get("scenes") or []:
+            if not _good_scene(s):
+                continue
             clip = e / "clips" / f"{s['id']}.mp4"
             r = renders.get(s["id"], {})
             th = e / "thumbs" / f"{s['id']}.jpg"
@@ -173,13 +214,23 @@ async def edit_state(path: str, user: User = Depends(get_current_user)):
         stems = e / "stems"
         assets_v = int(max((fp.stat().st_mtime for fp in stems.glob("*") if fp.is_file()), default=0)) if stems.exists() else 0
         manifest = _read(d / lib.MANIFEST, {}) or {}
-        full = lib.latest_upload(lib.VideoFolder(d))
+        full = lib.base_render(lib.VideoFolder(d))    # never the Studio's own export (its edits would apply twice)
         imports = []
         if (e / "imports").exists():
-            for p in sorted((e / "imports").iterdir(), key=lambda p: p.stat().st_mtime):
+            found = []
+            for p in (e / "imports").iterdir():
+                # hidden names = files still being written (.x.part uploads, .voiceover_* recordings): not imports yet.
+                # A file can vanish between listing and stat (rename at the end of an upload): skip it, don't fail.
                 m = tlv2.media_of(p.name)
-                if p.is_file() and m:
-                    imports.append({"src": f"edit/imports/{p.name}", "name": p.name, "media": m, "bytes": p.stat().st_size})
+                if p.name.startswith(".") or not m:
+                    continue
+                try:
+                    st = p.stat()
+                except OSError:
+                    continue
+                if p.is_file():
+                    found.append((st.st_mtime, {"src": f"edit/imports/{p.name}", "name": p.name, "media": m, "bytes": st.st_size}))
+            imports = [x for _, x in sorted(found, key=lambda t: t[0])]
         try:
             refreshing = _auto_resync(d, cfg, rel)
         except Exception:  # noqa: BLE001 -- a hint only; never break the Studio page over it
@@ -320,14 +371,7 @@ async def freeze_frame(body: FreezeIn, user: User = Depends(get_current_user)):
     """Freeze frame: one still picture of a video clip at a source time, saved in edit/imports/."""
     d = _video_dir(body.path)
     e = d / "edit"
-    if body.src == "@render":
-        f = e / "render_full.mp4" if (e / "render_full.mp4").exists() else e / "preview.mp4"
-    else:
-        f = (d / body.src).resolve()
-        if d.resolve() not in f.parents:
-            raise HTTPException(400, "Bad file.")
-    if not f.exists():
-        raise HTTPException(404, "That video file is missing.")
+    f = _source(d, body.src)     # @render = the same file the player shows (was: render_full even when older)
     folder = e / "imports"
     folder.mkdir(parents=True, exist_ok=True)
     dest = _unique(folder, f"freeze_{int(time.time())}.png")
@@ -485,8 +529,13 @@ async def start_final(body: ExportIn, user: User = Depends(get_current_user)):
     d = _video_dir(body.path)
     rel = _rel(d.resolve())
     e = d / "edit"
+    cur = _read(e / "full_render.json", {}) or {}
+    if cur.get("state") in ("queued", "rendering") and time.time() - (cur.get("at") or 0) < 6 * 3600:
+        # a second Export (another tab) used to overwrite the running one's options and flip its status to "queued"
+        what = "A final render" if cur.get("kind") == "final" else "An export"
+        raise HTTPException(409, f"{what} of this video is already running. Wait for it to finish.")
     _write(e / "export_options.json", {"height": body.height, "fps": body.fps, "quality": body.quality or "recommended"})
-    _write(e / "full_render.json", {"state": "queued", "at": time.time()})
+    _write(e / "full_render.json", {"kind": "export", "state": "queued", "at": time.time()})
     rq = QUEUE / "render_requests"
     rq.mkdir(parents=True, exist_ok=True)
     rid = datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(3)   # unique even for two in one second
@@ -519,10 +568,20 @@ class OpIn(BaseModel):
     fx: list[str] = []
 
 
-def _source(d: Path, src: str) -> Path:
+def _render_file(d: Path) -> Path | None:
+    """The file behind "@render", the same one the player shows: edit/preview.mp4 (scenes joined), unless the
+    exporter's full-quality edit/render_full.mp4 is at least as new; with no preview, the newest composition render
+    (lib.base_render: never a Studio export)."""
     e = d / "edit"
+    prev, rf = e / "preview.mp4", e / "render_full.mp4"
+    if prev.exists():
+        return rf if rf.exists() and rf.stat().st_mtime >= prev.stat().st_mtime else prev
+    return lib.base_render(lib.VideoFolder(d))
+
+
+def _source(d: Path, src: str) -> Path:
     if src == "@render":
-        f = e / "render_full.mp4" if (e / "render_full.mp4").exists() and (not (e / "preview.mp4").exists() or (e / "render_full.mp4").stat().st_mtime >= (e / "preview.mp4").stat().st_mtime) else e / "preview.mp4"
+        f = _render_file(d) or d / "edit" / "preview.mp4"
     else:
         f = (d / src).resolve()
         if d.resolve() not in f.parents:

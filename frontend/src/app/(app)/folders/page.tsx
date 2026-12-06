@@ -302,7 +302,7 @@ export default function Home() {
 
       <SystemPanel />
 
-      {error && (
+      {error && !data && (
         <p className="rounded-[12px] border border-danger/40 bg-danger-soft p-4 text-[14px] text-danger">
           Could not read the videos folder: {error instanceof ApiError ? error.message : "the backend did not answer"}.
         </p>

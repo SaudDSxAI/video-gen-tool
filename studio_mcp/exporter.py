@@ -25,7 +25,7 @@ from common import PROJECT, STUDIO, edit_dir, read, run_with_progress, scenes_cf
 # and, because the worker that calls export() processes one job at a time, wedge every export behind it.
 # Kill the render instead of waiting forever.
 DECLICK = 0.006        # seconds of fade at every audio cut edge (no click when a sound is cut mid-wave)
-RENDER_TIMEOUT_S = 900  # 15 minutes -- generous for these short-form videos; raise if a real render ever needs more.
+RENDER_TIMEOUT_S = 3600  # 1 hour per Remotion step (a long video at full quality can need more than 15 minutes)
 
 FONTS = ["/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/Library/Fonts/Arial Bold.ttf",
          "/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Helvetica.ttc",
@@ -227,13 +227,13 @@ def _render_full(video: str, st: Path) -> Path:
     rem = scenes_cfg(video).get("remotion") or {}
     if not rem.get("entry") or not rem.get("comp"):
         raise RuntimeError("this video has no Remotion composition to render")
-    write(st, {"state": "rendering", "step": "Rendering the animation in full quality", "progress": 0, "at": time.time()})
+    write(st, {"kind": "export", "state": "rendering", "step": "Rendering the animation in full quality", "progress": 0, "at": time.time()})
     tmp = e / "render_full.rendering.mp4"
     npx = shutil.which("npx") or "npx"
     (e / "logs").mkdir(exist_ok=True)
     code = run_with_progress([npx, "remotion", "render", rem["entry"], rem["comp"], str(tmp), "--codec", "h264", "--crf", "18",
                               "--gl=angle", "--concurrency", "4"], STUDIO, e / "logs" / "render_full.log", st,
-                             "Step 1 of 2: rendering the animation", RENDER_TIMEOUT_S)
+                             "Step 1 of 2: rendering the animation", RENDER_TIMEOUT_S, extra={"kind": "export"})
     if code == -9:
         raise RuntimeError(f"animation render timed out after {RENDER_TIMEOUT_S}s and was stopped")
     if code != 0 or not tmp.exists():
@@ -315,7 +315,7 @@ def _remotion(video: str, tl: dict, render_src: Path | None, out: Path, opts: di
                               "--codec", "h264", "--crf", crf, "--gl=angle", "--concurrency", "4"],
                              STUDIO, e / "logs" / "export_render.log", st,
                              "Rendering the final video" if not render_src else "Step 2 of 2: rendering the final video",
-                             RENDER_TIMEOUT_S)
+                             RENDER_TIMEOUT_S, extra={"kind": "export"})
     if code == -9:
         raise RuntimeError(f"export render timed out after {RENDER_TIMEOUT_S}s and was stopped")
     if code != 0 or not tmp.exists():
@@ -323,7 +323,8 @@ def _remotion(video: str, tl: dict, render_src: Path | None, out: Path, opts: di
     tmp.replace(out)
 
 
-def export(video: str) -> None:
+def export(video: str) -> bool:
+    """True when the export was filed; False after writing "failed" + the reason into edit/full_render.json."""
     e = edit_dir(video)
     d = video_dir(video)
     st = e / "full_render.json"
@@ -336,15 +337,19 @@ def export(video: str) -> None:
         (e / "logs").mkdir(exist_ok=True)
         uses_render = any(c.get("src") == "@render" for t in tl.get("tracks") or [] if not t.get("hidden") for c in t.get("clips") or [])
         render_src = _render_full(video, st) if uses_render else None
-        write(st, {"state": "rendering", "step": "Rendering the final video", "at": time.time()})
+        write(st, {"kind": "export", "state": "rendering", "step": "Rendering the final video", "at": time.time()})
         out = e / f"{d.name}_export.mp4"
         missing = missing_sources(tl, d, render_src)
         note = f"{len(missing)} clip(s) reference a missing file and were left out of the export: {', '.join(missing[:5])}" if missing else None
         try:
             _remotion(video, tl, render_src, out, opts)
         except Exception as ex:  # noqa: BLE001  -- fall back to the plain ffmpeg builder (no effects / animations)
-            note = (note + "; " if note else "") + f"used the basic exporter ({str(ex)[:160]})"
-            write(st, {"state": "rendering", "step": "Building the final video (basic)", "at": time.time()})
+            from render_runner import _reason
+            why = _reason(str(ex))
+            why = str(ex)[:160] if why.startswith("The render stopped with an error") else why
+            note = (note + "; " if note else "") + ("Used the basic exporter, so effects, animations and the chosen size / "
+                                                    f"quality were not applied. Why: {why}")
+            write(st, {"kind": "export", "state": "rendering", "step": "Building the final video (basic)", "at": time.time()})
             tmp = e / "export_tmp"
             shutil.rmtree(tmp, ignore_errors=True)
             tmp.mkdir(exist_ok=True)                         # the Mac folder blocks deletes: rmtree may leave it there
@@ -353,16 +358,27 @@ def export(video: str) -> None:
             r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
             if r.returncode != 0 or not out.exists():
                 raise RuntimeError("ffmpeg: " + r.stderr[-600:])
-        write(st, {"state": "rendering", "step": "Filing the new version", "at": time.time()})
+        write(st, {"kind": "export", "state": "rendering", "step": "Filing the new version", "at": time.time()})
         tool = PROJECT / "tools" / "video.py"
         # the full path inside videos/ ("Channel/NNN_slug"), not just the folder name: the same folder name in two
         # channels used to file the export into the wrong video (or fail as ambiguous)
-        f1 = subprocess.run([sys.executable, str(tool), "file", video, str(out)], capture_output=True, text=True, cwd=PROJECT)
+        # --source studio-export: the Studio's "@render" base and the scene preview must never use this file (it is the
+        # edited timeline; its text and sound would be applied twice)
+        f1 = subprocess.run([sys.executable, str(tool), "file", video, str(out), "--source", "studio-export"],
+                            capture_output=True, text=True, cwd=PROJECT)
         if f1.returncode != 0:
             raise RuntimeError("video.py file: " + (f1.stderr or f1.stdout)[-400:])
         f2 = subprocess.run([sys.executable, str(tool), "finish", video], capture_output=True, text=True, cwd=PROJECT)
+        if f2.returncode != 0:      # the version is filed (the export itself worked), but no upload copy / tidy
+            lines = (f2.stderr + "\n" + f2.stdout).strip().splitlines()
+            why = [ln for ln in lines if ln.startswith(("FAIL", "error", "Traceback")) or "Error" in ln] or lines
+            note = (note + "; " if note else "") + "exported, but the finishing step (upload copy, tidy, checks) reported: " + \
+                (" | ".join(why[-3:]) if why else f"exit {f2.returncode}")
         saved = [ln for ln in (f1.stdout + f2.stdout).splitlines() if ln.startswith(("saved:", "UPLOAD THIS"))]
-        write(st, {"state": "done", "seconds": round(time.time() - t0), "file": saved[-1] if saved else None, "note": note,
-                   "missing": missing or None, "log": (f1.stdout + f2.stdout)[-600:], "at": time.time()})
+        write(st, {"kind": "export", "state": "done", "seconds": round(time.time() - t0), "file": saved[-1] if saved else None, "note": note,
+                   "missing": missing or None, "log": (f1.stdout + f2.stdout + f2.stderr)[-600:], "at": time.time()})
+        return True
     except Exception as ex:  # noqa: BLE001
-        write(st, {"state": "failed", "error": str(ex)[-800:], "seconds": round(time.time() - t0), "at": time.time()})
+        write(st, {"kind": "export", "state": "failed", "error": str(ex)[-800:], "seconds": round(time.time() - t0), "at": time.time()})
+        sys.stderr.write(str(ex)[-600:] + "\n")
+        return False

@@ -187,7 +187,7 @@ function VideosPage() {
       </div>
 
       {isLoading ? <p className="text-sm text-text-muted">Loading…</p>
-        : error ? <p className="text-sm text-danger">Could not read the videos folder.</p>
+        : error && !data ? <p className="text-sm text-danger">Could not read the videos folder. Is the app running?</p>
         : shown.length ? (
           <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {shown.map((v) => <VideoCard key={v.path} v={v} />)}

@@ -361,7 +361,7 @@ def _main():
         if not chk["ok"]:
             print(json.dumps({"ok": False, "queued": None, "error": "final render not started -- fix these first", **chk}, indent=1)); return
         rq = QUEUE / "render_requests"; rq.mkdir(parents=True, exist_ok=True)
-        write(edit_dir(v) / "full_render.json", {"state": "queued", "at": time.time()})
+        write(edit_dir(v) / "full_render.json", {"kind": "final", "state": "queued", "at": time.time()})
         write(rq / f"{_request_id()}-final.json", {"video": v, "full": True, "created": time.time()})
         print(json.dumps({"ok": True, "queued": "final render", **app_check()}))
     elif cmd == "status":

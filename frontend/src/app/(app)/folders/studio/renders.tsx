@@ -10,8 +10,12 @@ import { STAGE_NAMES } from "@/lib/video-nav";
    and every render (waiting, running, done, failed with the reason). */
 
 const when = (s?: number) => (s ? new Date(s * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
+const TASKS: Record<string, string> = { resync: "Sync scenes and audio", voice: "Build the voice" };
+const isTask = (r: RenderEntry) => !!r.kind?.startsWith("task:");
 const what = (r: RenderEntry) =>
-  r.kind === "export" ? "Export" : r.kind === "final" ? "Final video" : `Scenes ${(r.scenes ?? []).join(", ")}`;
+  r.kind === "export" ? "Export" : r.kind === "final" ? "Final video"
+    : isTask(r) ? TASKS[r.kind!.slice(5)] ?? `App step: ${r.kind!.slice(5)}`
+    : `Scenes ${(r.scenes ?? []).join(", ")}`;
 
 export function ProjectStatus({ stage, approvals, history }: {
   stage: string | null; approvals: Record<string, { at: string }> | null; history: RenderEntry[];
@@ -24,8 +28,10 @@ export function ProjectStatus({ stage, approvals, history }: {
     window.addEventListener("mousedown", close);
     return () => window.removeEventListener("mousedown", close);
   }, [open]);
-  const live = history.find((r) => r.state === "rendering" || r.state === "waiting");
-  const lastFailed = history[0]?.state === "failed";
+  // background app steps (resync, voice) show in the list, but don't turn the button into "Rendering…" / "Render failed"
+  const renders = history.filter((r) => !isTask(r));
+  const live = renders.find((r) => r.state === "rendering" || r.state === "waiting");
+  const lastFailed = renders[0]?.state === "failed";
   const ok = Object.keys(approvals ?? {});
   return (
     <div ref={box} className="relative flex items-center gap-2">

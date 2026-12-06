@@ -27,10 +27,16 @@ def _history(video: str, entry: dict) -> None:
 log = logging.getLogger("edit_worker")
 REQ = PROJECT_ROOT / "edit_queue" / "render_requests"
 RUNNER = PROJECT_ROOT / "studio_mcp" / "render_runner.py"
-# Outer safety net: studio_mcp/exporter.py already times out its own Remotion/ffmpeg subprocess calls, but this
-# is single-job-at-a-time, so if a render ever hangs somewhere else (a Python-level deadlock in render_runner.py
-# itself) one stuck job must not wedge every later request forever.
-JOB_TIMEOUT_S = 1200  # 20 minutes
+# Outer safety net: studio_mcp/exporter.py and render_runner.py already time out their own Remotion/ffmpeg calls, but
+# this is single-job-at-a-time, so if a render ever hangs somewhere else one stuck job must not wedge every later
+# request forever. Per kind, and always LONGER than the inner limits (the old flat 20 minutes killed long exports
+# between filing the version and making the upload copy).
+JOB_TIMEOUT_S = {"final": 3 * 3600 + 900, "export": 2 * 3600 + 3600 + 900, "scenes": 3600, "task": 1800}
+
+
+def _timeout(r: dict) -> int:
+    k = _kind(r)
+    return JOB_TIMEOUT_S["task" if k.startswith("task:") else k]
 
 
 STOPPED_MSG = "stopped because the app was closed or restarted; render again"
@@ -74,7 +80,8 @@ def _mark_final_stopped(r: dict, error: str) -> None:
             cur = {}
         if cur.get("state") in ("queued", "rendering"):
             tmp = st.with_name(f".{st.name}.{os.getpid()}.tmp")
-            tmp.write_text(json.dumps({"state": "failed", "error": error, "at": time.time()}, indent=1), encoding="utf-8")
+            tmp.write_text(json.dumps({"kind": "export" if r.get("export") else "final", "state": "failed", "error": error,
+                                       "at": time.time()}, indent=1), encoding="utf-8")
             os.replace(tmp, st)
     except Exception:  # noqa: BLE001
         log.warning("could not update full_render.json", exc_info=True)
@@ -147,15 +154,15 @@ async def _run_one(f) -> None:
             cwd=str(RUNNER.parent), env=env,
             stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE, **_spawn_opts())
         try:
-            _, err = await asyncio.wait_for(p.communicate(), timeout=JOB_TIMEOUT_S)
+            _, err = await asyncio.wait_for(p.communicate(), timeout=_timeout(r))
             entry["exit"] = p.returncode
             if p.returncode:
                 entry["error"] = (err or b"").decode(errors="replace").strip()[-600:] or f"render stopped (exit {p.returncode})"
             log.info("rendered %s %s (exit %s)", r["video"], "FULL" if r.get("full") else r.get("scenes"), p.returncode)
         except asyncio.TimeoutError:
             await _kill_tree(p)
-            entry["error"] = f"took longer than {JOB_TIMEOUT_S // 60} minutes and was stopped"
-            log.warning("render request %s timed out after %ss and was killed", f.name, JOB_TIMEOUT_S)
+            entry["error"] = f"took longer than {_timeout(r) // 60} minutes and was stopped"
+            log.warning("render request %s timed out after %ss and was killed", f.name, _timeout(r))
         except asyncio.CancelledError:
             # the app is stopping (uvicorn --reload restarts it on every code change): don't leave an orphan render
             cancelled = True
