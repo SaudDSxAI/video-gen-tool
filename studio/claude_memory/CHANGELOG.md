@@ -58,3 +58,4 @@
 - 2026-12-03: Saud rule for 3D electronics: use clean front photos of real boards, show only the board's own printed labels (no diagram tags). Added to plan.md of P004.
 - 2026-12-05: RULES (section 10 area) SYNC RULE added: sounds and voice must match visuals everywhere (Saud).
 - 2026-12-05: backend serves video/studio/cache files with no-cache (stale voice/sound in Studio fixed for all videos).
+- 2026-12-06: CLAUDE.md 'The app is where the video lives' + START_HERE 0/0b + SESSION_PROMPT: commit now puts the video on the Studio main track, builds Voice/Music/Effects tracks from remotion.audio, re-times scenes to the voice and renders the changed scenes by itself (cli.py commit --no-render to skip). Opening a video in the app before its scenes exist no longer hides them. Studio 'From Claude' lists every picture/sound made for the video. (Saud: videos showed in Claude but not in the app, or the other way.)

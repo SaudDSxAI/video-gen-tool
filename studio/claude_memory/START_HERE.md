@@ -3,8 +3,8 @@ Saud runs three YouTube channels: **Easy Go**, **Saud Ahmad**, **LearnDigit**. A
 
 ## 0. The app is the editor (15 Nov 2026, most important)
 Saud watches and checks every video in the app (Videos -> the video = Studio view). He gives instructions only in the chat.
-So for EVERY video: write `edit/scenes.json` + `edit/map.json` (only via `cli.py checkout` -> `commit`, section 0b), render scenes through the app (`python3 studio_mcp/cli.py render ...`),
-final through the app (`cli.py final ...`). Never ask him to run render commands. Full steps: `studio_mcp/SESSION_PROMPT.md`.
+So for EVERY video: write `edit/scenes.json` + `edit/map.json` (only via `cli.py checkout` -> `commit`, section 0b); commit renders the changed scenes through the app and builds the Studio tracks by itself (6 Dec 2026),
+final through the app (`cli.py final ...`). Never ask him to run render commands. Never make or render the video only in your cloud workspace: the app is where Saud sees it (CLAUDE.md "The app is where the video lives"). Full steps: `studio_mcp/SESSION_PROMPT.md`.
 
 ## 0a. STEP 0: check the app first (Saud, 2 Dec 2026)
 STEP 0 (Saud, 2 Dec 2026): before ANY video work, run `python3 studio_mcp/cli.py doctor` (app running? website, keys, ffmpeg/node, Remotion, disk). If the app is off OR doctor says it was started inside an editor (Antigravity / VS Code terminal: renders fail there): Saud ALLOWS Claude to (re)start it: with computer use open Finder at the project folder and double-click `Start Video App.command` (computer use cannot type in Terminal), wait about 30 s, run doctor again. If that is not possible, give Saud the start_command to paste into the macOS Terminal app (never an editor's terminal). Fix or report every other problem doctor lists BEFORE starting the video (one short line each, what Saud must do if anything).
@@ -24,7 +24,7 @@ STEP 0 (Saud, 2 Dec 2026): before ANY video work, run `python3 studio_mcp/cli.py
   commit takes an undo point first and refuses if Saud changed the same file in the app; then checkout again and redo.
   commit also moves Saud's uploads/text/sounds with their scene when scene lengths change ("clips_moved_with_scenes"),
   and lists "scenes_to_render" (render only those + scenes whose Remotion code you changed).
-- STUDIO TIMELINE (Saud, 2 Dec 2026): every video must open in the Studio as an EDITABLE project, never as one flat file. After the scenes are built: put the voice / music / effects files the composition plays into edit/scenes.json `remotion.audio` (via checkout/commit), then run `cli.py tracks <video>`. Result: main track = the live render (frame strip, S1..S9), separate Voice / Music / Effects tracks. NEVER put a finished mp4 on the main track (that hides the frames and bakes the sound in).
+- STUDIO TIMELINE (Saud, 2 Dec 2026): every video must open in the Studio as an EDITABLE project, never as one flat file. Put the voice / music / effects files the composition plays into edit/scenes.json `remotion.audio` (via checkout/commit); since 6 Dec 2026 the commit itself builds: main track = the live render (frame strip, S1..S9), separate Voice / Music / Effects tracks (`cli.py tracks` only resets the main track). NEVER put a finished mp4 on the main track (that hides the frames and bakes the sound in).
 - Render: `render` / `final` / `status` say "app_running"; if the app looks off, ask Saud to open it (never render another way).
   Every render (time, scenes, errors) is in edit/render_history.jsonl and on the Studio page (Renders button). `status` shows the last 5.
 - Voice: a speech job with no "provider" = ElevenLabs with the channel's voice (channels.json). Same text + voice + settings

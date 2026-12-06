@@ -13,8 +13,10 @@ For every change:
    `cli.py checkout <video>` -> edit the copies in edit/.claude_work/ -> `cli.py commit <video> "<what changed>"`.
    commit makes an undo point first, refuses if Saud changed the same file in the app (then checkout again and redo),
    moves his clips with their scenes, and lists "scenes_to_render". Check the change (type check + a still).
-3. `cli.py render <video> <scene ids>` (scenes_to_render + scenes whose Remotion code changed). The app renders them on the Mac
-   and rebuilds the preview. If it says app_running false: ask Saud to open the app; never render another way.
+3. commit renders the changed scenes BY ITSELF (6 Dec 2026; its "render" field says what was queued) and refreshes the
+   Studio tracks. Run `cli.py render <video> <scene ids>` only for scenes whose Remotion code you changed (no commit), or
+   after `commit --no-render`. The app renders them on the Mac and rebuilds the preview. If it says app_running false:
+   ask Saud to open the app; never render another way.
 4. `cli.py status <video>` until done (errors are in recent_renders); look at a frame.
 5. `cli.py change <video> "<one short line>"` (shows under latest changes).
 6. Reply to Saud in ONE short line: what changed and where. No internal details.
@@ -31,10 +33,13 @@ New video: `cli.py new "<Title>" --channel "<Channel>"` (asks nothing; you ask S
 `cli.py voice <video> --public <slug>` + `approve voice`), then scenes.json and map.json so the Studio page shows it, render all
 scenes once. Give each scene "voice_from": "<sentence id from plan.json clips>" so scene boundaries follow the voice when it
 changes (`cli.py voice` and `final` run `cli.py resync` for you).
-Then declare remotion.audio in scenes.json and run `cli.py tracks <video>` (separate Voice / Music / Effects tracks, frame strip).
+Declare remotion.audio in scenes.json (every voice / music / sfx file the composition plays) in that same commit: commit
+then builds the separate Voice / Music / Effects tracks and the frame strip itself (`cli.py tracks` = only to reset the
+main track to the whole render). `cli.py check` warns when remotion.audio is missing.
+The app shows the video from the first commit on, even if Saud opened it before any scene existed (6 Dec 2026 fix).
 ONE SMOOTH RUN (7 Dec 2026): doctor -> new -> steps -> research/script (approve) -> look (approve) -> `voice` (approve) ->
-Remotion build reading studio/public/<slug>/plan.json (TOTAL, clips, tokens) -> scenes.json via checkout/commit -> `check` ->
-`render` scenes -> fixes -> `final` -> Export in the app. Every command prints "ok" and plain-words "error"; fix the error it
+Remotion build reading studio/public/<slug>/plan.json (TOTAL, clips, tokens) -> scenes.json (+ remotion.audio) via
+checkout/commit (renders + tracks happen by themselves) -> `status` -> fixes (commit again) -> `final` -> Export in the app. Every command prints "ok" and plain-words "error"; fix the error it
 names before going on. Never write a per-video voice/align script.
 Never put a finished mp4 on the main track.
 The Mac folder does not allow deletes: never rely on rm / rmtree in scripts (overwrite or move instead).
