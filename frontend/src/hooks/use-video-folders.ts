@@ -1,11 +1,24 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { api, fileUrl } from "@/lib/api";
-import type { FolderPlaylist, FolderVideo, VideoLibrary } from "@/types";
+import type { FolderPlaylist, FolderVideo, SystemStatus, VideoLibrary } from "@/types";
 
-/** Everything in the project's videos/ folder: playlists (with their videos) and standalone videos. */
-export function useVideoLibrary() {
-  return useQuery<VideoLibrary>({ queryKey: ["video-folders"], queryFn: () => api.get<VideoLibrary>("/video-folders"), refetchInterval: 15000 });
+/** Everything in the project's videos/ folder: playlists (with their videos) and standalone videos.
+ *  Refreshes every 15 s, or every 3 s while something is rendering (`fast`), so progress moves. */
+export function useVideoLibrary(fast = false) {
+  return useQuery<VideoLibrary>({ queryKey: ["video-folders"], queryFn: () => api.get<VideoLibrary>("/video-folders"), refetchInterval: fast ? 3000 : 15000 });
+}
+
+/** All videos once (playlists flattened, each path once). */
+export function allVideos(data: VideoLibrary | undefined): FolderVideo[] {
+  const vids = [...(data?.playlists ?? []).flatMap((p) => p.videos.map((v) => ({ ...v, playlist: v.playlist ?? p.title }))), ...(data?.videos ?? [])];
+  const seen = new Set<string>();
+  return vids.filter((v) => (seen.has(v.path) ? false : (seen.add(v.path), true)));
+}
+
+/** Plain-words health of this computer's app (tools, keys, Remotion, Claude's queue). */
+export function useSystemStatus() {
+  return useQuery<SystemStatus>({ queryKey: ["system-status"], queryFn: () => api.get<SystemStatus>("/video-folders/system"), refetchInterval: 20000 });
 }
 
 export type FolderDetail = (FolderVideo & { kind: "video"; files_base: string }) | (FolderPlaylist & { kind: "playlist"; files_base: string });

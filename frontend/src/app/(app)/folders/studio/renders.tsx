@@ -4,14 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { History } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RenderEntry } from "@/hooks/use-edit";
+import { STAGE_NAMES } from "@/lib/video-nav";
 
 /* Top-bar status of the video project (2 Dec 2026): which stage it is at, what Saud approved,
    and every render (waiting, running, done, failed with the reason). */
-
-const STAGE_NAMES: Record<string, string> = {
-  topic: "Topic", research: "Research", script: "Script", visuals: "Look", voice: "Voice",
-  build: "Building", review: "Review", final: "Final", done: "Done",
-};
 
 const when = (s?: number) => (s ? new Date(s * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 const what = (r: RenderEntry) =>

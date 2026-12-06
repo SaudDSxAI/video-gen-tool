@@ -295,6 +295,23 @@ export interface FolderVideo {
   files?: FolderFile[];
   notes?: string | null;
   description?: string | null;
+  /** project stage from video.json (topic … done) */
+  stage?: string | null;
+  /** what the app is doing with it: final render / export status and scene renders */
+  work?: FolderWork | null;
+}
+
+export interface FolderWork {
+  final?: { state?: string | null; step?: string | null; progress?: number | null; error?: string | null; at?: number | null };
+  scenes?: "rendering" | "failed";
+  studio?: boolean;
+}
+
+export interface SystemStatus {
+  ok: boolean;
+  problems: { level: "error" | "warning"; text: string; fix: string }[];
+  claude_listening: boolean;
+  queue: { jobs_waiting: number; renders_waiting: number; rendering: number };
 }
 
 export interface FolderPlaylist {

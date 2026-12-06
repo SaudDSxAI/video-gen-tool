@@ -4,7 +4,7 @@ import { Suspense, memo, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft, ArrowLeftToLine, ArrowRightToLine, ChevronDown, Copy, Diamond, Download, Eye, EyeOff, FlipHorizontal2, Flag,
-  Image as ImageIcon, Lock, Magnet, Maximize, Minimize, Mic, MousePointer2, Pause, Play, Plus, Redo2, RotateCw, Rewind, Scissors,
+  Image as ImageIcon, Keyboard, Loader2, Lock, Magnet, Maximize, Minimize, Mic, MousePointer2, Pause, Play, Plus, Redo2, RotateCw, Rewind, Scissors,
   Snowflake, Sparkles, Sticker, Trash2, Type, Undo2, Unlock, Video, Volume2, VolumeX, Wand2, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -29,6 +29,7 @@ import { Stage, studioFileUrl } from "./stage";
 import { fontFaceCss } from "./fonts";
 import { StepDetail } from "./progress";
 import { ProjectStatus } from "./renders";
+import { ShortcutsDialog } from "./shortcuts";
 
 /* Studio = CapCut-style editor for one video. Every track is independent. Import media, drag it anywhere on the
    timeline (or "+" = at the playhead), cut it as often as you like, change it on the right. The preview and the
@@ -704,6 +705,8 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
   // ---------------- keyboard ----------------
   const [exportOpen, setExportOpen] = useState(false);
   const [ratioOpen, setRatioOpen] = useState(false);
+  const [keysOpen, setKeysOpen] = useState(false);
+  const [errOpen, setErrOpen] = useState(false);
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => keyRef.current(e);
@@ -714,6 +717,9 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
       if ((e.target as HTMLElement)?.closest?.("input, textarea, select, [contenteditable]")) return;
       // a dialog is open: Esc closes it, nothing else reaches the timeline behind it
       if (exportOpen) { if (e.key === "Escape") setExportOpen(false); return; }
+      if (keysOpen) { if (e.key === "Escape" || e.key === "?") setKeysOpen(false); return; }
+      if (e.key === "?") { e.preventDefault(); setKeysOpen(true); return; }
+      if (e.key === "Escape" && errOpen) { setErrOpen(false); return; }
       if (e.key === "Escape" && (menu || ratioOpen)) { setMenu(null); setRatioOpen(false); return; }
       const mod = e.metaKey || e.ctrlKey, k = (e.key ?? "").toLowerCase();
       if (e.code === "Space") { if (e.repeat) { e.preventDefault(); return; } e.preventDefault(); player.current?.toggle(); }
@@ -896,15 +902,38 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
         <div className="flex items-center gap-2">
           {status && <span title={status} className={cn("max-w-[30vw] truncate text-[12px]", statusBad ? "text-danger" : note ? "text-accent" : "text-text-faint")}>{status}</span>}
           <ProjectStatus stage={data.project?.stage ?? null} approvals={data.project?.approvals ?? null} history={data.render_history ?? []} />
+          {data.audio_refreshing && <span className="flex items-center gap-1 text-[12px] text-text-muted" title="The voice, music or sound files changed. The app is copying the new ones into the Studio.">
+            <Loader2 className="h-3 w-3 animate-spin" /> Updating audio…</span>}
           {final?.state === "done" && !exporting && <span className="text-[12px] text-success" title={final.file ?? ""}>Exported ✓</span>}
-          {final?.state === "failed" && !exporting && <span className="max-w-[20vw] truncate text-[12px] text-danger" title={final.error ?? ""}>Export failed</span>}
-          {exporting && <span className="text-[12px] text-accent">{final?.step ?? "Export queued…"}</span>}
+          {final?.state === "failed" && !exporting && (
+            <button onClick={() => setErrOpen((o) => !o)} className="max-w-[20vw] truncate text-[12px] text-danger underline-offset-2 hover:underline"
+              title="Show why">Export failed — why?</button>
+          )}
+          {exporting && (
+            <span className="flex items-center gap-2 text-[12px] text-accent">
+              {final?.step ?? (final?.state === "queued" ? "Export waiting…" : "Exporting…")}
+              {final?.progress != null && (
+                <span className="h-1 w-20 overflow-hidden rounded-full bg-white/10">
+                  <span className="block h-full bg-accent transition-[width] duration-700" style={{ width: `${Math.round(final.progress * 100)}%` }} />
+                </span>
+              )}
+            </span>
+          )}
+          <button onClick={() => setKeysOpen(true)} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"
+            className="flex h-7 w-7 items-center justify-center rounded-[5px] text-text-muted hover:bg-white/10 hover:text-text"><Keyboard className="h-4 w-4" /></button>
           <button onClick={() => setExportOpen(true)} disabled={exporting || empty}
             className="flex items-center gap-1.5 rounded-[5px] bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-black hover:brightness-110 disabled:opacity-40">
             <Download className="h-3.5 w-3.5" /> Export
           </button>
         </div>
       </div>
+      {errOpen && final?.state === "failed" && !exporting && (
+        <div className="flex shrink-0 items-start gap-3 border-b border-danger/40 bg-danger-soft px-4 py-2.5">
+          <pre className="max-h-40 flex-1 overflow-auto whitespace-pre-wrap font-sans text-[12.5px] text-danger">{final.error || "The export failed without a reason. Ask Claude to look at edit/full_render.json."}</pre>
+          <button onClick={() => setErrOpen(false)} className="rounded p-1 text-danger hover:bg-white/10" aria-label="Hide"><X className="h-3.5 w-3.5" /></button>
+        </div>
+      )}
+      {keysOpen && <ShortcutsDialog onClose={() => setKeysOpen(false)} />}
 
       {/* panels */}
       <div className="flex min-h-0 flex-1 gap-px bg-black">

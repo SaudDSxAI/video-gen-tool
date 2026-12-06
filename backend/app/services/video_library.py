@@ -800,6 +800,31 @@ def _file_info(p: Path) -> dict:
             "modified": datetime.fromtimestamp(st.st_mtime, timezone.utc).replace(microsecond=0).isoformat()}
 
 
+def _work_state(d: Path) -> dict | None:
+    """What the app is doing with this video right now, for the Home page: the final render / export status file
+    (edit/full_render.json: queued, rendering + real progress, done, failed + plain-words error) and whether scene
+    renders are waiting or running. Display only: any read problem -> nothing."""
+    e = d / "edit"
+    out: dict = {}
+    try:
+        f = json.loads((e / "full_render.json").read_text(encoding="utf-8"))
+        if isinstance(f, dict) and f.get("state"):
+            out["final"] = {k: f.get(k) for k in ("state", "step", "progress", "error", "at")}
+    except (OSError, ValueError):
+        pass
+    try:
+        r = json.loads((e / "renders.json").read_text(encoding="utf-8"))
+        rs = [s for s in r.values() if isinstance(s, dict)] if isinstance(r, dict) else []
+        if any(s.get("state") in ("rendering", "queued", "waiting") for s in rs):
+            out["scenes"] = "rendering"
+        elif rs and max(rs, key=lambda s: s.get("at") or 0).get("state") == "failed":
+            out["scenes"] = "failed"     # only when the newest scene render failed (old, fixed failures stay quiet)
+    except (OSError, ValueError):
+        pass
+    out["studio"] = (e / "scenes.json").exists() or (e / "timeline.json").exists()
+    return out
+
+
 def describe(v: VideoFolder, with_files: bool = False) -> dict:
     m = v.manifest()
     vers = v.versions()
@@ -822,6 +847,8 @@ def describe(v: VideoFolder, with_files: bool = False) -> dict:
         "thumbnail": pick("thumbnail") or pick("poster"), "video": pick("publish", "video"),
         "script": pick("script"), "updated": m.get("updated"), "created": m.get("created"),
         "asset_count": sum(1 for _ in (v.path / ASSETS).rglob("*") if _.is_file()) if (v.path / ASSETS).exists() else 0,
+        "stage": m.get("stage"),
+        "work": _work_state(v.path),
     }
     if out["script"] is None:
         for cand in sorted((v.path / ASSETS).glob("script*")) if (v.path / ASSETS).exists() else []:

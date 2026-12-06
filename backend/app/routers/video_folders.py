@@ -27,6 +27,57 @@ async def list_folders(user: User = Depends(get_current_user)):
     return data
 
 
+def _system() -> dict:
+    """Plain-words health for the Home page, from the report app_health writes every 15 s (the same one
+    `cli.py doctor` reads) plus Claude's queue heartbeat. Each problem says what will not work."""
+    import json
+    q = lib.PROJECT_ROOT / "edit_queue"
+    try:
+        h = json.loads((q / "_app_health.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        h = {}
+    problems: list[dict] = []
+
+    def bad(text: str, fix: str, level: str = "error") -> None:
+        problems.append({"level": level, "text": text, "fix": fix})
+
+    if not h or time.time() - (h.get("at") or 0) > 90:
+        bad("The health report is old or missing.", "Restart the app with start.sh.", "warning")
+    tools = h.get("tools") or {}
+    if h and not (tools.get("ffmpeg") and tools.get("ffprobe")):
+        bad("ffmpeg is not installed.", "Install it (brew install ffmpeg). Voice, previews and exports need it.")
+    if h and not (tools.get("node") and tools.get("npx")):
+        bad("Node.js is not installed.", "Install Node (brew install node). Renders need it.")
+    if h and not h.get("remotion_installed"):
+        bad("Remotion is not installed in studio/.", "Run npm install inside the studio folder. Renders need it.")
+    keys = h.get("keys_present") or {}
+    checked = h.get("keys_checked") or {}
+    if h and not keys.get("elevenlabs"):
+        bad("No ElevenLabs key.", "Add ELEVENLABS_API_KEY to backend/.env. The voice can't be made without it.")
+    elif (checked.get("elevenlabs") or {}).get("ok") is False:
+        bad(f"ElevenLabs refused the key ({checked['elevenlabs'].get('error')}).", "Check the key in backend/.env.")
+    if h and not keys.get("openai"):
+        bad("No OpenAI key.", "Add OPENAI_API_KEY to backend/.env. Word timings for captions need it.", "warning")
+    elif (checked.get("openai") or {}).get("ok") is False:
+        bad(f"OpenAI refused the key ({checked['openai'].get('error')}).", "Check the key in backend/.env.", "warning")
+    if str(h.get("started_by", "")).startswith("editor:"):
+        bad("The app was started inside a code editor.", "Renders crash there. Start it from Terminal or Start Video App.command.")
+    if h and (h.get("disk_free_gb") or 99) < 5:
+        bad(f"Only {h.get('disk_free_gb')} GB of disk space left.", "Free some space: renders need several GB.")
+    try:
+        hb = json.loads((q / "_listening.json").read_text(encoding="utf-8"))
+        claude = time.time() - (hb.get("at") or 0) < 25
+    except (OSError, ValueError):
+        claude = False
+    return {"ok": not any(p["level"] == "error" for p in problems), "problems": problems, "claude_listening": claude,
+            "queue": {k: h.get(k, 0) for k in ("jobs_waiting", "renders_waiting", "rendering")}}
+
+
+@router.get("/system")
+async def system(user: User = Depends(get_current_user)):
+    return await asyncio.to_thread(_system)
+
+
 @router.delete("/item")
 async def delete_folder(path: str, user: User = Depends(get_current_user)):
     """'Delete' a video project. Not a hard delete: the folder is moved into videos/_deleted/<Channel>/

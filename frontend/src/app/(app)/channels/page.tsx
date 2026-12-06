@@ -104,7 +104,7 @@ export default function ChannelsPage() {
   useEffect(() => { void load(); }, []);
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-8">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <PageHeader title="Channels" subtitle="Default size, length and voice for each channel's new videos. You can still change them for any single video." />
       {err && <p className="text-[14px] text-danger">{err}</p>}
       {!data && !err && <p className="text-[14px] text-text-muted">Loading…</p>}

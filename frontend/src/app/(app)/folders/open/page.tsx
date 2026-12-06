@@ -8,8 +8,8 @@ import { Film, FolderOpen, Search, Trash2, X } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { buildIndex, search } from "@/lib/search";
-import { folderFileUrl, useVideoLibrary } from "@/hooks/use-video-folders";
-import { CHANNELS, filesHref, num, studioHref } from "@/lib/video-nav";
+import { allVideos, folderFileUrl, useVideoLibrary } from "@/hooks/use-video-folders";
+import { CHANNELS, filesHref, num, STAGE_NAMES, studioHref } from "@/lib/video-nav";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { FolderVideo } from "@/types";
@@ -73,6 +73,17 @@ function VideoCard({ v }: { v: FolderVideo }) {
         ) : (
           <div className="flex h-full items-center justify-center"><Film className="h-6 w-6 text-text-faint" /></div>
         )}
+        {v.stage && (
+          <span className={cn("absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium backdrop-blur",
+            v.stage === "done" ? "bg-success/85 text-white" : "bg-black/55 text-white")}>
+            {STAGE_NAMES[v.stage] ?? v.stage}
+          </span>
+        )}
+        {v.work?.final?.state === "rendering" && (
+          <span className="absolute inset-x-0 bottom-0 h-1 bg-black/40">
+            <span className="block h-full bg-accent transition-[width] duration-700" style={{ width: `${Math.round((v.work.final.progress ?? 0) * 100)}%` }} />
+          </span>
+        )}
       </Link>
       <div className="min-w-0">
         <Link href={studioHref(v.path)} className="line-clamp-2 text-[13.5px] font-medium leading-snug text-text">{v.title}</Link>
@@ -116,12 +127,7 @@ function VideosPage() {
   }, [q, channel, router]);
   const box = useRef<HTMLInputElement>(null);
 
-  const all = useMemo(() => {
-    const vids = [...(data?.playlists ?? []).flatMap((p) => p.videos.map((v) => ({ ...v, playlist: v.playlist ?? p.title }))), ...(data?.videos ?? [])];
-    const seen = new Set<string>();
-    return vids.filter((v) => (seen.has(v.path) ? false : (seen.add(v.path), true)))
-      .sort((a, b) => Number(num(b) ?? 0) - Number(num(a) ?? 0));
-  }, [data]);
+  const all = useMemo(() => allVideos(data).sort((a, b) => Number(num(b) ?? 0) - Number(num(a) ?? 0)), [data]);
   const { data: kw } = useQuery<Record<string, string>>({ queryKey: ["video-keywords"], queryFn: () => api.get("/edit/keywords"), staleTime: 120000 });
   const index = useMemo(() => buildIndex(all, (v) => [v.title, v.slug, v.channel, v.playlist, num(v), v.status, v.remotion?.composition], (v) => kw?.[v.path] ?? ""), [all, kw]);
   const shown = useMemo(() => search(index, q).filter((v) => !channel || v.channel === channel), [index, q, channel]);
@@ -156,9 +162,9 @@ function VideosPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-text">All projects</h1>
+          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-text">All videos</h1>
           <p className="mt-1 text-[14px] text-text-muted">
-            {shown.length === all.length ? `${all.length} videos` : `${shown.length} of ${all.length} videos`}. Open one to see its scenes, voice, text and sounds.
+            {isLoading ? "Loading…" : shown.length === all.length ? `${all.length} videos` : `${shown.length} of ${all.length} videos`}
           </p>
         </div>
       </div>
