@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft, ArrowLeftToLine, ArrowRightToLine, ChevronDown, Copy, Diamond, Download, Eye, EyeOff, FlipHorizontal2, Flag,
-  Image as ImageIcon, Lock, Magnet, Maximize, Mic, MousePointer2, Pause, Play, Plus, Redo2, RotateCw, Rewind, Scissors,
+  Image as ImageIcon, Lock, Magnet, Maximize, Minimize, Mic, MousePointer2, Pause, Play, Plus, Redo2, RotateCw, Rewind, Scissors,
   Snowflake, Sparkles, Sticker, Trash2, Type, Undo2, Unlock, Video, Volume2, VolumeX, Wand2, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,7 @@ import { Inspector, type ClipOps } from "./inspector";
 import { Stage, studioFileUrl } from "./stage";
 import { fontFaceCss } from "./fonts";
 import { StepDetail } from "./progress";
+import { ProjectStatus } from "./renders";
 
 /* Studio = CapCut-style editor for one video. Every track is independent. Import media, drag it anywhere on the
    timeline (or "+" = at the playhead), cut it as often as you like, change it on the right. The preview and the
@@ -125,7 +126,14 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
     const p = data.preview ?? data.full_render;
     return p ? `${folderFileUrl(p)}?v=${Math.round(data.preview_mtime ?? 0)}` : "";
   }, [data.preview, data.full_render, data.preview_mtime]);
-  const urlOf = useCallback((src: string) => (src === RENDER ? renderUrl : folderFileUrl(`${rel}/${src}`)), [renderUrl, rel]);
+  // Non-RENDER sources (e.g. edit/stems/*) are plain files that can be overwritten in place by an audio/video fix
+  // made outside the app (another conversation, a script). Without a version on the URL, an already-loaded
+  // <video>/<audio> element -- and sometimes the browser's own HTTP cache -- keeps the old content indefinitely.
+  // `assets_v` bumps whenever anything under edit/stems/ changes, so every reference gets cache-busted like RENDER does.
+  const urlOf = useCallback(
+    (src: string) => (src === RENDER ? renderUrl : `${folderFileUrl(`${rel}/${src}`)}?v=${data.assets_v ?? 0}`),
+    [renderUrl, rel, data.assets_v],
+  );
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const player = useRef<Player | null>(null);
@@ -633,7 +641,18 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
     setBox({ w: el.clientWidth, h: el.clientHeight });
     return () => ro.disconnect();
   }, []);
-  const fitW = Math.max(50, Math.min(box.w - 32, ((box.h - 32) * W) / H));
+  // full screen = the whole player area (not the picture itself), so the picture keeps its shape (e.g. 9:16)
+  const [isFull, setIsFull] = useState(false);
+  useEffect(() => {
+    const on = () => setIsFull(!!stageBox.current && document.fullscreenElement === stageBox.current);
+    document.addEventListener("fullscreenchange", on);
+    return () => document.removeEventListener("fullscreenchange", on);
+  }, []);
+  const toggleFull = () => {
+    if (document.fullscreenElement) void document.exitFullscreen?.();
+    else void stageBox.current?.requestFullscreen?.();
+  };
+  const fitW = Math.max(50, Math.min(box.w - 32, ((box.h - (isFull ? 88 : 32)) * W) / H));
   const k = fitW / W;
   const onPickStage = (id: string | null, e: React.PointerEvent) => {
     if (!id) { setSel([]); return; }
@@ -730,16 +749,17 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
       <div className="relative flex h-10 shrink-0 items-center justify-between border-b border-border bg-bg-elevated px-2">
         <div className="flex min-w-0 items-center gap-1">
           <button onClick={() => router.push(backUrl())} className="flex h-7 w-7 items-center justify-center rounded-[5px] text-text-muted hover:bg-white/10 hover:text-text" title="Back to videos"><ArrowLeft className="h-4 w-4" /></button>
-          <span className="ml-1 text-[12.5px] font-semibold tracking-tight text-text">Studio</span>
+          <span className="ml-1 text-[13.5px] font-semibold tracking-tight text-text">Studio</span>
         </div>
-        <p className="pointer-events-none absolute left-1/2 max-w-[40vw] -translate-x-1/2 truncate text-[12.5px] text-text-muted">{data.title}</p>
+        <p className="pointer-events-none absolute left-1/2 max-w-[40vw] -translate-x-1/2 truncate text-[13.5px] text-text-muted">{data.title}</p>
         <div className="flex items-center gap-2">
-          {status && <span className={cn("max-w-[30vw] truncate text-[11px]", note ? "text-accent" : "text-text-faint")}>{status}</span>}
-          {final?.state === "done" && !exporting && <span className="text-[11px] text-success" title={final.file ?? ""}>Exported ✓</span>}
-          {final?.state === "failed" && !exporting && <span className="max-w-[20vw] truncate text-[11px] text-danger" title={final.error ?? ""}>Export failed</span>}
-          {exporting && <span className="text-[11px] text-accent">{final?.step ?? "Export queued…"}</span>}
+          {status && <span className={cn("max-w-[30vw] truncate text-[12px]", note ? "text-accent" : "text-text-faint")}>{status}</span>}
+          <ProjectStatus stage={data.project?.stage ?? null} approvals={data.project?.approvals ?? null} history={data.render_history ?? []} />
+          {final?.state === "done" && !exporting && <span className="text-[12px] text-success" title={final.file ?? ""}>Exported ✓</span>}
+          {final?.state === "failed" && !exporting && <span className="max-w-[20vw] truncate text-[12px] text-danger" title={final.error ?? ""}>Export failed</span>}
+          {exporting && <span className="text-[12px] text-accent">{final?.step ?? "Export queued…"}</span>}
           <button onClick={() => setExportOpen(true)} disabled={exporting || empty}
-            className="flex items-center gap-1.5 rounded-[5px] bg-accent px-3.5 py-1.5 text-[12px] font-semibold text-black hover:brightness-110 disabled:opacity-40">
+            className="flex items-center gap-1.5 rounded-[5px] bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-black hover:brightness-110 disabled:opacity-40">
             <Download className="h-3.5 w-3.5" /> Export
           </button>
         </div>
@@ -753,7 +773,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
 
         <div className="flex min-w-0 flex-1 flex-col bg-bg-elevated">
           <div className="flex h-8 shrink-0 items-center justify-between border-b border-border px-3">
-            <span className="text-[12px] text-text-muted">Player</span>
+            <span className="text-[13px] text-text-muted">Player</span>
           </div>
           <div ref={stageBox} className="relative flex min-h-0 flex-1 items-center justify-center bg-[#101010]">
             {empty && steps.length > 0 && curStep ? (
@@ -762,31 +782,45 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
               <div ref={stage} className="relative overflow-hidden bg-black shadow-[0_0_0_1px_rgba(255,255,255,0.06)]" style={{ width: fitW, height: (fitW * H) / W }}>
                 <Stage tl={tl} t={t} k={k} urlOf={urlOf} refFor={refFor} selected={sel} onPick={onPickStage} onHandle={onHandle} />
                 {empty && (
-                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-[12px] text-white/50">
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-[13px] text-white/50">
                     <Plus className="h-6 w-6" />Import media on the left, then drag it onto the timeline.
                   </div>
                 )}
               </div>
             )}
+            {isFull && (
+              <>
+                <button onClick={toggleFull} title="Exit full screen (Esc)"
+                  className="absolute right-4 top-4 z-50 flex items-center gap-1.5 rounded-[6px] bg-white/10 px-3 py-1.5 text-[13px] text-white hover:bg-white/20">
+                  <Minimize className="h-4 w-4" /> Exit full screen
+                </button>
+                <div className="absolute bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-[8px] bg-black/60 px-4 py-2">
+                  <button onClick={() => player.current?.toggle()} className="flex h-8 w-8 items-center justify-center text-white hover:text-accent" title="Play / pause (Space)">
+                    {playing ? <Pause className="h-[18px] w-[18px]" fill="currentColor" /> : <Play className="h-[18px] w-[18px]" fill="currentColor" />}
+                  </button>
+                  <span className="font-mono text-[12.5px] tabular-nums text-white/80">{fmtTC(t, FPS)} / {fmtTC(total, FPS)}</span>
+                </div>
+              </>
+            )}
           </div>
           <div className="relative flex h-10 shrink-0 items-center justify-between border-t border-border px-3">
-            <span className="font-mono text-[11.5px] tabular-nums"><span className="text-accent">{fmtTC(t, FPS)}</span><span className="text-text-faint"> / {fmtTC(total, FPS)}</span></span>
+            <span className="font-mono text-[12.5px] tabular-nums"><span className="text-accent">{fmtTC(t, FPS)}</span><span className="text-text-faint"> / {fmtTC(total, FPS)}</span></span>
             <button onClick={() => player.current?.toggle()} className="absolute left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center text-text hover:text-accent" title="Play / pause (Space)">
               {playing ? <Pause className="h-[18px] w-[18px]" fill="currentColor" /> : <Play className="h-[18px] w-[18px]" fill="currentColor" />}
             </button>
             <div className="relative flex items-center gap-2">
-              <button onClick={() => setRatioOpen((o) => !o)} className="flex items-center gap-1 rounded-[4px] bg-white/[0.06] px-2 py-1 text-[11px] text-text-muted hover:text-text">
+              <button onClick={() => setRatioOpen((o) => !o)} className="flex items-center gap-1 rounded-[4px] bg-white/[0.06] px-2 py-1 text-[12px] text-text-muted hover:text-text">
                 Ratio <ChevronDown className="h-3 w-3" />
               </button>
               {ratioOpen && (
                 <div className="absolute bottom-9 right-6 z-50 w-36 rounded-[6px] border border-border bg-[#2a2a2a] p-1 shadow-xl">
                   {([["9:16", 1080, 1920], ["16:9", 1920, 1080], ["1:1", 1080, 1080], ["4:5", 1080, 1350], ["3:4", 1080, 1440], ["4:3", 1440, 1080], ["21:9", 2520, 1080]] as const).map(([l, w, h]) => (
                     <button key={l} onClick={() => { editTl((x) => ({ ...x, width: w, height: h })); setRatioOpen(false); }}
-                      className={cn("block w-full rounded-[4px] px-2 py-1.5 text-left text-[11.5px] hover:bg-white/10", W === w && H === h ? "text-accent" : "text-text")}>{l}</button>
+                      className={cn("block w-full rounded-[4px] px-2 py-1.5 text-left text-[12.5px] hover:bg-white/10", W === w && H === h ? "text-accent" : "text-text")}>{l}</button>
                   ))}
                 </div>
               )}
-              <button onClick={() => stage.current?.requestFullscreen?.()} className="text-text-muted hover:text-text" title="Full screen"><Maximize className="h-4 w-4" /></button>
+              <button onClick={toggleFull} className="text-text-muted hover:text-text" title={isFull ? "Exit full screen (Esc)" : "Full screen"}>{isFull ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}</button>
             </div>
           </div>
         </div>
@@ -826,7 +860,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
           </div>
           <div className="flex items-center gap-1">
             <button onClick={() => void toggleRecord()} title={rec ? "Stop recording" : "Record voiceover (plays the video while you speak)"}
-              className={cn("flex h-7 items-center gap-1 rounded-[5px] px-1.5 text-[11px]", rec ? "bg-danger/20 text-danger" : "text-text-muted hover:bg-white/10 hover:text-text")}>
+              className={cn("flex h-7 items-center gap-1 rounded-[5px] px-1.5 text-[12px]", rec ? "bg-danger/20 text-danger" : "text-text-muted hover:bg-white/10 hover:text-text")}>
               <Mic className={cn("h-4 w-4", rec && "animate-pulse")} />{rec ? "Stop" : ""}
             </button>
             <Sep />
@@ -836,7 +870,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
             <button onClick={() => zoomTo(zoom / 1.4)} className="px-1 text-text-muted hover:text-text" title="Zoom out (Cmd -)">−</button>
             <input type="range" min={0} max={1} step={0.001} value={Math.log(zoom) / Math.log(80)} onChange={(e) => zoomTo(Math.pow(80, Number(e.target.value)))} className="cc-range w-24" />
             <button onClick={() => zoomTo(zoom * 1.4)} className="px-1 text-text-muted hover:text-text" title="Zoom in (Cmd +)">+</button>
-            <button onClick={() => zoomTo(1)} className="rounded-[4px] px-1.5 py-0.5 text-[10.5px] text-text-muted hover:bg-white/10 hover:text-text" title="Fit (Shift+Z)">Fit</button>
+            <button onClick={() => zoomTo(1)} className="rounded-[4px] px-1.5 py-0.5 text-[12px] text-text-muted hover:bg-white/10 hover:text-text" title="Fit (Shift+Z)">Fit</button>
           </div>
         </div>
 
@@ -848,7 +882,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
                 {Array.from({ length: Math.floor(viewLen / rulerStep) + 1 }, (_, i) => i * rulerStep).map((s) => (
                   <div key={s} className="absolute bottom-0 h-full" style={{ left: s * pps }}>
                     <div className="absolute bottom-0 h-2 border-l border-text-faint/60" />
-                    <span className="absolute left-1 top-1 font-mono text-[9.5px] text-text-faint">{fmtTC(s, FPS).slice(3, 8)}</span>
+                    <span className="absolute left-1 top-1 font-mono text-[11px] text-text-faint">{fmtTC(s, FPS).slice(3, 8)}</span>
                     {[1, 2, 3, 4].map((q) => <div key={q} className="absolute bottom-0 h-1 border-l border-text-faint/30" style={{ left: (q * rulerStep * pps) / 5 }} />)}
                   </div>
                 ))}
@@ -869,7 +903,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
                   <div key={tr.id} className="flex" style={{ height: rowH(tr) }}>
                     <div className="sticky left-0 z-10 flex shrink-0 items-center gap-1.5 border-r border-border bg-bg-elevated px-2" style={{ width: HEAD_W }}>
                       <Icon className="h-3.5 w-3.5 shrink-0 text-text-faint" />
-                      <span className="min-w-0 flex-1 truncate text-[11px] text-text-muted">{trackLabel(tr)}</span>
+                      <span className="min-w-0 flex-1 truncate text-[12px] text-text-muted">{trackLabel(tr)}</span>
                       <HeadBtn on={!!tr.locked} title={tr.locked ? "Unlock" : "Lock"} onClick={() => toggleTrack(tr.id, "locked")} icon={tr.locked ? Lock : Unlock} />
                       {tr.kind === "video" && <HeadBtn on={!!tr.hidden} title={tr.hidden ? "Show" : "Hide"} onClick={() => toggleTrack(tr.id, "hidden")} icon={tr.hidden ? EyeOff : Eye} />}
                       {(tr.kind === "audio" || tr.clips.some((c) => c.media === "video")) && <HeadBtn on={!!tr.mute} title={tr.mute ? "Unmute" : "Mute"} onClick={() => toggleTrack(tr.id, "mute")} icon={tr.mute ? VolumeX : Volume2} />}
@@ -878,7 +912,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
                       className={cn("relative", tr.main ? "bg-white/[0.035]" : "bg-white/[0.015]", dropHint?.row === tr.id && "ring-1 ring-inset ring-accent", tr.locked && "opacity-60", mode === "split" && "cursor-crosshair")}
                       style={{ width: lanesW }} onPointerDown={startLane}>
                       {tr.main && !tr.clips.length && (
-                        <div className="pointer-events-none absolute inset-y-1 left-1 flex items-center gap-2 rounded-[4px] border border-dashed border-white/20 px-3 text-[11px] text-text-faint">
+                        <div className="pointer-events-none absolute inset-y-1 left-1 flex items-center gap-2 rounded-[4px] border border-dashed border-white/20 px-3 text-[12px] text-text-faint">
                           <Plus className="h-3.5 w-3.5" /> Drag material here and start to create
                         </div>
                       )}
@@ -913,7 +947,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
       </div>
 
       {menu && menuClip && (
-        <div className="fixed z-[60] w-48 rounded-[6px] border border-border bg-[#2a2a2a] py-1 text-[12px] shadow-2xl" style={{ left: menu.x, top: Math.max(8, Math.min(menu.y, (typeof window !== "undefined" ? window.innerHeight : 900) - 360)) }} onPointerDown={(e) => e.stopPropagation()}>
+        <div className="fixed z-[60] w-48 rounded-[6px] border border-border bg-[#2a2a2a] py-1 text-[13px] shadow-2xl" style={{ left: menu.x, top: Math.max(8, Math.min(menu.y, (typeof window !== "undefined" ? window.innerHeight : 900) - 360)) }} onPointerDown={(e) => e.stopPropagation()}>
           {([
             ["Copy", "⌘C", actCopy, true], ["Paste", "⌘V", actPaste, clipboard.current.length > 0], ["Duplicate", "⌘D", actDuplicate, true],
             ["Split", "⌘B", actSplit, true], ["Delete left", "Q", () => actTrim("left"), true], ["Delete right", "W", () => actTrim("right"), true],
@@ -927,7 +961,7 @@ function Editor({ data, path, refetch }: { data: EditState; path: string; refetc
           ] as [string, string, () => void, boolean][]).filter((x) => x[3]).map(([l, kb, f], i) => (
             l === "-" ? <div key={`sep${i}`} className="my-1 h-px bg-border" /> : (
               <button key={l} onClick={() => { setMenu(null); f(); }} className="flex w-full items-center justify-between px-3 py-1.5 text-left text-text hover:bg-accent/20">
-                {l}<span className="text-[10.5px] text-text-faint">{kb}</span>
+                {l}<span className="text-[12px] text-text-faint">{kb}</span>
               </button>
             )
           ))}
@@ -966,7 +1000,7 @@ function ExportDialog({ title, W, H, fps, onClose, onExport }: { title: string; 
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60" onPointerDown={onClose}>
       <div className="w-[420px] rounded-[10px] border border-border bg-[#232323] p-5 shadow-2xl" onPointerDown={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between"><p className="text-[14px] font-semibold text-text">Export</p><button onClick={onClose} className="text-text-faint hover:text-text"><X className="h-4 w-4" /></button></div>
-        <div className="flex flex-col gap-3 text-[12px]">
+        <div className="flex flex-col gap-3 text-[13px]">
           <div className="grid grid-cols-[100px_1fr] items-center gap-2"><span className="text-text-muted">Name</span><span className="truncate text-text">{title}</span></div>
           <div className="grid grid-cols-[100px_1fr] items-center gap-2"><span className="text-text-muted">Resolution</span>
             <select value={res} onChange={(e) => setRes(Number(e.target.value))} className="rounded-[4px] bg-white/[0.07] px-2 py-1.5 text-text outline-none">
@@ -981,11 +1015,11 @@ function ExportDialog({ title, W, H, fps, onClose, onExport }: { title: string; 
               <option value="recommended" className="bg-[#222]">Recommended</option><option value="high" className="bg-[#222]">Higher</option>
             </select></div>
           <div className="grid grid-cols-[100px_1fr] items-center gap-2"><span className="text-text-muted">Format</span><span className="text-text">MP4 · H.264 · AAC</span></div>
-          <p className="text-[11px] leading-snug text-text-faint">The finished file is saved in this video&apos;s folder as the next version, with an upload-ready copy (-14 LUFS).</p>
+          <p className="text-[12px] leading-snug text-text-faint">The finished file is saved in this video&apos;s folder as the next version, with an upload-ready copy (-14 LUFS).</p>
         </div>
         <div className="mt-5 flex justify-end gap-2">
-          <button onClick={onClose} className="rounded-[5px] bg-white/[0.07] px-4 py-1.5 text-[12px] text-text hover:bg-white/10">Cancel</button>
-          <button onClick={() => onExport({ height: heightFor(res), fps: rate, quality: q })} className="rounded-[5px] bg-accent px-4 py-1.5 text-[12px] font-semibold text-black hover:brightness-110">Export</button>
+          <button onClick={onClose} className="rounded-[5px] bg-white/[0.07] px-4 py-1.5 text-[13px] text-text hover:bg-white/10">Cancel</button>
+          <button onClick={() => onExport({ height: heightFor(res), fps: rate, quality: q })} className="rounded-[5px] bg-accent px-4 py-1.5 text-[13px] font-semibold text-black hover:brightness-110">Export</button>
         </div>
       </div>
     </div>
@@ -1033,13 +1067,13 @@ function ClipBox({ c, tr, pps, view, selected, dimmed, urlOf, data, fps, split, 
       {c.src === RENDER && data.scenes.map((s) => {
         const sp = c.speed ?? 1, inn = c.in ?? 0;
         if (s.start_s < inn || s.start_s >= inn + c.dur * sp) return null;
-        return <span key={s.id} className="pointer-events-none absolute bottom-0 border-l border-white/40 pl-0.5 font-mono text-[8.5px] text-white/70" style={{ left: ((s.start_s - inn) / sp) * pps }}>{sid(s.id)}</span>;
+        return <span key={s.id} className="pointer-events-none absolute bottom-0 border-l border-white/40 pl-0.5 font-mono text-[9.5px] text-white/70" style={{ left: ((s.start_s - inn) / sp) * pps }}>{sid(s.id)}</span>;
       })}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-1 bg-gradient-to-b from-black/60 to-transparent px-1.5 pb-1 pt-0.5">
         {c.media === "text" && <Type className="h-3 w-3 shrink-0 text-white/80" />}
         {LAYER_FX.includes(c.media) && <Sparkles className="h-3 w-3 shrink-0 text-white/80" />}
-        <span className="truncate text-[10px] text-white">{label}</span>
-        <span className="shrink-0 font-mono text-[9.5px] text-white/60">{(c.speed ?? 1) !== 1 ? `${(c.speed ?? 1).toFixed(1)}x ` : ""}{fmtTC(c.dur, fps).slice(3)}</span>
+        <span className="truncate text-[11px] text-white">{label}</span>
+        <span className="shrink-0 font-mono text-[11px] text-white/60">{(c.speed ?? 1) !== 1 ? `${(c.speed ?? 1).toFixed(1)}x ` : ""}{fmtTC(c.dur, fps).slice(3)}</span>
         {c.fx?.includes("reverse") && <Rewind className="h-3 w-3 shrink-0 text-white/80" />}
         {c.mute && <VolumeX className="h-3 w-3 shrink-0 text-white/80" />}
       </div>

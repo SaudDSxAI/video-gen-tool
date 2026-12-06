@@ -43,14 +43,14 @@ export function Progress({ steps, compact = false }: { steps: ProgressStep[]; co
           <button key={s.id} onClick={() => { setPick(s.id); setOpen(true); }} className="group flex min-w-[92px] flex-1 flex-col items-center gap-1.5">
             <div className="flex w-full items-center">
               <span className={cn("h-px flex-1", i === 0 ? "opacity-0" : steps[i - 1].state === "done" ? "bg-text" : "bg-border")} />
-              <span className={cn("flex h-6 w-6 items-center justify-center rounded-full border-2 text-[10px] font-semibold", dot(s.state), shown?.id === s.id && "ring-2 ring-border-strong ring-offset-2 ring-offset-bg")}>
+              <span className={cn("flex h-6 w-6 items-center justify-center rounded-full border-2 text-[11px] font-semibold", dot(s.state), shown?.id === s.id && "ring-2 ring-border-strong ring-offset-2 ring-offset-bg")}>
                 {s.state === "done" ? <Check className="h-3 w-3" /> : s.state === "working" ? <span className="live-dot h-2 w-2 rounded-full bg-accent" /> : i + 1}
               </span>
               <span className={cn("h-px flex-1", i === steps.length - 1 ? "opacity-0" : s.state === "done" ? "bg-text" : "bg-border")} />
             </div>
-            <span className={cn("text-center text-[11.5px] leading-tight", s.state === "waiting" ? "text-text-faint" : "text-text")}>{s.name}</span>
-            {s.state === "needs_you" && <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-accent">needs you</span>}
-            {s.state === "working" && <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-text-muted">working</span>}
+            <span className={cn("text-center text-[12.5px] leading-tight", s.state === "waiting" ? "text-text-faint" : "text-text")}>{s.name}</span>
+            {s.state === "needs_you" && <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent">needs you</span>}
+            {s.state === "working" && <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted">working</span>}
           </button>
         ))}
       </div>
@@ -58,7 +58,7 @@ export function Progress({ steps, compact = false }: { steps: ProgressStep[]; co
         <div className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-[14px] text-text"><span className="font-semibold">{shown.name}</span>{shown.note ? <span className="text-text-muted"> · {shown.note}</span> : null}</p>
-            {compact && <button className="text-[12px] text-text-faint hover:text-text" onClick={() => setOpen(false)}>hide</button>}
+            {compact && <button className="text-[13px] text-text-faint hover:text-text" onClick={() => setOpen(false)}>hide</button>}
           </div>
           {!!shown.files?.length && (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -70,8 +70,8 @@ export function Progress({ steps, compact = false }: { steps: ProgressStep[]; co
                     {k === "audio" && <audio controls src={folderFileUrl(f.path)} className="w-full" />}
                     {k === "video" && <video controls src={folderFileUrl(f.path)} className="max-h-[420px] rounded-[8px] border border-border bg-black" />}
                     {k === "text" && <TextFile path={f.path} />}
-                    {k === "file" && <a className="text-[13px] text-text underline" href={folderFileUrl(f.path)} target="_blank" rel="noreferrer">open</a>}
-                    <span className="truncate font-mono text-[10.5px] text-text-faint">{f.label ?? f.path.split("/").pop()}</span>
+                    {k === "file" && <a className="text-[14px] text-text underline" href={folderFileUrl(f.path)} target="_blank" rel="noreferrer">open</a>}
+                    <span className="truncate font-mono text-[12px] text-text-faint">{f.label ?? f.path.split("/").pop()}</span>
                   </div>
                 );
               })}
@@ -90,12 +90,12 @@ export function StepsRail({ steps, pick, onPick }: { steps: ProgressStep[]; pick
       {steps.map((s, i) => (
         <button key={s.id} onClick={() => onPick(s.id)}
           className={cn("group flex items-center gap-3 rounded-[8px] px-2 py-1.5 text-left hover:bg-bg-subtle", pick === s.id && "bg-bg-subtle")}>
-          <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-[9.5px] font-semibold", dot(s.state))}>
+          <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-semibold", dot(s.state))}>
             {s.state === "done" ? <Check className="h-3 w-3" /> : s.state === "working" ? <span className="live-dot h-1.5 w-1.5 rounded-full bg-accent" /> : i + 1}
           </span>
-          <span className={cn("flex-1 truncate text-[13px]", s.state === "waiting" ? "text-text-faint" : "text-text")}>{s.name}</span>
-          {s.state === "needs_you" && <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-accent">you</span>}
-          {s.state === "working" && <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-text-muted">…</span>}
+          <span className={cn("flex-1 truncate text-[14px]", s.state === "waiting" ? "text-text-faint" : "text-text")}>{s.name}</span>
+          {s.state === "needs_you" && <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-accent">you</span>}
+          {s.state === "working" && <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">…</span>}
         </button>
       ))}
     </div>
@@ -107,8 +107,8 @@ export function StepDetail({ step, big = false }: { step: ProgressStep | undefin
   if (!step) return null;
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[13px] text-text"><span className="font-semibold">{step.name}</span>{step.note ? <span className="text-text-muted"> · {step.note}</span> : null}</p>
-      {!step.files?.length && <p className="text-[12px] text-text-faint">Nothing to show for this step yet.</p>}
+      <p className="text-[14px] text-text"><span className="font-semibold">{step.name}</span>{step.note ? <span className="text-text-muted"> · {step.note}</span> : null}</p>
+      {!step.files?.length && <p className="text-[13px] text-text-faint">Nothing to show for this step yet.</p>}
       <div className={cn("grid gap-3", big ? "sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-1")}>
         {(step.files ?? []).map((f) => {
           const k = kindOf(f.path);
@@ -117,9 +117,9 @@ export function StepDetail({ step, big = false }: { step: ProgressStep | undefin
               {k === "image" && <a href={folderFileUrl(f.path)} target="_blank" rel="noreferrer">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={folderFileUrl(f.path)} alt="" className="w-full rounded-[8px] border border-border" /></a>}
               {k === "audio" && <audio controls src={folderFileUrl(f.path)} className="w-full" />}
               {k === "video" && <video controls src={folderFileUrl(f.path)} className="max-h-[360px] rounded-[8px] border border-border bg-black" />}
-              {k === "text" && (big ? <TextFile path={f.path} /> : <a href={folderFileUrl(f.path)} target="_blank" rel="noreferrer" className="truncate rounded-[6px] border border-border px-2 py-1.5 text-[12px] text-text hover:bg-bg-subtle">📄 {f.label ?? f.path.split("/").pop()}</a>)}
-              {k === "file" && <a className="text-[12px] text-text underline" href={folderFileUrl(f.path)} target="_blank" rel="noreferrer">open</a>}
-              {k !== "text" && <span className="truncate font-mono text-[10px] text-text-faint">{f.label ?? f.path.split("/").pop()}</span>}
+              {k === "text" && (big ? <TextFile path={f.path} /> : <a href={folderFileUrl(f.path)} target="_blank" rel="noreferrer" className="truncate rounded-[6px] border border-border px-2 py-1.5 text-[13px] text-text hover:bg-bg-subtle">📄 {f.label ?? f.path.split("/").pop()}</a>)}
+              {k === "file" && <a className="text-[13px] text-text underline" href={folderFileUrl(f.path)} target="_blank" rel="noreferrer">open</a>}
+              {k !== "text" && <span className="truncate font-mono text-[11px] text-text-faint">{f.label ?? f.path.split("/").pop()}</span>}
             </div>
           );
         })}

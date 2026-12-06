@@ -9,7 +9,7 @@ Rules here override RULES_ALL_CHANNELS.md for Easy Go. Edit lines in place when 
 - Posting: 2 a day, about 12:00 and 19:00 audience time.
 
 ## Voice
-- ElevenLabs **Eric** `cjVigY5qzO86Huf0OWal` (smooth, calm, male; chosen 26 Oct 2026 from George, Brian, Will, Eric, Roger). Not Adam, not female, not OpenAI cedar.
+- DEFAULT VOICE (confirmed by Saud after a 20 s sample, 2 Dec 2026): ElevenLabs **Eric** `cjVigY5qzO86Huf0OWal` for EVERY Easy Go video. No other voice unless Saud asks.
 - EASY GO RECIPE = the Apple M6 video (Saud, 10 Nov 2026: "keep the rules of the recent videos"). This OVERRIDES the atempo 1.08 rule in RULES_ALL_CHANNELS section 5:
   - eleven_v4, stability 0.5, similarity 0.75, no emotion tags.
   - Paragraph clips (2-4 sentences, one idea each, e.g. 8 clips for a 3-minute reel), few commas, spoken style.

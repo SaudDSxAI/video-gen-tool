@@ -1,3 +1,6 @@
+> ALLOWED (Saud, 2 Dec 2026): Seedance via WaveSpeed may be used for video clips. Always say the cost first (RULES section 13).
+
+
 # Video model (Seedance via WaveSpeed): what we know (31 Oct 2026)
 
 Status: back ON for tests. Parked code: backend/_removed/seedance.py. Test runner: videos/seedance-test/sd_run.py.

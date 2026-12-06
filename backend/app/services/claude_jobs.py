@@ -8,8 +8,11 @@ OpenAI voice and image functions, which only the running app can reach.
                                            and out/<name> links there)
 
 Job types (JSON):
-  {"type": "speech", "voice": "marin", "instructions": "...", "lines": [{"id": "l01", "text": "...", "instructions": "optional per line", "voice": "optional"}]}
-  ElevenLabs cloned voice: {"type": "speech", "provider": "elevenlabs", "voice_id": "<id>", "model": "eleven_multilingual_v2",
+  DEFAULT (2 Dec 2026): a speech job with no "provider" uses ElevenLabs. With no "voice_id" it takes the channel's voice
+  (studio/claude_memory/channels.json, found from the job's "video" tag). ElevenLabs errors are NEVER switched to OpenAI.
+  Same text + voice + settings as before -> the saved clip is reused from claude_jobs/voice_cache (no new charge).
+  OpenAI voice only when asked for: {"type": "speech", "provider": "openai", "voice": "marin", "instructions": "...", "lines": [...]}
+  ElevenLabs cloned voice: {"type": "speech", "provider": "elevenlabs", "voice_id": "<id>", "model": "eleven_v4",
    "stability": 0.5, "similarity": 0.8, "style": 0.0, "speed": 1.0, "lines": [{"id": "l01", "text": "..."}]}   (key: ELEVENLABS_API_KEY in backend/.env)
   {"type": "image", "prompt": "...", "size": "1024x1536", "quality": "high", "background": "auto", "format": "png", "count": 1, "name": "hook"}
   {"type": "images", "items": [{"name": "hook", "prompt": "..."}], "size": ..., "quality": ...}
@@ -164,16 +167,66 @@ async def _speech(job: dict, folder: Path, key: str) -> list[str]:
     return files
 
 
+VOICE_CACHE = ROOT / "voice_cache"
+
+
+def _channel_voice(tag) -> dict:
+    """The channel's voice settings (channels.json) for a video tag, or {}.
+
+    find_video() only splits "X/Y" as "playlist/slug" -- but most job "video" tags are actually
+    written as "channel/slug" (a standalone video's channel folder, not a multi-episode playlist),
+    so that split silently fails to find anything and this returned {} even for a perfectly real
+    video (4 Dec 2026 bug: made jobs that relied on auto voice lookup fail with "no channel voice
+    for this video" even though the channel WAS known -- found while regenerating one line of
+    032_which-regression-model-should-you-use). Fixed: if the plain lookup misses and the tag has
+    a "prefix/slug" shape, also try the bare slug and accept it if its own manifest channel matches
+    that prefix.
+    """
+    try:
+        from app.services import video_library
+        v = None
+        if tag:
+            t = str(tag)
+            try:
+                v = video_library.find_video(t)
+            except LookupError:
+                if "/" in t:
+                    maybe_channel, slug = t.split("/", 1)
+                    try:
+                        cand = video_library.find_video(slug)
+                        if (cand.manifest().get("channel") or "") == maybe_channel:
+                            v = cand
+                    except LookupError:
+                        pass
+        ch = (v.manifest().get("channel") or "") if v else ""
+        f = Path(__file__).resolve().parents[3] / "studio" / "claude_memory" / "channels.json"
+        return (json.loads(f.read_text(encoding="utf-8")).get(ch) or {}) if ch else {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _eleven_reason(status: int) -> str:
+    return {401: "the ElevenLabs key is wrong or expired",
+            402: "the ElevenLabs account has no credits left or the plan does not allow this",
+            403: "the ElevenLabs account is blocked or not allowed to use this voice",
+            404: "this voice id does not exist in the ElevenLabs account",
+            422: "ElevenLabs did not accept the text or settings",
+            429: "ElevenLabs is busy or the limit was reached; try again later"}.get(status, "ElevenLabs had a problem")
+
+
 async def _speech_eleven(job: dict, folder: Path) -> list[str]:
     """Same output as _speech (one wav per line) but the voice comes from ElevenLabs (e.g. Saud's cloned voice)."""
+    import hashlib
     import httpx
     key = get_settings().ELEVENLABS_API_KEY
     if not key:
-        raise ValueError("no ELEVENLABS_API_KEY in backend/.env")
-    voice_id = job.get("voice_id")
+        raise ValueError("ElevenLabs failed (NOT switched to OpenAI, ask Saud): no ELEVENLABS_API_KEY in backend/.env")
+    ch = _channel_voice(job.get("video"))
+    voice_id = job.get("voice_id") or ch.get("voice_id")
     if not voice_id:
-        raise ValueError("elevenlabs speech job needs a voice_id")
-    model = job.get("model") or "eleven_multilingual_v2"
+        raise ValueError("ElevenLabs needs a voice: no voice_id in the job and no channel voice for this video (General videos: ask Saud)")
+    job = {**{k: ch[k2] for k, k2 in (("model", "tts_model"), ("stability", "stability"), ("similarity", "similarity")) if k2 in ch}, **job}
+    model = job.get("model") or "eleven_v4"   # Saud's recipe (multilingual_v2 changed his voice; never use it)
     newer = model.startswith(("eleven_v3", "eleven_v4"))   # v3/v4: emotion comes from [tags] in the text; fewer settings
     settings = {"stability": job.get("stability", 0.5), "similarity_boost": job.get("similarity", 0.8)}
     if not newer:
@@ -183,29 +236,66 @@ async def _speech_eleven(job: dict, folder: Path) -> list[str]:
             if k_job in job:
                 settings[k_api] = job[k_job]
     lines = job.get("lines") or []
+    # "force": true (per job, or per line) skips the already-made-this-file shortcut AND the voice
+    # cache, so a line that came out wrong (a stuck-sounding word, an odd pause) can actually be
+    # re-recorded -- without this, resubmitting the exact same text+settings always replayed the
+    # same take forever, because both the output folder and the cache key never changed.
+    force_job = bool(job.get("force"))
+    lids = [_safe(l.get("id") or f"l{k + 1:02d}") for k, l in enumerate(lines)]
+    # Fix (4 Dec 2026): every line used to be sent to ElevenLabs on its own, with no idea what the
+    # line before or after it said. That is what made Saud Ahmad videos sound "robotic" / not one
+    # continuous voice, and made numbers (which often sit right at the start or end of a line) get
+    # an odd little pause -- the model had no sentence to connect them to. Fixed: send
+    # previous_text/next_text (ElevenLabs supports this on EVERY model, eleven_v4 included -- the
+    # old "newer models don't need it" note here was wrong) and chain previous_request_ids/
+    # next_request_ids (ElevenLabs' own recommended, stronger way to keep flow between generations,
+    # and exactly what "force"-redoing one line later needs so it still matches its neighbours).
+    rid_path = folder / "_request_ids.json"
+    req_ids: dict[str, str] = json.loads(rid_path.read_text()) if rid_path.exists() else {}
+
+    def _save_rids() -> None:
+        rid_path.write_text(json.dumps(req_ids))
+
     files: list[str] = []
     async with httpx.AsyncClient(timeout=180) as client:
         for i, line in enumerate(lines):
-            lid = _safe(line.get("id") or f"l{i + 1:02d}")
-            if (folder / f"{lid}.wav").exists():
+            lid = lids[i]
+            force = force_job or bool(line.get("force"))
+            if not force and (folder / f"{lid}.wav").exists():
                 files.append(f"{lid}.wav")
                 continue
             body = {"text": str(line["text"]), "model_id": model, "voice_settings": settings}
-            if not newer:   # v3/v4 have no neighbour-text hint
-                if i > 0:
-                    body["previous_text"] = str(lines[i - 1]["text"])[-300:]
-                if i + 1 < len(lines):
-                    body["next_text"] = str(lines[i + 1]["text"])[:300]
+            ck = hashlib.sha1(json.dumps([voice_id, model, settings, str(line["text"])], sort_keys=True).encode()).hexdigest()
+            cached = VOICE_CACHE / f"{ck}.mp3"
+            if i > 0:
+                body["previous_text"] = str(lines[i - 1]["text"])[-100:]
+                if lids[i - 1] in req_ids:
+                    body["previous_request_ids"] = [req_ids[lids[i - 1]]]
+            if i + 1 < len(lines):
+                body["next_text"] = str(lines[i + 1]["text"])[:100]
+                if lids[i + 1] in req_ids:
+                    body["next_request_ids"] = [req_ids[lids[i + 1]]]
 
             async def call():
                 r = await client.post(f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}",
                                       params={"output_format": "mp3_44100_128"},
                                       headers={"xi-api-key": key, "Content-Type": "application/json"}, json=body)
                 if r.status_code != 200:
-                    raise RuntimeError(f"ElevenLabs {r.status_code}: {r.text[:200].replace(key, '***')}")
-                return r.content
+                    raise RuntimeError(f"ElevenLabs failed (NOT switched to OpenAI, ask Saud): {_eleven_reason(r.status_code)} "
+                                       f"[{r.status_code}: {r.text[:200].replace(key, '***')}]")
+                return r.content, r.headers.get("request-id")
 
-            mp3 = await _retry(call)
+            reused = not force and cached.exists() and cached.stat().st_size > 0
+            if reused:
+                mp3 = cached.read_bytes()
+            else:
+                mp3, rid = await _retry(call)
+                if rid:
+                    req_ids[lid] = rid
+                    _save_rids()
+            if not reused:
+                VOICE_CACHE.mkdir(parents=True, exist_ok=True)
+                cached.write_bytes(mp3)  # also refreshes the cache, so later non-forced reuse gets the new take
             tmp = folder / f"{lid}.mp3"
             tmp.write_bytes(mp3)
             proc = await asyncio.create_subprocess_exec("ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-ac", "1", "-ar", "24000",
@@ -214,7 +304,8 @@ async def _speech_eleven(job: dict, folder: Path) -> list[str]:
             tmp.unlink(missing_ok=True)
             secs = await asyncio.to_thread(_audio_seconds, folder / f"{lid}.wav")
             # ElevenLabs bills in credits (characters), not dollars: cost 0 here, the characters are logged.
-            _record(folder.name, job.get("video"), "voice_eleven", lid, 0.0, seconds=round(secs, 2), characters=len(str(line["text"])))
+            _record(folder.name, job.get("video"), "voice_eleven_reused" if reused else "voice_eleven", lid, 0.0,
+                    seconds=round(secs, 2), characters=0 if reused else len(str(line["text"])))
             files.append(f"{lid}.wav")
             _write_status(folder, state="running", files=files)
     return files
@@ -568,9 +659,9 @@ async def run_job(path: Path, key: str) -> None:
     try:
         job = json.loads(path.read_text(encoding="utf-8"))
         kind = job.get("type")
-        if kind == "speech" and job.get("provider") == "elevenlabs":
+        if kind == "speech" and (job.get("provider") or "elevenlabs") == "elevenlabs":
             files = await _speech_eleven(job, folder)
-        elif kind == "speech":
+        elif kind == "speech" and job.get("provider") == "openai":
             files = await _speech(job, folder, key)
         elif kind == "image":
             files = await _images([{"name": job.get("name") or name, "prompt": job["prompt"]}], job, folder, key)
@@ -599,6 +690,8 @@ async def run_job(path: Path, key: str) -> None:
             files = await _import_video(job, folder)
         elif kind == "images":
             files = await _images(job["items"], job, folder, key)
+        elif kind == "speech":
+            raise ValueError(f"unknown speech provider {job.get('provider')!r} (use elevenlabs, or openai only after Saud says yes)")
         else:
             raise ValueError(f"unknown job type: {kind!r}")
         _write_status(folder, state="done", files=files, cost_usd=_job_cost(folder.name))

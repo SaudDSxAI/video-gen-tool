@@ -1,0 +1,59 @@
+{
+  "_note": "Default settings per channel. Copied into a video's video.json -> settings when the video is made. Change one channel here without touching the others. Saud can override any value per video.",
+  "Saud Ahmad": {
+    "rules_file": "CHANNEL_SAUD_AHMAD.md",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "max_seconds": 180,
+    "format": "short",
+    "tts": "elevenlabs",
+    "voice_id": "TEpYN06qxmyBK2yyojHx",
+    "voice_name": "Saud (clone)",
+    "tts_model": "eleven_v4",
+    "stability": 0.5,
+    "similarity": 0.75,
+    "atempo": 1.08
+  },
+  "LearnDigit": {
+    "rules_file": "CHANNEL_LEARNDIGIT.md",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "max_seconds": 180,
+    "format": "short",
+    "tts": "elevenlabs",
+    "voice_id": "TEpYN06qxmyBK2yyojHx",
+    "voice_name": "Saud (clone)",
+    "tts_model": "eleven_v4",
+    "stability": 0.5,
+    "similarity": 0.75,
+    "atempo": 1.08
+  },
+  "Easy Go": {
+    "rules_file": "CHANNEL_EASY_GO.md",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "max_seconds": 180,
+    "format": "short",
+    "tts": "elevenlabs",
+    "voice_id": "cjVigY5qzO86Huf0OWal",
+    "voice_name": "Eric",
+    "tts_model": "eleven_v4",
+    "stability": 0.5,
+    "similarity": 0.75,
+    "atempo": 1.0
+  },
+  "General": {
+    "rules_file": "CHANNEL_GENERAL.md",
+    "ask_saud": [
+      "format and size",
+      "length",
+      "voice",
+      "look and style",
+      "audience and language"
+    ],
+    "_note": "No channel rules. Saud gives the instructions for each General video; ask for anything he did not say."
+  }
+}

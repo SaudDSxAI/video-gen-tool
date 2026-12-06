@@ -46,6 +46,21 @@ import { DtArdB2Video, DT_ARD_B2_TOTAL } from "./dt_ard_b2/Video";
 import { DtArdB3Video, DT_ARD_B3_TOTAL } from "./dt_ard_b3/Video";
 import { SupUnsupVideo, SUPUNSUP_TOTAL } from "./supunsup/SupUnsupVideo";
 import { DtMathVideo, DTMATH_TOTAL } from "./dt_math/Video";
+import { RegressionMain, REG_TOTAL } from "./dt_regression/Main";
+import { MlrMain, MLR_TOTAL } from "./dt_regression2/Main";
+import { PolyMain, POLY_TOTAL } from "./dt_regression3/Main";
+import { RidgeMain, RIDGE_TOTAL } from "./dt_regression4/Main";
+import { LassoMain, LASSO_TOTAL } from "./dt_regression5/Main";
+import { LogiMain, LOGI_TOTAL } from "./dt_regression6/Main";
+import { DtMain, DT_TOTAL } from "./dt_regression7/Main";
+import { RfMain, RF_TOTAL } from "./dt_regression8/Main";
+import { CheatMain, CHEAT_TOTAL } from "./dt_regression9/Main";
+import { RegressionFullMain, FULL_TOTAL } from "./dt_regression_full/Main";
+import { Reg3Main, REG3_TOTAL } from "./dt_reg3/Main";
+import { Reg4Main, REG4_TOTAL } from "./dt_reg4/Main";
+import { Reg5Main, REG5_TOTAL } from "./dt_reg5/Main";
+import { Reg6Main, REG6_TOTAL } from "./dt_reg6/Main";
+import { Reg7Main, REG7_TOTAL } from "./dt_reg7/Main";
 
 export const Root: React.FC = () => (
   <>
@@ -95,5 +110,20 @@ export const Root: React.FC = () => (
   <Composition id="DtArdReelI2c" component={DtArdReelI2cVideo} durationInFrames={DT_ARD_REEL_I2C_TOTAL} fps={30} width={1080} height={1920} />
   <Composition id="DtArdReelIntr" component={DtArdReelIntrVideo} durationInFrames={DT_ARD_REEL_INTR_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="DtMath" component={DtMathVideo} durationInFrames={DTMATH_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtRegression" component={RegressionMain} durationInFrames={REG_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtRegression2" component={MlrMain} durationInFrames={MLR_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtRegression3" component={PolyMain} durationInFrames={POLY_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtRegression4" component={RidgeMain} durationInFrames={RIDGE_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtRegression5" component={LassoMain} durationInFrames={LASSO_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtRegression6" component={LogiMain} durationInFrames={LOGI_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtRegression7" component={DtMain} durationInFrames={DT_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtRegression8" component={RfMain} durationInFrames={RF_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtRegression9" component={CheatMain} durationInFrames={CHEAT_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtReg3" component={Reg3Main} durationInFrames={REG3_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtReg4" component={Reg4Main} durationInFrames={REG4_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtReg5" component={Reg5Main} durationInFrames={REG5_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtReg6" component={Reg6Main} durationInFrames={REG6_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtReg7" component={Reg7Main} durationInFrames={REG7_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DtRegressionFull" component={RegressionFullMain} durationInFrames={FULL_TOTAL} fps={30} width={1080} height={1920} />
   </>
 );

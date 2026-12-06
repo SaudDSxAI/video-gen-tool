@@ -4,6 +4,8 @@ This is where every render, script, thumbnail and asset lives (see services/vide
 The files themselves are served by the /video-files mount in main.py.
 """
 import asyncio
+import shutil
+import time
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -23,6 +25,33 @@ async def list_folders(user: User = Depends(get_current_user)):
     data["files_base"] = FILES_BASE
     data.pop("root", None)
     return data
+
+
+@router.delete("/item")
+async def delete_folder(path: str, user: User = Depends(get_current_user)):
+    """'Delete' a video project. Not a hard delete: the folder is moved into videos/_deleted/<Channel>/
+    (same trick used for the old-projects archive) so it disappears from the app immediately, but nothing
+    is actually destroyed -- Saud can recover it from there, or empty that folder himself once he's sure."""
+    try:
+        p = await asyncio.to_thread(lib.safe_path, path)
+    except PermissionError:
+        raise HTTPException(400, "That path is outside the videos folder.")
+    if not p.is_dir() or not (p / lib.MANIFEST).exists():
+        raise HTTPException(400, "That is not a video project folder.")
+
+    def do_move() -> str:
+        root = lib.videos_root()
+        rel_parent = p.parent.relative_to(root)
+        trash = root / "_deleted" / rel_parent if str(rel_parent) != "." else root / "_deleted"
+        trash.mkdir(parents=True, exist_ok=True)
+        dest = trash / p.name
+        if dest.exists():
+            dest = trash / f"{p.name}__{int(time.time())}"
+        shutil.move(str(p), str(dest))
+        return str(dest.relative_to(root))
+
+    moved_to = await asyncio.to_thread(do_move)
+    return {"deleted": True, "movedTo": moved_to}
 
 
 @router.get("/pictures")
@@ -66,9 +95,16 @@ class NewVideoIn(BaseModel):
 @router.post("/new")
 async def new_folder(body: NewVideoIn, user: User = Depends(get_current_user)):
     """Create a new, empty video project folder (the 'New Project' launcher) -- a blank Studio
-    timeline is built for it the first time its Studio page is opened."""
+    timeline is built for it the first time its Studio page is opened.
+
+    NOTE: there is a second, older "create a video" endpoint, POST /edit/new (see edit.py::new_video),
+    which takes an `idea` instead of a blank title and kicks off a Claude scene-split job. The two are
+    intentionally different flows (blank project vs. AI-authored project) -- if you change validation or
+    behavior on one, check whether the other should match."""
     title = body.title.strip()
     if not title:
         raise HTTPException(400, "A title is required.")
+    if body.channel is not None and body.channel not in lib.CHANNEL_DIRS:
+        raise HTTPException(400, "Pick a known channel.")
     v = await asyncio.to_thread(lib.ensure_video, title, None, body.playlist, body.channel)
     return {"path": v.rel, "slug": v.slug, "title": title, "channel": body.channel}

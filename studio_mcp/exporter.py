@@ -15,10 +15,16 @@ import math
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
 from common import PROJECT, STUDIO, edit_dir, read, scenes_cfg, video_dir, write
+
+# A stuck Remotion/ffmpeg render (bad GPU driver, an infinite loop in a composition) used to hang forever
+# and, because the worker that calls export() processes one job at a time, wedge every export behind it.
+# Kill the render instead of waiting forever.
+RENDER_TIMEOUT_S = 900  # 15 minutes -- generous for these short-form videos; raise if a real render ever needs more.
 
 FONTS = ["/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/Library/Fonts/Arial Bold.ttf",
          "/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Helvetica.ttc",
@@ -77,6 +83,24 @@ def _atempo(speed: float) -> str:
     if abs(s - 1.0) > 1e-3:
         out.append(f"atempo={_num(s)}")
     return ",".join(out)
+
+
+def missing_sources(tl: dict, folder: Path, render_src: Path | None) -> list[str]:
+    """Clip sources that don't resolve to a real file -- the export silently skips these (both the
+    Remotion path and the ffmpeg fallback), so the caller should warn the user rather than let the
+    export look like it fully succeeded."""
+    missing: list[str] = []
+    seen: set[str] = set()
+    for tr in tl.get("tracks") or []:
+        for c in tr.get("clips") or []:
+            src = c.get("src")
+            if not src or src in seen or c.get("media") == "text":
+                continue
+            seen.add(src)
+            ok = bool(render_src and render_src.exists()) if src == "@render" else (folder / src).resolve().exists()
+            if not ok:
+                missing.append(src)
+    return missing
 
 
 def build_command(tl: dict, folder: Path, render_src: Path | None, out: Path, tmp: Path) -> list[str]:
@@ -205,8 +229,12 @@ def _render_full(video: str, st: Path) -> Path:
     npx = shutil.which("npx") or "npx"
     (e / "logs").mkdir(exist_ok=True)
     with open(e / "logs" / "render_full.log", "w") as log:
-        r = subprocess.run([npx, "remotion", "render", rem["entry"], rem["comp"], str(tmp), "--codec", "h264", "--crf", "18",
-                            "--gl=angle", "--concurrency", "4", "--log=error"], cwd=STUDIO, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            r = subprocess.run([npx, "remotion", "render", rem["entry"], rem["comp"], str(tmp), "--codec", "h264", "--crf", "18",
+                                "--gl=angle", "--concurrency", "4", "--log=error"], cwd=STUDIO, stdout=log, stderr=subprocess.STDOUT,
+                               timeout=RENDER_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"animation render timed out after {RENDER_TIMEOUT_S}s and was stopped")
     if r.returncode != 0 or not tmp.exists():
         raise RuntimeError("animation render failed: " + (e / "logs" / "render_full.log").read_text()[-400:])
     tmp.replace(rf)
@@ -283,22 +311,32 @@ def _remotion(video: str, tl: dict, render_src: Path | None, out: Path, opts: di
     import re
     st = e / "full_render.json"
     last = 0.0
+    timed_out = threading.Event()
     with open(e / "logs" / "export_render.log", "w") as log:
         p = subprocess.Popen([npx, "remotion", "render", "src/studio_timeline_entry.ts", "StudioTimeline", str(tmp), f"--props={pf}",
                               "--codec", "h264", "--crf", crf, "--gl=angle", "--concurrency", "4"],
                              cwd=STUDIO, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
-        for line in p.stdout or []:
-            m = re.search(r"(Rendered|Encoded) (\d+)/(\d+)", line)
-            if m:
-                frac = int(m.group(2)) / max(1, int(m.group(3)))
-                prog = frac * 0.9 if m.group(1) == "Rendered" else 0.9 + frac * 0.1
-                if time.time() - last > 1.0:
-                    last = time.time()
-                    write(st, {"state": "rendering", "step": f"Rendering the final video {int(prog * 100)}%", "progress": round(prog, 3), "at": time.time()})
-                continue
-            log.write(line)
-        r = p
-        r.wait()
+        # Watchdog: a hang with no output (the per-line loop below never times out on its own) still gets killed.
+        watchdog = threading.Timer(RENDER_TIMEOUT_S, lambda: (timed_out.set(), p.kill()))
+        watchdog.daemon = True
+        watchdog.start()
+        try:
+            for line in p.stdout or []:
+                m = re.search(r"(Rendered|Encoded) (\d+)/(\d+)", line)
+                if m:
+                    frac = int(m.group(2)) / max(1, int(m.group(3)))
+                    prog = frac * 0.9 if m.group(1) == "Rendered" else 0.9 + frac * 0.1
+                    if time.time() - last > 1.0:
+                        last = time.time()
+                        write(st, {"state": "rendering", "step": f"Rendering the final video {int(prog * 100)}%", "progress": round(prog, 3), "at": time.time()})
+                    continue
+                log.write(line)
+            r = p
+            r.wait()
+        finally:
+            watchdog.cancel()
+    if timed_out.is_set():
+        raise RuntimeError(f"export render timed out after {RENDER_TIMEOUT_S}s and was stopped")
     if r.returncode != 0 or not tmp.exists():
         raise RuntimeError("render failed: " + (e / "logs" / "export_render.log").read_text()[-500:])
     tmp.replace(out)
@@ -319,11 +357,12 @@ def export(video: str) -> None:
         render_src = _render_full(video, st) if uses_render else None
         write(st, {"state": "rendering", "step": "Rendering the final video", "at": time.time()})
         out = e / f"{d.name}_export.mp4"
-        note = None
+        missing = missing_sources(tl, d, render_src)
+        note = f"{len(missing)} clip(s) reference a missing file and were left out of the export: {', '.join(missing[:5])}" if missing else None
         try:
             _remotion(video, tl, render_src, out, opts)
         except Exception as ex:  # noqa: BLE001  -- fall back to the plain ffmpeg builder (no effects / animations)
-            note = f"used the basic exporter ({str(ex)[:160]})"
+            note = (note + "; " if note else "") + f"used the basic exporter ({str(ex)[:160]})"
             write(st, {"state": "rendering", "step": "Building the final video (basic)", "at": time.time()})
             tmp = e / "export_tmp"
             shutil.rmtree(tmp, ignore_errors=True)
@@ -341,6 +380,6 @@ def export(video: str) -> None:
         f2 = subprocess.run([sys.executable, str(tool), "finish", d.name], capture_output=True, text=True, cwd=PROJECT)
         saved = [ln for ln in (f1.stdout + f2.stdout).splitlines() if ln.startswith(("saved:", "UPLOAD THIS"))]
         write(st, {"state": "done", "seconds": round(time.time() - t0), "file": saved[-1] if saved else None, "note": note,
-                   "log": (f1.stdout + f2.stdout)[-600:], "at": time.time()})
+                   "missing": missing or None, "log": (f1.stdout + f2.stdout)[-600:], "at": time.time()})
     except Exception as ex:  # noqa: BLE001
         write(st, {"state": "failed", "error": str(ex)[-800:], "seconds": round(time.time() - t0), "at": time.time()})

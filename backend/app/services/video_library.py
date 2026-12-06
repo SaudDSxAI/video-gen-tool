@@ -61,7 +61,7 @@ def videos_root() -> Path:
 
 CHANNEL_MANIFEST = "channel.json"
 # channel name -> its folder inside videos/ (videos/<Channel>/NNN_<slug>/)
-CHANNEL_DIRS = {"Easy Go": "Easy Go", "Saud Ahmad": "Saud Ahmad", "LearnDigit": "LearnDigit"}
+CHANNEL_DIRS = {"Easy Go": "Easy Go", "Saud Ahmad": "Saud Ahmad", "LearnDigit": "LearnDigit", "General": "General"}
 MOVES_FILE = "_migration/moves_2026-11-02.json"
 _NUM_RE = re.compile(r"^(\d{3,})_")
 
@@ -77,6 +77,16 @@ def channel_dir(channel: str | None) -> Path | None:
     if not mf.exists():
         _write_json(mf, {"channel": channel.strip(), "created": now_iso()})
     return p
+
+
+def channel_defaults(channel: str | None) -> dict:
+    """The channel's default settings from studio/claude_memory/channels.json ({} if unknown)."""
+    try:
+        f = PROJECT_ROOT / "studio" / "claude_memory" / "channels.json"
+        cfg = json.loads(f.read_text(encoding="utf-8")).get((channel or "").strip()) or {}
+        return {k: v for k, v in cfg.items() if not k.startswith("_")}
+    except Exception:  # noqa: BLE001
+        return {}
 
 
 def iter_channel_dirs() -> list[Path]:
@@ -335,6 +345,8 @@ def ensure_video(title: str, slug: str | None = None, playlist: str | None = Non
         if not data:
             data = {"title": title, "slug": slug, "channel": channel, "playlist": slugify(playlist) if playlist else None,
                     "status": "draft", "created": now_iso(), "aliases": [], "app_video_ids": [], "versions": []}
+            # project fields (2 Dec 2026): stage, Saud's approvals, and the channel's default settings
+            data.update(stage="topic", approvals={}, settings=channel_defaults(channel))
         for k, val in extra.items():
             if val is None:
                 continue
@@ -686,13 +698,13 @@ def check_library(slug: str | None = None) -> list[tuple[str, str]]:
     chan_names = {p.name for p in iter_channel_dirs()}
     if root.exists():
         for p in sorted(root.iterdir()):
-            if p.name in chan_names or p.name in _ROOT_OK:
+            if p.name in chan_names or p.name in _ROOT_OK or p.name.startswith("_archive_") or p.name == "_deleted":
                 continue
             out.append(("FAIL", f"stray item at the top of videos/: {p.name} (every video belongs in a channel folder)"))
         for c in iter_channel_dirs():          # a folder in a channel without video.json is invisible to the app
             for p in sorted(c.iterdir()):
                 if p.is_dir() and not p.name.startswith((".", "_")) and not (p / MANIFEST).exists() \
-                        and not (p / PLAYLIST_MANIFEST).exists():
+                        and not (p / PLAYLIST_MANIFEST).exists() and not (p / "ASSETS_ONLY.json").exists():
                     out.append(("FAIL", f"{c.name}/{p.name}: no video.json (the app and tidy cannot see it)"))
     groups: dict[tuple[str, str], list[VideoFolder]] = {}
     for v in iter_videos():

@@ -3,18 +3,66 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import { Film, FolderOpen, Search, X } from "lucide-react";
-import { api } from "@/lib/api";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Film, FolderOpen, Search, Trash2, X } from "lucide-react";
+import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { buildIndex, search } from "@/lib/search";
 import { folderFileUrl, useVideoLibrary } from "@/hooks/use-video-folders";
 import { CHANNELS, filesHref, num, studioHref } from "@/lib/video-nav";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { FolderVideo } from "@/types";
+
+function DeleteProjectDialog({ v, open, onOpenChange }: { v: FolderVideo; open: boolean; onOpenChange: (v: boolean) => void }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const close = (v2: boolean) => {
+    if (busy) return;
+    onOpenChange(v2);
+    if (!v2) setErr(null);
+  };
+
+  async function del() {
+    setBusy(true);
+    setErr(null);
+    try {
+      await api.delete(`/video-folders/item?path=${encodeURIComponent(v.path)}`);
+      qc.invalidateQueries({ queryKey: ["video-folders"] });
+      onOpenChange(false);
+    } catch (e) {
+      setErr(e instanceof ApiError ? e.message : "Could not delete this project.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={close}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Delete “{v.title}”?</DialogTitle>
+        </DialogHeader>
+        <p className="text-[13.5px] text-text-muted">
+          This removes it from the app right away. It isn&apos;t actually erased — it&apos;s moved into a hidden
+          <code className="mx-1 rounded bg-bg-subtle px-1 py-0.5 font-mono text-[12px]">_deleted</code>
+          folder inside your videos folder, so it can be recovered later if you need it.
+        </p>
+        {err && <p className="text-[13.5px] text-danger">{err}</p>}
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => close(false)} disabled={busy}>Cancel</Button>
+          <Button variant="destructive" onClick={del} disabled={busy}>{busy ? "Deleting…" : "Delete"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 function VideoCard({ v }: { v: FolderVideo }) {
   const latest = v.versions[v.versions.length - 1];
   const n = num(v);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   return (
     <div className="group flex flex-col gap-2">
       <Link href={studioHref(v.path)}
@@ -28,13 +76,17 @@ function VideoCard({ v }: { v: FolderVideo }) {
       </Link>
       <div className="min-w-0">
         <Link href={studioHref(v.path)} className="line-clamp-2 text-[13.5px] font-medium leading-snug text-text">{v.title}</Link>
-        <div className="mt-1 flex items-center justify-between gap-2 font-mono text-[10.5px] text-text-faint">
+        <div className="mt-1 flex items-center justify-between gap-2 font-mono text-[12px] text-text-faint">
           <span className="truncate">{v.channel ?? "—"}{n ? ` · ${n}` : ""}{latest ? ` · ${latest.tag}` : ""}</span>
-          <Link href={filesHref(v.path)} title="Files" className="shrink-0 opacity-0 transition-opacity hover:text-text group-hover:opacity-100">
-            <FolderOpen className="h-3.5 w-3.5" />
-          </Link>
+          <span className="flex shrink-0 items-center gap-2 opacity-0 transition-opacity group-hover:opacity-100">
+            <Link href={filesHref(v.path)} title="Files" className="hover:text-text"><FolderOpen className="h-3.5 w-3.5" /></Link>
+            <button type="button" title="Delete project" aria-label="Delete project"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setConfirmOpen(true); }}
+              className="hover:text-danger"><Trash2 className="h-3.5 w-3.5" /></button>
+          </span>
         </div>
       </div>
+      <DeleteProjectDialog v={v} open={confirmOpen} onOpenChange={setConfirmOpen} />
     </div>
   );
 }
@@ -105,7 +157,9 @@ function VideosPage() {
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div>
           <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-text">All projects</h1>
-          <p className="mt-1 text-[14px] text-text-muted">{all.length} videos. Open one to see its scenes, voice, text and sounds.</p>
+          <p className="mt-1 text-[14px] text-text-muted">
+            {shown.length === all.length ? `${all.length} videos` : `${shown.length} of ${all.length} videos`}. Open one to see its scenes, voice, text and sounds.
+          </p>
         </div>
       </div>
 
@@ -115,12 +169,12 @@ function VideosPage() {
           <input ref={box} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by title, number, topic…"
             className="w-full bg-transparent text-[14.5px] text-text outline-none placeholder:text-text-faint" />
           {q ? <button onClick={() => setQ("")} className="text-text-faint hover:text-text"><X className="h-4 w-4" /></button>
-            : <kbd className="rounded border border-border px-1.5 font-mono text-[10.5px] text-text-faint">/</kbd>}
+            : <kbd className="rounded border border-border px-1.5 font-mono text-[12px] text-text-faint">/</kbd>}
         </label>
         <div className="flex flex-wrap gap-1.5">
           {[null, ...CHANNELS].map((c) => (
             <button key={c ?? "all"} onClick={() => setChannel(c)}
-              className={cn("rounded-full border px-3 py-1.5 text-[13px] transition-colors",
+              className={cn("rounded-full border px-3 py-1.5 text-[14px] transition-colors",
                 channel === c ? "border-text bg-text text-bg" : "border-border text-text-muted hover:border-border-strong")}>{c ?? "All"}</button>
           ))}
         </div>

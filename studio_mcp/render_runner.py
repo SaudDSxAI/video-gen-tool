@@ -68,14 +68,41 @@ def full_render(video: str) -> None:
         write(st, {"state": "failed", "error": "this video has no render.sh", "at": time.time()}); return
     write(st, {"state": "rendering", "started": time.time(), "at": time.time()})
     t0 = time.time()
+    (e / "logs").mkdir(parents=True, exist_ok=True)
     with open(e / "logs" / "full_render.log", "w") as log:
         r = subprocess.run(["bash", str(sh)], cwd=str(video_dir(video)), stdout=log, stderr=subprocess.STDOUT)
     tail = (e / "logs" / "full_render.log").read_text()[-600:]
     note = None
+    tracks_note = None
     if r.returncode == 0:
         note = remove_deleted_pieces(video)
+        # Self-heal (4 Dec 2026): a final render can come from a new voice.wav / rebuilt scenes.json
+        # that something upstream changed directly instead of through checkout/commit (which is what
+        # used to rebuild the Studio timeline automatically). Without this, the published video is new
+        # but the editor Saud actually opens still shows the old cut/voice/duration -- that is exactly
+        # what looked like "the app won't show my updated video". Rebuilding the tracks here means a
+        # finished render and what Saud sees in Studio can never drift apart, whatever changed it.
+        try:
+            from project import build_tracks, sync_sfx_cues
+            sfx_res = sync_sfx_cues(video)   # no-op if the composition bakes in no CUES/SFX cues
+            if not sfx_res.get("ok") and sfx_res.get("error"):
+                tracks_note = f"render is done, but the Effects track could not be refreshed: {sfx_res['error']}"
+            build_tracks(video)
+        except Exception as exc:  # noqa: BLE001 -- the render itself still succeeded either way
+            tracks_note = f"render is done, but the Studio timeline could not be refreshed: {exc}"
     write(st, {"state": "done" if r.returncode == 0 else "failed", "seconds": round(time.time() - t0), "log": tail,
-               "cut": note, "at": time.time()})
+               "cut": note, "tracks_error": tracks_note, "at": time.time()})
+    if r.returncode != 0:      # so the app's render list shows "failed" with the reason, not "done"
+        sys.stderr.write(_reason(tail) + "\n" + tail[-400:])
+        sys.exit(1)
+
+
+def _reason(log: str) -> str:
+    """Plain-words cause of a failed render, for Saud and Claude."""
+    if "Failed to launch the browser process" in log:
+        return ("The hidden Chrome that draws the frames could not start. Usual cause: the app was started inside an "
+                "editor (e.g. Antigravity / VS Code terminal). Restart it from macOS Terminal or 'Start Video App.command'.")
+    return "The render stopped with an error (see the log)."
 
 
 def deleted_ranges(video: str):
@@ -182,6 +209,7 @@ def main() -> None:
     (e / "clips").mkdir(parents=True, exist_ok=True)
     (e / "logs").mkdir(parents=True, exist_ok=True)
     npx = shutil.which("npx") or "npx"
+    failed: list[str] = []
     for sid in ids:
         s = by_id.get(sid)
         if not s:
@@ -198,9 +226,13 @@ def main() -> None:
             set_render(video, sid, state="done", seconds=round(time.time() - t0, 1))
         else:
             tail = (e / "logs" / f"{sid}.log").read_text()[-800:]
-            set_render(video, sid, state="failed", error=tail)
+            set_render(video, sid, state="failed", error=_reason(tail) + "\n" + tail)
+            failed.append(sid)
     err = stitch(video)
     write(e / "preview_status.json", {"at": time.time(), "error": err})
+    if failed:
+        sys.stderr.write(f"scenes failed: {', '.join(failed)}\n" + _reason((e / "logs" / f"{failed[-1]}.log").read_text()))
+        sys.exit(1)
 
 
 if __name__ == "__main__":

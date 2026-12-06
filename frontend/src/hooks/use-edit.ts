@@ -38,9 +38,17 @@ export type EditState = {
   final: { state: string; step?: string; error?: string; file?: string; seconds?: number; at?: number; progress?: number } | null;
   timeline: Timeline;
   frames: { fps: number; count: number; cols: number; rows: number; w: number; h: number; url: string; v: number } | null;
-  progress: { steps: ProgressStep[] }; preview_mtime: number | null; full_render: string | null;
+  progress: { steps: ProgressStep[] }; preview_mtime: number | null; full_render: string | null; assets_v: number;
   commands: EditCommand[]; listening: { at: number; video: string | null; state: string } | null;
   imports: ImportItem[];
+  project?: { stage?: string | null; approvals?: Record<string, { at: string; note?: string; file?: string }> | null; settings?: Record<string, unknown> | null };
+  render_history?: RenderEntry[];
+};
+
+/** One render of this video (edit/render_history.jsonl, plus waiting/running requests). */
+export type RenderEntry = {
+  id: string; state: "waiting" | "rendering" | "done" | "failed"; kind?: "scenes" | "final" | "export";
+  scenes?: string[] | null; queued?: number; started?: number; finished?: number; seconds?: number; error?: string;
 };
 
 /** The Studio page state. Polls so Claude's replies, new renders and export progress show up right away. */

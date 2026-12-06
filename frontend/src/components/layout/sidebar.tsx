@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clapperboard, FolderOpen, Moon, Sun } from "lucide-react";
+import { Clapperboard, FolderOpen, Moon, Sun, SlidersHorizontal } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/folders", label: "Home", icon: Clapperboard },
   { href: "/folders/open", label: "All projects", icon: FolderOpen },
+  { href: "/channels", label: "Channels", icon: SlidersHorizontal },
 ];
 
 export function Sidebar() {
@@ -21,12 +22,12 @@ export function Sidebar() {
     <aside className="hidden md:flex w-60 shrink-0 flex-col border-r border-border bg-bg px-3 py-4">
       <div className="flex items-center gap-2 px-2 pb-6 pt-1">
         <span className="tally" aria-hidden />
-        <span className="font-mono text-[13px] font-semibold uppercase tracking-[0.22em] text-text">Studio</span>
+        <span className="font-mono text-[14px] font-semibold uppercase tracking-[0.22em] text-text">Studio</span>
       </div>
 
       <nav className="flex flex-1 flex-col gap-1">
         {NAV.map((item) => {
-          const active = pathname?.startsWith(item.href);
+          const active = item.href === "/folders" ? pathname === item.href : pathname?.startsWith(item.href);
           const Icon = item.icon;
           return (
             <Link

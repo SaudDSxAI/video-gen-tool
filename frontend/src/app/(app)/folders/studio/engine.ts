@@ -30,7 +30,45 @@ export class Player {
   ) {}
 
   setTimeline(tl: Timeline) { this.tl = tl; this.sync(); }
-  setUrlOf(f: (src: string) => string) { this.urlOf = f; }
+  /**
+   * `urlOf` changes whenever a new render lands (the URL's cache-busting `?v=` moves). Changing a <video>'s `src`
+   * attribute alone does not reliably make the browser re-fetch and reload the new resource while the element is
+   * already loaded/playing -- it can keep showing the old file indefinitely. So on every `urlOf` change we check
+   * each mounted video against the URL it *should* have now, and force a real reload (`.load()`) for any that
+   * drifted, restoring its playhead position afterwards. This is what makes a finished render show up promptly
+   * instead of only after an unrelated remount (e.g. a manual page refresh).
+   */
+  setUrlOf(f: (src: string) => string) {
+    this.urlOf = f;
+    for (const [key, el] of this.videos) this.reloadIfStale(key, el);
+    for (const [id, a] of this.audios) this.reloadAudioIfStale(id, a);
+  }
+  private reloadIfStale(key: string, el: HTMLVideoElement) {
+    const isBg = key.startsWith("bg-");
+    const f = findClip(this.tl, isBg ? key.slice(3) : key);
+    if (!f || !f.clip.src) return;
+    const want = this.urlOf(f.clip.src);
+    if (!want || el.getAttribute("src") === want) return;
+    const wasPlaying = !el.paused;
+    const at = el.currentTime;
+    el.src = want;
+    el.load();
+    el.currentTime = at;
+    if (wasPlaying) el.play().catch(() => {});
+  }
+  /** Same idea as reloadIfStale, for the <audio> elements the audio sync loop (below) keeps per clip. Audio clips
+   * (e.g. edit/stems/voice01.mp3) are files an outside fix can overwrite in place, so they need the same forced
+   * reload on URL drift -- otherwise a corrected voiceover keeps playing its old, already-loaded audio forever. */
+  private reloadAudioIfStale(id: string, a: AudioSlot) {
+    const want = this.urlOf(a.src);
+    if (!want || a.el.getAttribute("src") === want) return;
+    const wasPlaying = !a.el.paused;
+    const at = a.el.currentTime;
+    a.el.src = want;
+    a.el.load();
+    a.el.currentTime = at;
+    if (wasPlaying) a.el.play().catch(() => {});
+  }
   registerVideo(key: string, el: HTMLVideoElement | null) {
     if (el) { this.videos.set(key, el); this.syncVideo(key, el, true); } else this.videos.delete(key);
   }

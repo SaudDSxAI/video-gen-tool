@@ -11,16 +11,38 @@
   python3 studio_mcp/cli.py steps  <video>              -> start the progress list (idea, facts, script, style, voice, scenes, final)
   python3 studio_mcp/cli.py step   <video> <id> <state> [note] [--file f ...]
         state: waiting | working | done | needs_you | failed. Files (stills, samples, script...) show on the Studio page at once.
-  python3 studio_mcp/cli.py change <video> <text>       -> adds a line to "Latest changes" on the Studio page"""
+  python3 studio_mcp/cli.py change <video> <text>       -> adds a line to "Latest changes" on the Studio page
+
+PROJECT (2 Dec 2026; every command prints JSON with "ok" and a clear "error"):
+  doctor                               -> STEP 0 before any video work: app running? keys, tools, disk OK? (start_command if off)
+  new "<Title>" --channel "<Easy Go|Saud Ahmad|LearnDigit|General>"  -> new video folder + project files, stage "topic"
+  init     <video>                     -> add project fields/files to an older video (never overwrites)
+  list     [channel]                   -> all videos with channel and stage
+  info     <video>                     -> stage, approvals, settings, files, uploads, renders, snapshots
+  stage    <video> <stage>             -> topic|research|script|visuals|voice|build|review|final|done
+  script   <video> <file.md>           -> saves the next script version script/vNN.md
+  approve  <video> script|visuals|voice|final [note]  -> records Saud's OK (script -> script/approved.md), moves the stage on
+  snapshot <video> [note]              -> undo point (edit files, script, research, plans)
+  history  <video>                     -> list undo points
+  restore  <video> <snapshot>          -> go back (takes an undo point of the current state first)
+  checkout <video>                     -> copies of scenes/map/timeline.json in edit/.claude_work/ to edit
+  tracks   <video>                     -> Studio timeline the editable way: live render (frame strip) + separate Voice /
+                                          Music / Effects tracks (needs scenes.json remotion.audio). Run after every new build.
+  syncsfx  <video>                     -> reads a composition's own baked-in CUES/SFX (if it exports them) and refreshes
+                                          scenes.json's sfx entries from them -- run before tracks; final render does this for you
+  commit   <video> "<what changed>"   -> saves them: refuses if Saud changed the same file in the app meanwhile,
+                                          takes an undo point first. NEVER write edit/*.json directly."""
 import json
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import project as P  # noqa: E402
 from common import MEMORY, QUEUE, edit_dir, heartbeat, read, renders, scenes_cfg, set_render, video_dir, write  # noqa: E402
 
-CH = {"Easy Go": "CHANNEL_EASY_GO.md", "Saud Ahmad": "CHANNEL_SAUD_AHMAD.md", "LearnDigit": "CHANNEL_LEARNDIGIT.md"}
+CH = {"Easy Go": "CHANNEL_EASY_GO.md", "Saud Ahmad": "CHANNEL_SAUD_AHMAD.md", "LearnDigit": "CHANNEL_LEARNDIGIT.md",
+      "General": "CHANNEL_GENERAL.md"}
 
 
 def pending(video):
@@ -34,9 +56,131 @@ def pending(video):
     return out
 
 
+def app_check():
+    """The app (backend on the Mac) picks up requests within seconds. Requests still waiting after 60 s = app is off."""
+    from common import PROJECT
+    now = time.time(); stuck = []
+    for folder in (QUEUE / "render_requests", PROJECT / "backend" / "claude_jobs" / "inbox"):
+        if folder.exists():
+            stuck += [f.name for f in folder.glob("*.json") if now - f.stat().st_mtime > 60]
+    return {"app_running": not stuck, **({"warning": "The app looks OFF: requests waiting over 1 minute (" + ", ".join(stuck[:5])
+            + "). Ask Saud to open the app or run ./start.sh. Do not render any other way."} if stuck else {})}
+
+
+def history_tail(v, n=5):
+    f = edit_dir(v) / "render_history.jsonl"
+    out = []
+    for line in (f.read_text().splitlines()[-n:] if f.exists() else []):
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            pass
+    return out
+
+
+START_CMD = 'cd "$HOME/Desktop/Projects/Video gen playground" && bash start.sh'
+
+
+def doctor(_args=None):
+    """Step 0 before any video work (Saud, 2 Dec 2026): is the app running and does everything it needs work?"""
+    from common import PROJECT
+    problems, ok = [], []
+    for f in ("CLAUDE.md", "studio/claude_memory/START_HERE.md", "studio/claude_memory/RULES_ALL_CHANNELS.md",
+              "studio/claude_memory/channels.json", "backend/.env"):
+        if not (PROJECT / f).exists():
+            problems.append(f"{f} is missing")
+    h = read(QUEUE / "_app_health.json")
+    age = time.time() - h["at"] if h and h.get("at") else None
+    running = age is not None and age < 60
+    out = {"ok": False, "app_running": running}
+    if not running:
+        out.update(problems=problems + ["The app is NOT running" + (f" (last sign of life {int(age // 60)} min ago)" if age else "")],
+                   start_command=START_CMD,
+                   how_to_start="Saud allowed Claude to start it (2 Dec 2026). Computer use can only CLICK in Terminal (no typing), so: "
+                                "open Finder at the project folder and double-click 'Start Video App.command', wait about 30 s, run "
+                                "`cli.py doctor` again. If that is not possible, give Saud start_command to paste into the macOS Terminal "
+                                "app (NOT a terminal inside an editor like Antigravity or VS Code: renders fail there).")
+        return out
+    ok.append("app (backend) running")
+    sb = h.get("started_by") or ""
+    if sb.startswith("editor:"):
+        problems.append(f"The app was started inside an editor ({sb[7:]}). Renders FAIL from there (the hidden Chrome cannot start). "
+                        "Restart it outside the editor: double-click 'Start Video App.command' in the project folder (Claude may do this "
+                        "with computer use in Finder), or paste start_command into the macOS Terminal app.")
+        out["start_command"] = START_CMD
+    if h.get("frontend"):
+        ok.append(f"website running (http://localhost:{h.get('frontend_port', 3010)})")
+    else:
+        problems.append(f"the website (port {h.get('frontend_port', 3010)}) is not answering: restart the app with start_command")
+        out["start_command"] = START_CMD
+    kp, kc = h.get("keys_present", {}), h.get("keys_checked", {})
+    for k, label in (("elevenlabs", "ElevenLabs (voice)"), ("openai", "OpenAI (pictures, captions timing)")):
+        if not kp.get(k):
+            problems.append(f"{label} key is missing in backend/.env (Saud adds it himself)")
+        elif (kc.get(k) or {}).get("ok") is False:
+            problems.append(f"{label} key was refused: {(kc[k] or {}).get('error')}")
+        elif (kc.get(k) or {}).get("ok") is None and kc.get(k):
+            ok.append(f"{label} key present (could not test it: {(kc[k] or {}).get('error')})")
+        else:
+            extra = (kc.get(k) or {}).get("characters_left")
+            ok.append(f"{label} key OK" + (f" ({extra} characters left)" if extra is not None else ""))
+            if extra is not None and extra < 5000:
+                problems.append(f"ElevenLabs has only {extra} characters left (about {extra // 900} min of voice)")
+    if not kp.get("wavespeed"):
+        ok.append("Seedance (WaveSpeed) key not set: only needed for Seedance clips")
+    for t_ in ("ffmpeg", "ffprobe", "node", "npx"):
+        if not (h.get("tools") or {}).get(t_):
+            problems.append(f"{t_} is not installed on the Mac (needed for voice joining / rendering)")
+    if not h.get("remotion_installed"):
+        problems.append("Remotion is not installed in studio/ (run `cd studio && npm install` on the Mac)")
+    if (h.get("disk_free_gb") or 99) < 10:
+        problems.append(f"only {h.get('disk_free_gb')} GB free on the Mac (renders need space)")
+    stuck = app_check()
+    if not stuck["app_running"]:
+        problems.append(stuck["warning"])
+    out.update(ok=not problems, problems=problems, working=ok,
+               queue={k: h.get(k) for k in ("jobs_waiting", "renders_waiting", "rendering")})
+    return out
+
+
+def _new(args):
+    import importlib.util
+    from common import PROJECT
+    title = args[0]; channel = args[args.index("--channel") + 1] if "--channel" in args else None
+    if channel not in CH:
+        return {"ok": False, "error": f"--channel must be one of {list(CH)}. Ask Saud which one."}
+    spec = importlib.util.spec_from_file_location("video_library", PROJECT / "backend" / "app" / "services" / "video_library.py")
+    lib = importlib.util.module_from_spec(spec); sys.modules["video_library"] = lib; spec.loader.exec_module(lib)
+    v = lib.ensure_video(title, channel=channel)
+    m = P.init_project(v.path, channel)
+    return {"ok": True, "video": P.rel(v.path.resolve()), "channel": channel, "stage": m["stage"], "settings": m["settings"],
+            "rules": [str(MEMORY / "RULES_ALL_CHANNELS.md"), str(MEMORY / CH[channel])]}
+
+
+PROJECT_CMDS = {
+    "doctor": doctor,
+    "new": _new,
+    "init": lambda a: {"ok": True, "video": a[0], "stage": P.init_project(P._vdir(a[0]), None).get("stage")},
+    "list": lambda a: P.list_projects(a[0] if a else None),
+    "info": lambda a: P.info(a[0]),
+    "stage": lambda a: P.set_stage(a[0], a[1]),
+    "script": lambda a: P.save_script(a[0], a[1]),
+    "approve": lambda a: P.approve(a[0], a[1], " ".join(a[2:])),
+    "snapshot": lambda a: P.snapshot(a[0], " ".join(a[1:])),
+    "history": lambda a: P.history(a[0]),
+    "restore": lambda a: P.restore(a[0], a[1]),
+    "checkout": lambda a: P.checkout(a[0]),
+    "commit": lambda a: P.commit(a[0], " ".join(a[1:])),
+    "tracks": lambda a: P.build_tracks(a[0]),
+    "syncsfx": lambda a: P.sync_sfx_cues(a[0]),
+}
+
+
 def main():
     a = sys.argv[1:]
     cmd = a[0] if a else ""
+    if cmd in PROJECT_CMDS:
+        print(json.dumps(PROJECT_CMDS[cmd](a[1:]), indent=1)); return
     if cmd == "start":
         v = a[1]; d = video_dir(v); m = read(d / "video.json", {}) or {}
         ch = m.get("channel") or d.parent.name
@@ -78,16 +222,17 @@ def main():
         rq = QUEUE / "render_requests"; rq.mkdir(parents=True, exist_ok=True)
         rid = time.strftime("%Y%m%d-%H%M%S")
         write(rq / f"{rid}.json", {"video": v, "scenes": ids, "scale": 0.5, "created": time.time()})
-        print(json.dumps({"queued": ids}))
+        print(json.dumps({"ok": True, "queued": ids, **app_check()}))
     elif cmd == "final":
         v = a[1]
         rq = QUEUE / "render_requests"; rq.mkdir(parents=True, exist_ok=True)
         write(edit_dir(v) / "full_render.json", {"state": "queued", "at": time.time()})
         write(rq / f"{time.strftime('%Y%m%d-%H%M%S')}-final.json", {"video": v, "full": True, "created": time.time()})
-        print(json.dumps({"queued": "final render"}))
+        print(json.dumps({"ok": True, "queued": "final render", **app_check()}))
     elif cmd == "status":
         print(json.dumps({"scenes": renders(a[1]), "preview": read(edit_dir(a[1]) / "preview_status.json"),
-                          "final": read(edit_dir(a[1]) / "full_render.json")}, indent=1))
+                          "final": read(edit_dir(a[1]) / "full_render.json"), "recent_renders": history_tail(a[1]),
+                          **app_check()}, indent=1))
     elif cmd == "waves":
         # Sound waves + browser stems for every clip in edit/timeline.json (voice / music / sfx).
         import shutil, subprocess, struct

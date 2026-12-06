@@ -1,34 +1,47 @@
-How the Studio works (Saud, 15 Nov 2026)
-- Saud gives ALL input in the Claude chat (desktop app). There is no waiting loop and no command box.
-- The app's Studio page (Videos -> a video) is a clear MAP of the video: player, "at this moment" panel, a timeline with rows
-  Scenes (S1..), Voice (V1..), Text on screen (T1..), Sounds (FX1..), Music/background (M1, A1..), all scenes as cards, latest changes.
-- Saud refers to these labels or to a time ("at 0:15", "S3", "FX12 softer", "V5 slower"). Find it in videos/<video>/edit/map.json + scenes.json.
+How the Studio works (current version, rewritten 2 Dec 2026; old copy in studio/claude_memory/archive_2026-12-02/studio/)
+- Saud gives ALL input in the Claude chat. There is no waiting loop and no command box.
+- The app's Studio page (Home / All projects -> a video) shows the video: player, timeline (independent tracks), inspector,
+  Stage and the Renders list in the top bar, progress steps on the left.
+- Saud refers to labels or a time ("at 0:15", "S3", "FX12 softer", "V5 slower"): S = scenes, V = voice lines, T = text on screen,
+  FX = sounds, M/A = music/background. Find it in videos/<video>/edit/map.json + scenes.json (+ timeline.json for his own clips).
+
+Before anything (start of a chat): `cli.py doctor` (STEP 0, RULES section 2).
 
 For every change:
-1. Change only that part (Remotion code / sound / voice). Check it (type check + a still).
-2. `python3 studio_mcp/cli.py render <video> <scene ids>` -> the app's backend renders those scenes on the Mac and rebuilds the full preview and scene pictures.
-3. `python3 studio_mcp/cli.py status <video>` until done; look at a frame.
-4. Update edit/map.json if times/labels moved (voice, text, sounds), and `python3 studio_mcp/cli.py change <video> "<one short line>"`.
-5. Reply to Saud in ONE short line (EASE FIRST): what changed and where. No internal details.
+1. `python3 studio_mcp/cli.py info <video>` (stage, uploads in edit/imports, recent renders) if you don't know the video yet.
+2. Change only that part. Remotion code: edit in studio/src. Edit files (scenes.json, map.json, timeline.json): ONLY via
+   `cli.py checkout <video>` -> edit the copies in edit/.claude_work/ -> `cli.py commit <video> "<what changed>"`.
+   commit makes an undo point first, refuses if Saud changed the same file in the app (then checkout again and redo),
+   moves his clips with their scenes, and lists "scenes_to_render". Check the change (type check + a still).
+3. `cli.py render <video> <scene ids>` (scenes_to_render + scenes whose Remotion code changed). The app renders them on the Mac
+   and rebuilds the preview. If it says app_running false: ask Saud to open the app; never render another way.
+4. `cli.py status <video>` until done (errors are in recent_renders); look at a frame.
+5. `cli.py change <video> "<one short line>"` (shows under latest changes).
+6. Reply to Saud in ONE short line: what changed and where. No internal details.
+Saud says "undo" / "go back": `cli.py history <video>` -> `cli.py restore <video> <snapshot>` -> re-render the scenes that differ.
+"Replace this with the one I uploaded": his uploads are in edit/imports/ (newest last in `cli.py info`).
 
 SHOW PROGRESS LIVE (Saud, 16 Nov 2026): the moment a video folder exists, run `cli.py steps <video>`, then after EVERY step
 `cli.py step <video> <id> <state> "<short note>" --file <what you made>` (facts table, script, style stills, voice sample, palette,
 sound samples...). States: working / done / needs_you (waiting for his OK) / failed. Saud sees each result in the app at once.
-Write edit/scenes.json as soon as the first scene exists and render each scene as soon as it is built (do not wait for all scenes).
+Write edit/scenes.json (via checkout/commit) as soon as the first scene exists and render each scene as soon as it is built.
 
-New video: make the folder (tools/video.py new ... --channel ...), follow the normal rules (facts, script OK, style, voice cost),
-then write edit/scenes.json and edit/map.json so the Studio page shows it, render all scenes once.
-Studio editor (16 Nov 2026, v2, CapCut style -- frontend .../folders/studio/PLAN.md and model.ts): edit/timeline.json
+New video: `cli.py new "<Title>" --channel "<Channel>"` (asks nothing; you ask Saud the channel first), follow the normal rules
+(facts in research.md, script via `cli.py script` + `approve`, look in visual_plan.md + `approve visuals`, voice + `approve voice`),
+then scenes.json and map.json so the Studio page shows it, render all scenes once.
+Then declare remotion.audio in scenes.json and run `cli.py tracks <video>` (separate Voice / Music / Effects tracks, frame strip).
+Never put a finished mp4 on the main track.
+The Mac folder does not allow deletes: never rely on rm / rmtree in scripts (overwrite or move instead).
+
+Timeline format (edit/timeline.json, v2, CapCut style -- frontend .../folders/studio/PLAN.md and model.ts):
 {"v":2,"rev":n,"tracks":[...]} -- overlay tracks (video/image/text), ONE main video track, audio tracks; every track is
 independent (no ripple between tracks). Clip = {id, media: video|image|audio|text, src (path inside the video folder, e.g.
 "edit/stems/voice.mp3", "edit/imports/x.mp4"; "@render" = this video's Remotion composition), start, dur, in, speed, gain,
-points (volume curve, SOURCE seconds), fadeIn, fadeOut, mute, loop, tf {x,y,scale,rotate,opacity,flip}, text {...}}.
-Compositions no longer need to read the timeline: render the picture (its baked sound is ignored when the @render clip is
-muted). To give Saud separate sound tracks, put the sound files in edit/stems/ and add audio clips to timeline.json (bump
-"rev" by 1 so an open Studio tab picks the change up). Old v1 files are migrated automatically when the page opens
-(backend/app/services/timeline_v2.py; the old file is kept as edit/timeline_v1.json). Export (top right) = render_runner.py
---export -> studio_mcp/exporter.py: full Remotion render of the composition (cached in edit/render_full.mp4), then the
-timeline itself is rendered by the StudioTimeline composition (studio/src/studio_timeline, same look.ts as the page)
-and filed with video.py file + finish. Plan and file map: frontend/src/app/(app)/folders/studio/PLAN.md.
-Example: studio/src/dt_tokens/Main.tsx.
-Never use Claude Code CLI. Never delete files.
+points (volume curve, SOURCE seconds), fadeIn, fadeOut, mute, loop, tf {x,y,scale,rotate,opacity,flip}, text {...}, anchor {scene, offset}}.
+Compositions do not need to read the timeline: render the picture (its baked sound is ignored when the @render clip is muted).
+To give Saud separate sound tracks, put the sound files in edit/stems/ and add audio clips to timeline.json (via checkout/commit;
+commit raises "rev" so an open Studio tab reloads). Old v1 files are migrated automatically (backend/app/services/timeline_v2.py).
+Export (top right) = render_runner.py --export -> studio_mcp/exporter.py: full Remotion render of the composition (cached in
+edit/render_full.mp4), then the timeline is rendered by the StudioTimeline composition (studio/src/studio_timeline, same look.ts
+as the page) and filed with video.py file + finish. Example composition: studio/src/dt_tokens/Main.tsx.
+Never use the Claude Code CLI. Never delete files without Saud's OK.

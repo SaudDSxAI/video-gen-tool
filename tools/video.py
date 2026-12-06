@@ -217,34 +217,26 @@ def cmd_latest(a) -> None:
 
 
 def memory_issues() -> list[tuple[str, str]]:
-    """The memory was rebuilt on 10 Nov 2026 (studio/claude_memory/START_HERE.md). Catch chats that still write
-    into retired files or put plans in the old plans/ folder, so rules never split into two places again."""
+    """The memory has ONE current set of files (studio/claude_memory/START_HERE.md, cleaned 2 Dec 2026). Old files live
+    only in archive_* folders. Warn when a retired file or an old plans/ folder comes back, so rules never split again."""
     out: list[tuple[str, str]] = []
     mem = lib.studio_root() / "claude_memory"
     if not mem.exists():
         return out
     retired = [mem / n for n in ("STUDIO_MASTER.md", "SHARED_RULES.md", "README.md", "IDENTITY_EASYGO.md",
-                                 "IDENTITY_CHANNEL2.md", "HANDOFF.md")]
-    retired += sorted((lib.studio_root() / "channels" / "saud-ahmad").glob("*.md"))
+                                 "IDENTITY_CHANNEL2.md", "HANDOFF.md", "plans")]
+    retired += [lib.studio_root() / "VIDEO_CONTEXT.md", lib.studio_root().parent / "instruction.md"]
+    retired += [f for f in sorted((lib.studio_root() / "channels" / "saud-ahmad").glob("*.md")) if f.name != "TOPIC_MAP.md"]
     for f in retired:
-        if f.exists() and f.name != "TOPIC_MAP.md":
-            t = f.read_text(errors="ignore")
-            if t.startswith("# MOVED") and len(t) > 900:
-                out.append(("WARN", f"memory: new text was written into the retired file {f.name}; move it into "
-                                    "RULES_ALL_CHANNELS.md / CHANNEL_*.md and restore the pointer (START_HERE section 3)"))
-    plans = mem / "plans"
-    keep = {"README.md", "APP_CHANGES_26OCT.md", "ROADMAP_IMPLEMENTATION.md"}
-    for f in sorted(plans.glob("*.md")) if plans.exists() else []:
-        if f.name in keep:
-            continue
-        t = f.read_text(errors="ignore")
-        if not t.startswith("# MOVED") or len(t) > 900:
-            out.append(("WARN", f"memory: plans/{f.name} is outside its video folder; a plan belongs in "
-                                "videos/<Channel>/NNN_<slug>/plan.md"))
+        if f.exists():
+            out.append(("WARN", f"memory: retired file {f.name} is back; move its new text into START_HERE / RULES_ALL_CHANNELS / "
+                                "CHANNEL_*.md and put the file into archive_2026-12-02 (START_HERE section 3)"))
     for n in ("START_HERE.md", "RULES_ALL_CHANNELS.md", "CHANNEL_EASY_GO.md", "CHANNEL_SAUD_AHMAD.md",
-              "CHANNEL_LEARNDIGIT.md"):
+              "CHANNEL_LEARNDIGIT.md", "CHANNEL_GENERAL.md", "channels.json", "CAPABILITIES_AND_ACCESS.md"):
         if not (mem / n).exists():
             out.append(("FAIL", f"memory: {n} is missing"))
+    if not (lib.studio_root().parent / "CLAUDE.md").exists():
+        out.append(("FAIL", "memory: CLAUDE.md (entry file in the project root) is missing"))
     return out
 
 
@@ -268,7 +260,7 @@ def cmd_finish(a) -> None:
         print(f"upload-ready copy: {dest.name}")
     for m in lib.tidy_video(v):
         print(f"moved to old/: {m.name}")
-    issues = [i for i in lib.check_library(a.video) if i[0] == "FAIL" or a.video in i[1] or v.rel in i[1]]
+    issues = [i for i in lib.check_library(a.video) if a.video in i[1] or v.rel in i[1]]
     for level, msg in issues:
         print(f"{level}: {msg}")
     f = lib.latest_upload(v)

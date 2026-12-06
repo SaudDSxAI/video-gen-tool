@@ -14,9 +14,9 @@ Learning / explainer channel: Digital Technology and AI education (Arduino, micr
 - Label made-up examples "EXAMPLE (ILLUSTRATION)".
 
 ## Voice
-- Official LearnDigit clone `QH7aWzMUvUy1UiA5ZZV1` (15 Oct 2026), no need to ask. (Old clone c6SfcYrb2t09NHXiT80T only for Arduino P1 V1 and the AI Agent video.)
+- DEFAULT VOICE (confirmed by Saud after a 20 s sample, 2 Dec 2026): Saud's own ElevenLabs clone `TEpYN06qxmyBK2yyojHx` for EVERY LearnDigit video (same voice as Saud Ahmad). No other voice unless Saud asks.
 - Recipe: RULES_ALL_CHANNELS section 5 (eleven_v4, 0.5 / 0.75, paragraph clips, atempo 1.08 per clip, 0.5 s gap, no tags). The atempo 1.08 rule was decided in the CPU vs GPU video (10 Nov).
-- Speech job: `{"type":"speech","provider":"elevenlabs","voice_id":"QH7aWzMUvUy1UiA5ZZV1","model":"eleven_v4","stability":0.5,"similarity":0.75,"video":"<slug>","lines":[...]}`
+- Speech job: `{"type":"speech","provider":"elevenlabs","voice_id":"TEpYN06qxmyBK2yyojHx","model":"eleven_v4","stability":0.5,"similarity":0.75,"video":"<slug>","lines":[...]}`
 
 ## Look
 - Brand: navy #0C161F, off-white #F0EFED, light grey #D6D6D5, mint #6DD6CB / #79E1D2. L+D logo (off-white L + D, mint circuit line, pixel squares top right) ONLY on LearnDigit.

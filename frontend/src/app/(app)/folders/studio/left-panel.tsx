@@ -72,9 +72,9 @@ function MediaTile({ it, url, onAdd }: { it: ImportItem; url: string; onAdd: () 
         {it.media === "image" && <img src={url} alt="" className="h-full w-full object-cover" draggable={false} />}
         {it.media === "video" && thumbs?.urls[0] && <img src={thumbs.urls[Math.min(1, thumbs.urls.length - 1)]} alt="" className="h-full w-full object-cover" draggable={false} />}
         {it.media === "audio" && <div className="flex h-full items-center justify-center text-text-faint"><Music className="h-6 w-6" /></div>}
-        {dur != null && <span className="absolute right-1 top-1 rounded bg-black/70 px-1 font-mono text-[9.5px] text-white">{fmtShort(dur)}</span>}
+        {dur != null && <span className="absolute right-1 top-1 rounded bg-black/70 px-1 font-mono text-[11px] text-white">{fmtShort(dur)}</span>}
       </div>
-      <p className="mt-1 truncate text-[10.5px] text-text-muted">{it.name}</p>
+      <p className="mt-1 truncate text-[12px] text-text-muted">{it.name}</p>
     </DragTile>
   );
 }
@@ -142,12 +142,13 @@ export function LeftPanel(p: {
 
   const SoundRow = ({ k, name, url, drag, sub: subline }: { k: string; name: string; url: string; drag: DragItem; sub?: string }) => (
     <DragTile item={drag} onAdd={() => p.onAdd(drag)} className="flex items-center gap-2 rounded-[6px] px-1.5 py-1.5 hover:bg-white/5" title={name}>
-      <button onClick={() => listen(k, url)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] bg-white/5 text-text-muted hover:text-text">
+      <button onClick={() => listen(k, url)} title={playing === k ? "Pause preview" : "Play preview"} aria-label={playing === k ? "Pause preview" : "Play preview"}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] bg-white/5 text-text-muted hover:text-text">
         {playing === k ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
       </button>
       <div className="min-w-0 flex-1 pr-6">
-        <p className="truncate text-[12px] text-text">{name}</p>
-        {subline && <p className="truncate text-[10px] text-text-faint">{subline}</p>}
+        <p className="truncate text-[13px] text-text">{name}</p>
+        {subline && <p className="truncate text-[11px] text-text-faint">{subline}</p>}
       </div>
     </DragTile>
   );
@@ -158,8 +159,9 @@ export function LeftPanel(p: {
         onChange={(e) => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; if (fs.length) p.onImportFiles(fs); }} />
       <div className="flex shrink-0 border-b border-border">
         {tabs.map(([k, Icon, label]) => (
-          <button key={k} onClick={() => setTab(k)} className={cn("flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-2 text-[9.5px] leading-none", tab === k ? "text-accent" : "text-text-muted hover:text-text")}>
-            <Icon className="h-[18px] w-[18px]" />{label}
+          <button key={k} onClick={() => setTab(k)} className={cn("flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-2 text-center text-[11px] leading-tight", tab === k ? "text-accent" : "text-text-muted hover:text-text")}>
+            <Icon className="h-[18px] w-[18px] shrink-0" />
+            <span className="block w-full break-words hyphens-auto">{label}</span>
           </button>
         ))}
       </div>
@@ -167,7 +169,7 @@ export function LeftPanel(p: {
         {nav && (
           <div className="w-[92px] shrink-0 overflow-y-auto border-r border-border py-2">
             {nav.map(([k, l]) => (
-              <button key={k} onClick={() => setSubOf(tab, k)} className={cn("block w-full truncate px-3 py-1.5 text-left text-[11.5px]", cur === k ? "bg-white/[0.06] text-text" : "text-text-muted hover:text-text")}>{l}</button>
+              <button key={k} onClick={() => setSubOf(tab, k)} className={cn("block w-full truncate px-3 py-1.5 text-left text-[12.5px]", cur === k ? "bg-white/[0.06] text-text" : "text-text-muted hover:text-text")}>{l}</button>
             ))}
           </div>
         )}
@@ -176,7 +178,7 @@ export function LeftPanel(p: {
 
           {tab === "media" && (
             <div className={cn("flex min-h-full flex-col gap-3 rounded-[6px]", over && "outline-dashed outline-2 outline-accent")}>
-              <button onClick={pick} disabled={p.importing} className="flex items-center justify-center gap-2 rounded-[6px] bg-white/[0.07] py-2.5 text-[12px] font-medium text-text hover:bg-white/10 disabled:opacity-50">
+              <button onClick={pick} disabled={p.importing} className="flex items-center justify-center gap-2 rounded-[6px] bg-white/[0.07] py-2.5 text-[13px] font-medium text-text hover:bg-white/10 disabled:opacity-50">
                 <Upload className="h-4 w-4" /> {p.importing ? "Importing…" : "Import"}
               </button>
               {media.length ? (
@@ -184,7 +186,7 @@ export function LeftPanel(p: {
                   {media.map((it) => <MediaTile key={it.src} it={it} url={p.urlOf(it.src)} onAdd={() => p.onAdd({ kind: "file", src: it.src, media: it.media, name: it.name })} />)}
                 </div>
               ) : (
-                <div onClick={pick} className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-[6px] border border-dashed border-border px-4 py-10 text-center text-[12px] text-text-faint hover:border-accent">
+                <div onClick={pick} className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-[6px] border border-dashed border-border px-4 py-10 text-center text-[13px] text-text-faint hover:border-accent">
                   <Upload className="h-6 w-6" />Drag and drop videos, photos, and audio files here
                 </div>
               )}
@@ -195,17 +197,17 @@ export function LeftPanel(p: {
             <div className="flex flex-col gap-1.5">
               {audioSub === "imported" ? (
                 <>
-                  <button onClick={pick} disabled={p.importing} className="mb-1 flex items-center justify-center gap-1.5 rounded-[6px] bg-white/[0.07] py-2 text-[12px] text-text hover:bg-white/10"><Upload className="h-3.5 w-3.5" /> {p.importing ? "Importing…" : "Import"}</button>
+                  <button onClick={pick} disabled={p.importing} className="mb-1 flex items-center justify-center gap-1.5 rounded-[6px] bg-white/[0.07] py-2 text-[13px] text-text hover:bg-white/10"><Upload className="h-3.5 w-3.5" /> {p.importing ? "Importing…" : "Import"}</button>
                   {sounds.map((s) => <SoundRow key={s.src} k={s.src} name={s.name} url={p.urlOf(s.src)} drag={{ kind: "file", src: s.src, media: "audio", name: s.name }} />)}
-                  {!sounds.length && <p className="px-1 text-[11.5px] text-text-faint">No sounds imported yet.</p>}
+                  {!sounds.length && <p className="px-1 text-[12.5px] text-text-faint">No sounds imported yet.</p>}
                 </>
               ) : (
                 <>
                   <label className="mb-1 flex items-center gap-1.5 rounded-[6px] bg-white/[0.06] px-2 py-1.5">
                     <Search className="h-3.5 w-3.5 text-text-faint" />
-                    <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="w-full bg-transparent text-[12px] text-text outline-none" />
+                    <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="w-full bg-transparent text-[13px] text-text outline-none" />
                   </label>
-                  {lib.isLoading && <p className="text-[11.5px] text-text-faint">Loading…</p>}
+                  {lib.isLoading && <p className="text-[12.5px] text-text-faint">Loading…</p>}
                   {libList.map((s: LibrarySound) => (
                     <SoundRow key={s.file} k={s.file} name={s.name} sub={s.file.split("/")[0]} url={fileUrl(`/studio-files/${s.file.split("/").map(encodeURIComponent).join("/")}`)} drag={{ kind: "library", file: s.file, name: s.name }} />
                   ))}
@@ -240,8 +242,8 @@ export function LeftPanel(p: {
             <div className="grid grid-cols-3 gap-2">
               {EFFECTS.map(([k, l]) => (
                 <DragTile key={k} item={{ kind: "effect", name: k, label: l }} onAdd={() => p.onAdd({ kind: "effect", name: k, label: l })} title={l}>
-                  <div className="flex aspect-square items-center justify-center rounded-[4px] bg-gradient-to-br from-[#3b2a63] to-[#1c2340] text-[10.5px] text-white/90 hover:ring-1 hover:ring-accent"><Sparkles className="h-5 w-5 opacity-70" /></div>
-                  <p className="mt-1 truncate text-center text-[10.5px] text-text-muted">{l}</p>
+                  <div className="flex aspect-square items-center justify-center rounded-[4px] bg-gradient-to-br from-[#3b2a63] to-[#1c2340] text-[12px] text-white/90 hover:ring-1 hover:ring-accent"><Sparkles className="h-5 w-5 opacity-70" /></div>
+                  <p className="mt-1 truncate text-center text-[12px] text-text-muted">{l}</p>
                 </DragTile>
               ))}
             </div>
@@ -249,12 +251,12 @@ export function LeftPanel(p: {
 
           {tab === "transitions" && (
             <div className="flex flex-col gap-2">
-              <p className="text-[11px] leading-snug text-text-faint">Click + to put a transition on the cut nearest the playhead (selected clip&apos;s track, else the main track).</p>
+              <p className="text-[12px] leading-snug text-text-faint">Click + to put a transition on the cut nearest the playhead (selected clip&apos;s track, else the main track).</p>
               <div className="grid grid-cols-3 gap-2">
                 {TRANSITIONS.map(([k, l]) => (
                   <DragTile key={k} item={{ kind: "transition", type: k, label: l }} onAdd={() => p.onAdd({ kind: "transition", type: k, label: l })} title={l}>
                     <div className="flex aspect-square items-center justify-center rounded-[4px] bg-gradient-to-r from-[#24324a] to-[#4a2a2a] hover:ring-1 hover:ring-accent"><Layers className="h-5 w-5 text-white/70" /></div>
-                    <p className="mt-1 truncate text-center text-[10.5px] text-text-muted">{l}</p>
+                    <p className="mt-1 truncate text-center text-[12px] text-text-muted">{l}</p>
                   </DragTile>
                 ))}
               </div>
@@ -263,8 +265,8 @@ export function LeftPanel(p: {
 
           {tab === "captions" && (
             <div className="flex flex-col gap-3">
-              <p className="text-[12px] text-text">Auto captions</p>
-              <p className="text-[11px] leading-snug text-text-faint">
+              <p className="text-[13px] text-text">Auto captions</p>
+              <p className="text-[12px] leading-snug text-text-faint">
                 {p.hasScript ? "Makes a caption clip for every spoken line, timed to the voice (from this video's script timing). Pick a style:" : "This video has no voice timing yet. Captions need the voice-over line timings made with the script."}
               </p>
               {p.hasScript && (
@@ -285,7 +287,7 @@ export function LeftPanel(p: {
               {FILTERS.map((f) => (
                 <DragTile key={f.name} item={{ kind: "filter", name: f.name }} onAdd={() => p.onAdd({ kind: "filter", name: f.name })} title={f.name}>
                   <div className="aspect-square rounded-[4px] bg-[linear-gradient(135deg,#f2a65a,#5aa4f2_60%,#2e7d4f)] hover:ring-1 hover:ring-accent" style={{ filter: filterPreview(f.name) }} />
-                  <p className="mt-1 truncate text-center text-[10.5px] text-text-muted">{f.name}</p>
+                  <p className="mt-1 truncate text-center text-[12px] text-text-muted">{f.name}</p>
                 </DragTile>
               ))}
             </div>
@@ -296,14 +298,14 @@ export function LeftPanel(p: {
               <DragTile item={{ kind: "adjust" }} onAdd={() => p.onAdd({ kind: "adjust" })} title="Adjustment layer">
                 <div className="flex items-center gap-2 rounded-[6px] bg-white/[0.06] p-3 hover:bg-white/10">
                   <SlidersHorizontal className="h-5 w-5 text-accent" />
-                  <div><p className="text-[12px] text-text">Adjustment layer</p><p className="text-[10.5px] text-text-faint">Colour changes for everything below it</p></div>
+                  <div><p className="text-[13px] text-text">Adjustment layer</p><p className="text-[12px] text-text-faint">Colour changes for everything below it</p></div>
                 </div>
               </DragTile>
-              <p className="text-[11px] leading-snug text-text-faint">To adjust only one clip, select it and open Adjust on the right.</p>
+              <p className="text-[12px] leading-snug text-text-faint">To adjust only one clip, select it and open Adjust on the right.</p>
             </div>
           )}
 
-          {tab === "progress" && (p.steps.length ? <StepsRail steps={p.steps} pick={p.stepPick} onPick={p.onPickStep} /> : <p className="px-2 text-[12px] text-text-faint">No steps recorded.</p>)}
+          {tab === "progress" && (p.steps.length ? <StepsRail steps={p.steps} pick={p.stepPick} onPick={p.onPickStep} /> : <p className="px-2 text-[13px] text-text-faint">No steps recorded.</p>)}
         </div>
       </div>
     </aside>

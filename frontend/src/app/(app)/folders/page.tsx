@@ -29,8 +29,8 @@ function RecentCard({ v }: { v: FolderVideo }) {
         )}
       </div>
       <div className="min-w-0">
-        <p className="line-clamp-2 text-[12.5px] font-medium leading-snug text-text">{v.title}</p>
-        <p className="mt-0.5 truncate font-mono text-[10px] text-text-faint">{v.channel ?? "—"}{n ? ` · ${n}` : ""}</p>
+        <p className="line-clamp-2 text-[13.5px] font-medium leading-snug text-text">{v.title}</p>
+        <p className="mt-0.5 truncate font-mono text-[11px] text-text-faint">{v.channel ?? "—"}{n ? ` · ${n}` : ""}</p>
       </div>
     </Link>
   );
@@ -81,11 +81,11 @@ function NewProjectDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
               <SelectContent>{CHANNELS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <p className="text-[12.5px] text-text-faint">
+          <p className="text-[13.5px] text-text-faint">
             Creates an empty project and opens it in Studio, ready to import your own clips — or just tell Claude in the
             chat what you want and it will build the whole thing (script, voice, music, visuals) for you here.
           </p>
-          {err && <p className="text-[12.5px] text-danger">{err}</p>}
+          {err && <p className="text-[13.5px] text-danger">{err}</p>}
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => close(false)}>Cancel</Button>
@@ -126,7 +126,7 @@ export default function Launcher() {
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-text text-bg"><Plus className="h-5 w-5" /></span>
           <div>
             <p className="text-[15px] font-semibold text-text">New project</p>
-            <p className="mt-0.5 text-[13px] text-text-muted">Import your own clips, or ask Claude to build one for you.</p>
+            <p className="mt-0.5 text-[14px] text-text-muted">Import your own clips, or ask Claude to build one for you.</p>
           </div>
         </button>
         <Link href="/folders/open"
@@ -134,16 +134,16 @@ export default function Launcher() {
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-bg-subtle text-text"><FolderOpen className="h-5 w-5" /></span>
           <div>
             <p className="text-[15px] font-semibold text-text">Open project</p>
-            <p className="mt-0.5 text-[13px] text-text-muted">Browse every video you have made across all channels.</p>
+            <p className="mt-0.5 text-[14px] text-text-muted">Browse every video you have made across all channels.</p>
           </div>
         </Link>
       </div>
 
       {recents.length > 0 && (
-        <div className="flex flex-col gap-3">
+        <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-[13px] font-medium uppercase tracking-[0.08em] text-text-faint">Recent</h2>
-            <Link href="/folders/open" className="text-[12.5px] text-text-muted hover:text-text">See all</Link>
+            <h2 className="text-[14px] font-medium uppercase tracking-[0.08em] text-text-faint">Recent</h2>
+            <Link href="/folders/open" className="text-[13.5px] text-text-muted hover:text-text">See all</Link>
           </div>
           <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-1">
             {recents.map((v) => <RecentCard key={v.path} v={v} />)}
@@ -151,7 +151,7 @@ export default function Launcher() {
         </div>
       )}
 
-      <div className="mx-auto flex max-w-md items-start gap-2.5 rounded-xl border border-border bg-bg-subtle p-4 text-[13px] text-text-muted">
+      <div className="mx-auto flex max-w-md items-start gap-2.5 rounded-xl border border-border bg-bg-subtle p-4 text-[14px] text-text-muted">
         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-text-faint" />
         <p>Tell Claude in the chat what video you want — it will write the script, generate the voice and visuals, and the
           finished project will show up here, fully editable.</p>

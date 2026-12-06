@@ -37,11 +37,20 @@ def get_duration_seconds(path: Path) -> float:
         return 0.0
 
 
-def normalize_wav_bytes(raw: bytes, workdir: Path, name: str) -> Path:
+def normalize_wav_bytes(raw: bytes, workdir: Path, name: str, fade_ms: float = 6.0) -> Path:
+    """Normalize to 24kHz mono wav, and fade the first/last few ms to silence (fade_ms) so joining
+    this clip to silence or to another clip never jumps straight from mid-wave to zero -- that jump
+    is what makes an audible click/pop at every line boundary when parts are concatenated."""
     src = workdir / f"{name}_src.wav"
     dst = workdir / f"{name}.wav"
     src.write_bytes(raw)
-    _run(["ffmpeg", "-nostdin", "-y", "-i", str(src), "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le", str(dst)])
+    fade_s = max(fade_ms, 0) / 1000
+    af = f"afade=t=in:st=0:d={fade_s:.4f},areverse,afade=t=in:st=0:d={fade_s:.4f},areverse" if fade_s > 0 else None
+    cmd = ["ffmpeg", "-nostdin", "-y", "-i", str(src)]
+    if af:
+        cmd += ["-af", af]
+    cmd += ["-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_s16le", str(dst)]
+    _run(cmd)
     return dst
 
 
@@ -63,7 +72,7 @@ def merge_parts(part_files_in_order: list[bytes], gap_ms: int, output_format: st
         workdir = Path(tmp)
         normalized = [
             normalize_wav_bytes(raw, workdir, f"part{i}") for i, raw in enumerate(part_files_in_order)
-        ]
+        ]  # each part now fades to silence at both ends, so the concat below never clicks
 
         list_path = workdir / "list.txt"
         lines = []
@@ -77,6 +86,8 @@ def merge_parts(part_files_in_order: list[bytes], gap_ms: int, output_format: st
         list_path.write_text("\n".join(lines))
 
         merged_wav = workdir / "merged.wav"
+        # NOTE: every input is already 24kHz mono pcm_s16le from normalize_wav_bytes, and each one
+        # now fades to silence at its edges, so "-c copy" (no re-encode) is still click-free here.
         _run(["ffmpeg", "-nostdin", "-y", "-f", "concat", "-safe", "0", "-i", str(list_path), "-c", "copy", str(merged_wav)])
 
         duration = get_duration_seconds(merged_wav)

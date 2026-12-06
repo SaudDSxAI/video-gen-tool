@@ -21,7 +21,7 @@ function Section({ title, onReset, children, right }: { title: string; onReset?:
   return (
     <div className="border-b border-border py-3">
       <div className="mb-2.5 flex items-center justify-between">
-        <p className="text-[12px] font-semibold text-text">{title}</p>
+        <p className="text-[13px] font-semibold text-text">{title}</p>
         <div className="flex items-center gap-2">{right}{onReset && <button onClick={onReset} title="Reset" className="text-text-faint hover:text-text"><RotateCcw className="h-3.5 w-3.5" /></button>}</div>
       </div>
       <div className="flex flex-col gap-2.5">{children}</div>
@@ -34,13 +34,13 @@ function Slider({ label, value, min, max, step = 1, unit = "", onChange, disable
   const dec = step < 0.1 ? 2 : step < 1 ? 1 : 0;
   return (
     <div className={cn("grid grid-cols-[70px_1fr_58px_16px] items-center gap-2", disabled && "opacity-40")}>
-      <span className="truncate text-[11.5px] text-text-muted">{label}</span>
+      <span className="truncate text-[12.5px] text-text-muted">{label}</span>
       <input type="range" min={min} max={max} step={step} value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} className="cc-range" />
       <div className="flex items-center rounded-[4px] bg-white/[0.06] pr-1">
         <input type="number" min={min} max={max} step={step} value={Number(value.toFixed(dec))} disabled={disabled}
           onChange={(e) => { const v = Number(e.target.value); if (!Number.isNaN(v)) onChange(clamp(v, min, max)); }}
-          className="w-full min-w-0 bg-transparent px-1 py-0.5 text-right font-mono text-[11px] text-text outline-none" />
-        {unit && <span className="text-[10px] text-text-faint">{unit}</span>}
+          className="w-full min-w-0 bg-transparent px-1 py-0.5 text-right font-mono text-[12px] text-text outline-none" />
+        {unit && <span className="text-[11px] text-text-faint">{unit}</span>}
       </div>
       <span className="flex items-center justify-center">{kf}</span>
     </div>
@@ -48,7 +48,7 @@ function Slider({ label, value, min, max, step = 1, unit = "", onChange, disable
 }
 function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
-    <div className="flex items-center justify-between text-[11.5px] text-text-muted">
+    <div className="flex items-center justify-between text-[12.5px] text-text-muted">
       {label}
       <button onClick={() => onChange(!on)} className={cn("relative h-4 w-7 rounded-full transition", on ? "bg-accent" : "bg-white/15")}>
         <span className={cn("absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all", on ? "left-3.5" : "left-0.5")} />
@@ -59,8 +59,8 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
 function Select({ label, value, options, onChange }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void }) {
   return (
     <div className="grid grid-cols-[70px_1fr] items-center gap-2">
-      <span className="text-[11.5px] text-text-muted">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="rounded-[4px] bg-white/[0.06] px-1.5 py-1 text-[11.5px] text-text outline-none">
+      <span className="text-[12.5px] text-text-muted">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="rounded-[4px] bg-white/[0.06] px-1.5 py-1 text-[12.5px] text-text outline-none">
         {options.map(([k, l]) => <option key={k} value={k} className="bg-[#222]">{l}</option>)}
       </select>
     </div>
@@ -69,7 +69,7 @@ function Select({ label, value, options, onChange }: { label: string; value: str
 function Color({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div className="grid grid-cols-[70px_1fr] items-center gap-2">
-      <span className="text-[11.5px] text-text-muted">{label}</span>
+      <span className="text-[12.5px] text-text-muted">{label}</span>
       <input type="color" value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#ffffff"} onChange={(e) => onChange(e.target.value)} className="h-6 w-12 cursor-pointer rounded border border-border bg-transparent" />
     </div>
   );
@@ -77,9 +77,9 @@ function Color({ label, value, onChange }: { label: string; value: string; onCha
 function Grid({ items, value, onPick, none = true }: { items: [string, string][]; value?: string; onPick: (k: string | null) => void; none?: boolean }) {
   return (
     <div className="grid grid-cols-3 gap-1.5">
-      {none && <button onClick={() => onPick(null)} className={cn("rounded-[4px] px-1 py-2 text-[10.5px]", !value ? "bg-accent/20 text-accent ring-1 ring-accent" : "bg-white/[0.05] text-text-muted hover:bg-white/10")}>None</button>}
+      {none && <button onClick={() => onPick(null)} className={cn("rounded-[4px] px-1 py-2 text-[12px]", !value ? "bg-accent/20 text-accent ring-1 ring-accent" : "bg-white/[0.05] text-text-muted hover:bg-white/10")}>None</button>}
       {items.map(([k, l]) => (
-        <button key={k} onClick={() => onPick(k)} className={cn("truncate rounded-[4px] px-1 py-2 text-[10.5px]", value === k ? "bg-accent/20 text-accent ring-1 ring-accent" : "bg-white/[0.05] text-text-muted hover:bg-white/10")}>{l}</button>
+        <button key={k} onClick={() => onPick(k)} className={cn("truncate rounded-[4px] px-1 py-2 text-[12px]", value === k ? "bg-accent/20 text-accent ring-1 ring-accent" : "bg-white/[0.05] text-text-muted hover:bg-white/10")}>{l}</button>
       ))}
     </div>
   );
@@ -140,14 +140,14 @@ function PictureTab({ c, edit, W, H, t, fps, nextAdj, ops }: { c: Clip; edit: Ed
         <Slider label="Position Y" value={Math.round(y)} min={-H * 2} max={H * 2} kf={K.diamond("y", y)} onChange={(v) => K.set("y", v, (xx, vv) => ({ ...xx, tf: { ...(xx.tf ?? {}), y: vv } }), "y")} />
         <Slider label="Rotate" value={Math.round(rot)} min={-360} max={360} unit="°" kf={K.diamond("rotate", rot)} onChange={(v) => K.set("rotate", v, (xx, vv) => ({ ...xx, tf: { ...(xx.tf ?? {}), rotate: vv } }), "rot")} />
         <div className="flex gap-1.5">
-          <button onClick={() => setTf({ flip: !tf.flip }, "flip")} className={cn("flex flex-1 items-center justify-center gap-1 rounded-[4px] px-2 py-1.5 text-[11px]", tf.flip ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted")}><FlipHorizontal2 className="h-3.5 w-3.5" /> Mirror</button>
-          <button onClick={() => setTf({ flipV: !tf.flipV }, "flipv")} className={cn("flex flex-1 items-center justify-center gap-1 rounded-[4px] px-2 py-1.5 text-[11px]", tf.flipV ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted")}><FlipVertical2 className="h-3.5 w-3.5" /> Flip</button>
-          <button onClick={() => setTf({ rotate: ((((tf.rotate ?? 0) + 90) + 180) % 360) - 180 }, "rot90")} className="flex flex-1 items-center justify-center gap-1 rounded-[4px] bg-white/[0.06] px-2 py-1.5 text-[11px] text-text-muted"><RotateCw className="h-3.5 w-3.5" /> 90°</button>
+          <button onClick={() => setTf({ flip: !tf.flip }, "flip")} className={cn("flex flex-1 items-center justify-center gap-1 rounded-[4px] px-2 py-1.5 text-[12px]", tf.flip ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted")}><FlipHorizontal2 className="h-3.5 w-3.5" /> Mirror</button>
+          <button onClick={() => setTf({ flipV: !tf.flipV }, "flipv")} className={cn("flex flex-1 items-center justify-center gap-1 rounded-[4px] px-2 py-1.5 text-[12px]", tf.flipV ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted")}><FlipVertical2 className="h-3.5 w-3.5" /> Flip</button>
+          <button onClick={() => setTf({ rotate: ((((tf.rotate ?? 0) + 90) + 180) % 360) - 180 }, "rot90")} className="flex flex-1 items-center justify-center gap-1 rounded-[4px] bg-white/[0.06] px-2 py-1.5 text-[12px] text-text-muted"><RotateCw className="h-3.5 w-3.5" /> 90°</button>
         </div>
         {isMedia && (
           <div className="flex gap-1.5">
             {[["Fit", 1], ["Fill", Math.max(W / ((c.mw || W) / (c.mh || H) * H), (c.mw || W) / (c.mh || H) * H / W, 1)]].map(([l, s]) => (
-              <button key={l as string} onClick={() => edit((xx) => ({ ...xx, tf: { ...(xx.tf ?? {}), scale: s as number, x: 0, y: 0 } }))} className="flex-1 rounded-[4px] bg-white/[0.06] py-1 text-[11px] text-text-muted hover:text-text">{l as string}</button>
+              <button key={l as string} onClick={() => edit((xx) => ({ ...xx, tf: { ...(xx.tf ?? {}), scale: s as number, x: 0, y: 0 } }))} className="flex-1 rounded-[4px] bg-white/[0.06] py-1 text-[12px] text-text-muted hover:text-text">{l as string}</button>
             ))}
           </div>
         )}
@@ -187,7 +187,7 @@ function PictureTab({ c, edit, W, H, t, fps, nextAdj, ops }: { c: Clip; edit: Ed
       {c.media === "video" && (
         <Section title="Tools">
           <Toggle label="Reverse" on={!!c.fx?.includes("reverse")} onChange={() => ops.reverse(c)} />
-          {ops.busy && <p className="flex items-center gap-1.5 text-[11px] text-text-faint"><Loader2 className="h-3 w-3 animate-spin" /> {ops.busy}</p>}
+          {ops.busy && <p className="flex items-center gap-1.5 text-[12px] text-text-faint"><Loader2 className="h-3 w-3 animate-spin" /> {ops.busy}</p>}
         </Section>
       )}
     </>
@@ -204,22 +204,22 @@ function SoundTab({ c, edit, t, fps, ops, isVideo }: { c: Clip; edit: Edit; t: n
       <Section title="Basic" onReset={() => edit((x) => ({ ...x, gain: 1, points: undefined, mute: false, kf: x.kf ? { ...x.kf, volume: undefined } : undefined }))}>
         <Slider label="Volume" value={Math.round(dbOf(g) * 10) / 10} min={-60} max={12} step={0.1} unit="dB" disabled={!!c.mute} kf={K.diamond("volume", g)}
           onChange={(v) => K.set("volume", r3(gainOf(v)), (x, vv) => ({ ...x, gain: vv, points: undefined }), "vol")} />
-        {c.points?.length && !c.kf?.volume?.length ? <p className="text-[10.5px] leading-snug text-text-faint">This clip has a fine volume curve (set by Claude). Moving the slider replaces it with one level.</p> : null}
+        {c.points?.length && !c.kf?.volume?.length ? <p className="text-[12px] leading-snug text-text-faint">This clip has a fine volume curve (set by Claude). Moving the slider replaces it with one level.</p> : null}
         <Toggle label="Mute" on={!!c.mute} onChange={(v) => edit((x) => ({ ...x, mute: v }))} />
         <Slider label="Fade in" value={c.fadeIn ?? 0} min={0} max={maxFade} step={0.1} unit="s" onChange={(v) => edit((x) => ({ ...x, fadeIn: v }), "fi")} />
         <Slider label="Fade out" value={c.fadeOut ?? 0} min={0} max={maxFade} step={0.1} unit="s" onChange={(v) => edit((x) => ({ ...x, fadeOut: v }), "fo")} />
         {c.media === "audio" && <Toggle label="Loop" on={!!c.loop} onChange={(v) => edit((x) => ({ ...x, loop: v }))} />}
       </Section>
       <Section title="Enhance">
-        <button onClick={() => ops.normalize(c)} disabled={!!ops.busy} className="rounded-[4px] bg-white/[0.06] py-1.5 text-[11.5px] text-text hover:bg-white/10 disabled:opacity-40">Normalize loudness</button>
+        <button onClick={() => ops.normalize(c)} disabled={!!ops.busy} className="rounded-[4px] bg-white/[0.06] py-1.5 text-[12.5px] text-text hover:bg-white/10 disabled:opacity-40">Normalize loudness</button>
         {c.media === "audio" && (
           <>
             <Toggle label="Enhance voice" on={fx.includes("enhance")} onChange={(v) => ops.audioFx(c, v ? [...fx.filter((x) => x !== "enhance"), "enhance"] : fx.filter((x) => x !== "enhance"))} />
             <Toggle label="Reduce noise" on={fx.includes("denoise")} onChange={(v) => ops.audioFx(c, v ? [...fx.filter((x) => x !== "denoise"), "denoise"] : fx.filter((x) => x !== "denoise"))} />
           </>
         )}
-        {isVideo && <button onClick={() => ops.extractAudio(c)} disabled={!!ops.busy} className="rounded-[4px] bg-white/[0.06] py-1.5 text-[11.5px] text-text hover:bg-white/10 disabled:opacity-40">Extract audio</button>}
-        {ops.busy && <p className="flex items-center gap-1.5 text-[11px] text-text-faint"><Loader2 className="h-3 w-3 animate-spin" /> {ops.busy}</p>}
+        {isVideo && <button onClick={() => ops.extractAudio(c)} disabled={!!ops.busy} className="rounded-[4px] bg-white/[0.06] py-1.5 text-[12.5px] text-text hover:bg-white/10 disabled:opacity-40">Extract audio</button>}
+        {ops.busy && <p className="flex items-center gap-1.5 text-[12px] text-text-faint"><Loader2 className="h-3 w-3 animate-spin" /> {ops.busy}</p>}
       </Section>
     </>
   );
@@ -232,7 +232,7 @@ function VoiceTab({ c, ops }: { c: Clip; ops: ClipOps }) {
   return (
     <Section title="Voice changer">
       <Grid items={VOICES} value={cur} onPick={(k) => ops.audioFx(c, [...fx.filter((x) => !VOICES.some(([v]) => v === x)), ...(k ? [k] : [])])} />
-      {ops.busy && <p className="flex items-center gap-1.5 text-[11px] text-text-faint"><Loader2 className="h-3 w-3 animate-spin" /> {ops.busy}</p>}
+      {ops.busy && <p className="flex items-center gap-1.5 text-[12px] text-text-faint"><Loader2 className="h-3 w-3 animate-spin" /> {ops.busy}</p>}
     </Section>
   );
 }
@@ -243,16 +243,16 @@ function SpeedTab({ c, edit }: { c: Clip; edit: Edit }) {
   return (
     <Section title="Normal speed" onReset={() => setSpeed(1)}>
       <div className="grid grid-cols-[70px_1fr_58px_16px] items-center gap-2">
-        <span className="text-[11.5px] text-text-muted">Speed</span>
+        <span className="text-[12.5px] text-text-muted">Speed</span>
         <input type="range" min={-1} max={2} step={0.01} value={Math.log10(sp)} onChange={(e) => setSpeed(Math.max(0.1, Math.round(Math.pow(10, Number(e.target.value)) * 10) / 10))} className="cc-range" />
-        <span className="text-right font-mono text-[11px] text-text">{sp.toFixed(1)}x</span><span />
+        <span className="text-right font-mono text-[12px] text-text">{sp.toFixed(1)}x</span><span />
       </div>
       <div className="flex flex-wrap gap-1.5">
         {[0.25, 0.5, 1, 1.5, 2, 3, 5].map((s) => (
-          <button key={s} onClick={() => setSpeed(s)} className={cn("rounded-[4px] px-2 py-0.5 font-mono text-[11px]", Math.abs(sp - s) < 0.01 ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted")}>{s}x</button>
+          <button key={s} onClick={() => setSpeed(s)} className={cn("rounded-[4px] px-2 py-0.5 font-mono text-[12px]", Math.abs(sp - s) < 0.01 ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted")}>{s}x</button>
         ))}
       </div>
-      <p className="font-mono text-[11px] text-text-faint">Duration {fmtTC(c.dur)}</p>
+      <p className="font-mono text-[12px] text-text-faint">Duration {fmtTC(c.dur)}</p>
     </Section>
   );
 }
@@ -266,7 +266,7 @@ function AnimTab({ c, edit, text }: { c: Clip; edit: Edit; text: boolean }) {
     <div className="py-3">
       <div className="mb-3 flex rounded-[5px] bg-white/[0.05] p-0.5">
         {(["in", "out", "loop"] as const).map((w) => (
-          <button key={w} onClick={() => setWhich(w)} className={cn("flex-1 rounded-[4px] py-1 text-[11.5px]", which === w ? "bg-white/10 text-text" : "text-text-faint")}>{w === "in" ? "In" : w === "out" ? "Out" : "Combo"}</button>
+          <button key={w} onClick={() => setWhich(w)} className={cn("flex-1 rounded-[4px] py-1 text-[12.5px]", which === w ? "bg-white/10 text-text" : "text-text-faint")}>{w === "in" ? "In" : w === "out" ? "Out" : "Combo"}</button>
         ))}
       </div>
       <Grid items={items} value={a?.type} onPick={(k) => setA(k ? { type: k, dur: a?.dur ?? (which === "loop" ? 1 : Math.min(0.6, c.dur / 2)) } : undefined)} />
@@ -309,17 +309,17 @@ function TextTab({ c, edit }: { c: Clip; edit: Edit }) {
     <>
       <Section title="Text">
         <textarea value={s.text} onChange={(e) => set({ text: e.target.value }, "txt")} rows={3}
-          className="w-full resize-y rounded-[4px] bg-white/[0.06] p-2 text-[12.5px] text-text outline-none focus:ring-1 focus:ring-accent" />
+          className="w-full resize-y rounded-[4px] bg-white/[0.06] p-2 text-[13.5px] text-text outline-none focus:ring-1 focus:ring-accent" />
         <Select label="Font" value={s.font ?? "Arial"} options={FONTS.map((f) => [f.family, f.family])} onChange={(v) => set({ font: v, weight: undefined })} />
         <Select label="Weight" value={String(s.weight ?? (s.bold ? 800 : 600))} options={[...new Set([...weights, 600, 800])].sort().map((w) => [String(w), String(w)])} onChange={(v) => set({ weight: Number(v) })} />
         <Slider label="Size" value={s.size ?? 72} min={10} max={400} onChange={(v) => set({ size: v }, "size")} />
         <Color label="Colour" value={(s.color ?? "#ffffff").split("@")[0]} onChange={(v) => set({ color: v }, "col")} />
         <div className="flex gap-1.5">
           {([["italic", "I"], ["underline", "U"], ["upper", "AA"]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => set({ [k]: !s[k] })} className={cn("flex-1 rounded-[4px] py-1 text-[12px]", s[k] ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted", k === "italic" && "italic", k === "underline" && "underline")}>{l}</button>
+            <button key={k} onClick={() => set({ [k]: !s[k] })} className={cn("flex-1 rounded-[4px] py-1 text-[13px]", s[k] ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted", k === "italic" && "italic", k === "underline" && "underline")}>{l}</button>
           ))}
           {(["left", "center", "right"] as const).map((al) => (
-            <button key={al} onClick={() => set({ align: al })} className={cn("flex-1 rounded-[4px] py-1 text-[11px]", (s.align ?? "center") === al ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted")}>{al[0].toUpperCase()}</button>
+            <button key={al} onClick={() => set({ align: al })} className={cn("flex-1 rounded-[4px] py-1 text-[12px]", (s.align ?? "center") === al ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted")}>{al[0].toUpperCase()}</button>
           ))}
         </div>
         <Slider label="Spacing" value={s.spacing ?? 0} min={-10} max={60} onChange={(v) => set({ spacing: v }, "sp")} />
@@ -385,8 +385,8 @@ export function Inspector({ clip, track, tl, t, edit, setTl, title, ops, nextAdj
     const ratios: [string, number, number][] = [["9:16", 1080, 1920], ["16:9", 1920, 1080], ["1:1", 1080, 1080], ["4:5", 1080, 1350], ["3:4", 1080, 1440], ["4:3", 1440, 1080], ["21:9", 2520, 1080]];
     return (
       <aside className="flex w-[300px] shrink-0 flex-col overflow-y-auto border-l border-border bg-bg-elevated px-4">
-        <div className="border-b border-border py-3"><p className="text-[13px] font-semibold text-text">Details</p></div>
-        <dl className="grid grid-cols-[86px_1fr] gap-y-2 border-b border-border py-3 text-[11.5px]">
+        <div className="border-b border-border py-3"><p className="text-[14px] font-semibold text-text">Details</p></div>
+        <dl className="grid grid-cols-[86px_1fr] gap-y-2 border-b border-border py-3 text-[12.5px]">
           <dt className="text-text-faint">Name</dt><dd className="truncate text-text">{title}</dd>
           <dt className="text-text-faint">Resolution</dt><dd className="font-mono text-text">{W}×{H}</dd>
           <dt className="text-text-faint">Frame rate</dt><dd className="font-mono text-text">{fps} fps</dd>
@@ -395,7 +395,7 @@ export function Inspector({ clip, track, tl, t, edit, setTl, title, ops, nextAdj
         <Section title="Ratio">
           <div className="grid grid-cols-4 gap-1.5">
             {ratios.map(([l, w, h]) => (
-              <button key={l} onClick={() => setTl((x) => ({ ...x, width: w, height: h }))} className={cn("rounded-[4px] py-1.5 text-[11px]", W === w && H === h ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted")}>{l}</button>
+              <button key={l} onClick={() => setTl((x) => ({ ...x, width: w, height: h }))} className={cn("rounded-[4px] py-1.5 text-[12px]", W === w && H === h ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted")}>{l}</button>
             ))}
           </div>
         </Section>
@@ -406,11 +406,11 @@ export function Inspector({ clip, track, tl, t, edit, setTl, title, ops, nextAdj
         </Section>
         <Section title="Frame rate">
           <div className="grid grid-cols-4 gap-1.5">
-            {[24, 25, 30, 60].map((f) => <button key={f} onClick={() => setTl((x) => ({ ...x, fps: f }))} className={cn("rounded-[4px] py-1.5 font-mono text-[11px]", fps === f ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted")}>{f}</button>)}
+            {[24, 25, 30, 60].map((f) => <button key={f} onClick={() => setTl((x) => ({ ...x, fps: f }))} className={cn("rounded-[4px] py-1.5 font-mono text-[12px]", fps === f ? "bg-accent/20 text-accent" : "bg-white/[0.06] text-text-muted")}>{f}</button>)}
           </div>
         </Section>
         {exportState && (
-          <div className="mt-3 rounded-[6px] bg-white/[0.04] p-3 text-[11.5px]">
+          <div className="mt-3 rounded-[6px] bg-white/[0.04] p-3 text-[12.5px]">
             <p className="font-semibold text-text">Last export</p>
             <p className={cn("mt-1 break-words", exportState.state === "failed" ? "text-danger" : "text-text-muted")}>
               {exportState.state === "done" ? `Done. ${exportState.file ?? ""}` : exportState.state === "failed" ? exportState.error : exportState.step ?? exportState.state}
@@ -432,13 +432,13 @@ export function Inspector({ clip, track, tl, t, edit, setTl, title, ops, nextAdj
     <aside className="flex w-[300px] shrink-0 flex-col overflow-hidden border-l border-border bg-bg-elevated">
       <div className="flex shrink-0 overflow-x-auto border-b border-border">
         {tabs.map((x) => (
-          <button key={x} onClick={() => setTab(x)} className={cn("relative shrink-0 px-3 py-2.5 text-[12px]", tab === x ? "font-medium text-text" : "text-text-faint hover:text-text-muted")}>
+          <button key={x} onClick={() => setTab(x)} className={cn("relative shrink-0 px-3 py-2.5 text-[13px]", tab === x ? "font-medium text-text" : "text-text-faint hover:text-text-muted")}>
             {x}{tab === x && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded bg-accent" />}
           </button>
         ))}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-4">
-        {track.locked && <p className="pt-3 text-[11px] text-warning">This track is locked. Unlock it on the timeline to change its clips.</p>}
+        {track.locked && <p className="pt-3 text-[12px] text-warning">This track is locked. Unlock it on the timeline to change its clips.</p>}
         {(tab === "Video") && <PictureTab c={clip} edit={edit} W={W} H={H} t={t} fps={fps} nextAdj={nextAdj && (m === "video" || m === "image")} ops={ops} />}
         {tab === "Audio" && <SoundTab c={clip} edit={edit} t={t} fps={fps} ops={ops} isVideo={m === "video"} />}
         {tab === "Voice changer" && <VoiceTab c={clip} ops={ops} />}

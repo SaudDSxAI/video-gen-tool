@@ -58,7 +58,7 @@ def _probe(path: Path):
         return None
 
 
-CHANNELS = ("Easy Go", "Saud Ahmad", "LearnDigit")
+CHANNELS = ("Easy Go", "Saud Ahmad", "LearnDigit", "General")
 
 
 def _label(r) -> str | None:

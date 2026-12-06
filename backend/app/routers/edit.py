@@ -91,6 +91,27 @@ def _unique(folder: Path, name: str) -> Path:
     return dest
 
 
+def _render_history(e: Path, rel: str) -> list[dict]:
+    """Newest first: renders done (edit/render_history.jsonl) plus any still waiting or running for this video."""
+    out = []
+    f = e / "render_history.jsonl"
+    if f.exists():
+        for line in f.read_text(encoding="utf-8").splitlines()[-30:]:
+            try:
+                out.append(json.loads(line))
+            except ValueError:
+                pass
+    q = QUEUE / "render_requests"
+    if q.exists():
+        for r in list(q.glob("*.json")) + list(q.glob("*.running")):
+            j = _read(r, {}) or {}
+            if j.get("video") == rel:
+                out.append({"id": r.stem, "state": "rendering" if r.suffix == ".running" else "waiting",
+                            "kind": "export" if j.get("export") else "final" if j.get("full") else "scenes",
+                            "scenes": j.get("scenes"), "queued": j.get("created")})
+    return sorted(out, key=lambda x: x.get("started") or x.get("queued") or 0, reverse=True)[:30]
+
+
 @router.get("")
 async def edit_state(path: str, user: User = Depends(get_current_user)):
     """Everything the Studio page shows for one video."""
@@ -115,6 +136,8 @@ async def edit_state(path: str, user: User = Depends(get_current_user)):
                            "clip_mtime": clip.stat().st_mtime if clip.exists() else None,
                            "render": r})
         prev = e / "preview.mp4"
+        stems = e / "stems"
+        assets_v = int(max((fp.stat().st_mtime for fp in stems.glob("*") if fp.is_file()), default=0)) if stems.exists() else 0
         manifest = _read(d / lib.MANIFEST, {}) or {}
         full = lib.latest_upload(lib.VideoFolder(d))
         imports = []
@@ -129,6 +152,7 @@ async def edit_state(path: str, user: User = Depends(get_current_user)):
             "scenes": scenes,
             "preview": f"{rel}/edit/preview.mp4" if prev.exists() else None,
             "preview_mtime": prev.stat().st_mtime if prev.exists() else None,
+            "assets_v": assets_v,
             "full_render": _rel(full.resolve()) if full else None,
             "map": _read(e / "map.json", {}) or {},
             "wave": _read(e / "wave.json"),
@@ -137,6 +161,8 @@ async def edit_state(path: str, user: User = Depends(get_current_user)):
             "frames": {**(_read(e / "frames.json", {}) or {}), "url": f"{rel}/edit/frames.jpg",
                        "v": int((e / "frames.jpg").stat().st_mtime)} if (e / "frames.jpg").exists() else None,
             "progress": _read(e / "progress.json", {"steps": []}) or {"steps": []},
+            "project": {k: manifest.get(k) for k in ("stage", "approvals", "settings")},
+            "render_history": _render_history(e, rel),
             "commands": _commands(rel), "listening": _listener(),
             "imports": imports,
             "files_base": FILES_BASE,
@@ -289,7 +315,12 @@ class NewVideoIn(BaseModel):
 @router.post("/new")
 async def new_video(body: NewVideoIn, user: User = Depends(get_current_user)):
     """New video from an idea: makes its folder, writes the idea into plan.md and hands it to Claude,
-    who splits it into scenes (the Studio page shows them as they appear)."""
+    who splits it into scenes (the Studio page shows them as they appear).
+
+    NOTE: there is a second, newer "create a video" endpoint, POST /video-folders/new (see
+    video_folders.py::new_folder), used by the launcher's "New Project" dialog for a blank project with
+    no idea/job. The two are intentionally different flows -- if you change validation or behavior on
+    one, check whether the other should match."""
     idea = body.idea.strip()
     if len(idea) < 5:
         raise HTTPException(400, "Write your idea in a sentence or two.")
@@ -347,18 +378,19 @@ async def keywords(user: User = Depends(get_current_user)):
 class TimelineIn(BaseModel):
     path: str
     timeline: dict
-    rev: int | None = None
+    rev: int
 
 
 @router.put("/timeline")
 async def save_timeline(body: TimelineIn, user: User = Depends(get_current_user)):
     """Saves the Studio edits (edit/timeline.json, v2). `rev` must match the saved one, so an old browser tab
-    can never overwrite newer edits (it gets 409 and reloads instead)."""
+    can never overwrite newer edits (it gets 409 and reloads instead). `rev` is required -- a save with no
+    rev would skip the conflict check entirely, which defeats the point of it."""
     d = _video_dir(body.path)
     f = d / "edit" / "timeline.json"
     cur = _read(f, {}) or {}
     cur_rev = int(cur.get("rev") or 0)
-    if body.rev is not None and body.rev != cur_rev:
+    if body.rev != cur_rev:
         raise HTTPException(409, "This video was changed in another window. Reloaded the newest version.")
     tl = {**body.timeline, "v": 2, "rev": cur_rev + 1}
     _write(f, tl)

@@ -3,13 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FolderOpen, Menu, X } from "lucide-react";
+import { FolderOpen, Menu, X, SlidersHorizontal } from "lucide-react";
 import { Clapperboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/folders", label: "Home", icon: Clapperboard },
   { href: "/folders/open", label: "All projects", icon: FolderOpen },
+  { href: "/channels", label: "Channels", icon: SlidersHorizontal },
 ];
 
 export function MobileNav() {
@@ -21,7 +22,7 @@ export function MobileNav() {
       <div className="flex items-center justify-between border-b border-border bg-bg/90 px-4 py-3 backdrop-blur">
         <div className="flex items-center gap-2">
           <span className="tally" aria-hidden />
-          <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.22em] text-text">Studio</span>
+          <span className="font-mono text-[13px] font-semibold uppercase tracking-[0.22em] text-text">Studio</span>
         </div>
         <button onClick={() => setOpen(true)} className="text-text-muted">
           <Menu className="h-5 w-5" />
@@ -41,7 +42,7 @@ export function MobileNav() {
             </div>
             <nav className="flex flex-col gap-1">
               {NAV.map((item) => {
-                const active = pathname?.startsWith(item.href);
+                const active = item.href === "/folders" ? pathname === item.href : pathname?.startsWith(item.href);
                 const Icon = item.icon;
                 return (
                   <Link

@@ -1,7 +1,7 @@
 /** Shared bits between the launcher, the all-projects grid and the Studio page. */
 import type { FolderVideo } from "@/types";
 
-export const CHANNELS = ["Easy Go", "Saud Ahmad", "LearnDigit"] as const;
+export const CHANNELS = ["Easy Go", "Saud Ahmad", "LearnDigit", "General"] as const;
 
 export const num = (v: Pick<FolderVideo, "path">) => v.path.split("/").pop()?.match(/^(\d{3,})_/)?.[1] ?? null;
 export const studioHref = (path: string) => `/folders/studio?path=${encodeURIComponent(path)}`;
