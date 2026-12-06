@@ -125,6 +125,48 @@ def _unique(folder: Path, name: str) -> Path:
     return dest
 
 
+_CLAUDE_CACHE: dict[str, tuple[float, list]] = {}
+
+
+def _claude_files(d: Path, cfg: dict, manifest: dict) -> list[dict]:
+    """Every picture / video / sound Claude made for this video, for the Studio's "From Claude" lists (6 Dec 2026), so
+    everything appears in the app the moment it exists and Saud can drag any of it onto the timeline himself:
+    studio/public/<the video's public folder>/ (voice, music, sfx, pictures the composition uses) -> {"file"} (copied
+    into edit/imports when used), and the video folder's assets/ and jobs/ -> {"src"} (used where they are).
+    Cached 8 s per video (the Studio asks every 2 s; asset folders can be big)."""
+    key = str(d)
+    hit = _CLAUDE_CACHE.get(key)
+    if hit and time.time() - hit[0] < 8:
+        return hit[1]
+    pubs: list[str] = []
+    for p in ((manifest.get("remotion") or {}).get("public"), (cfg.get("remotion") or {}).get("public")):
+        if isinstance(p, str) and p.strip("/") and p.strip("/") not in pubs:
+            pubs.append(p.strip("/"))
+    pub_root = STUDIO_PUBLIC.resolve()
+    roots = [(STUDIO_PUBLIC / p, "file", p) for p in pubs] + [(d / "assets", "src", "assets"), (d / "jobs", "src", "jobs")]
+    out: list[dict] = []
+    for root, how, prefix in roots:
+        try:
+            root = root.resolve()
+            if not root.is_dir() or (how == "file" and pub_root not in root.parents):
+                continue
+            found = []
+            for f in root.rglob("*"):
+                m = tlv2.media_of(f.name)
+                if not m or f.name.startswith(".") or "/." in f.as_posix() or not f.is_file():
+                    continue
+                found.append((f.stat().st_mtime, f, m))
+                if len(found) > 400:
+                    break
+        except OSError:
+            continue
+        for mt, f, m in sorted(found, key=lambda x: -x[0])[:200]:
+            relp = f"{prefix}/{f.relative_to(root).as_posix()}"
+            out.append({how: relp, "name": f.name, "media": m, "group": prefix, "at": int(mt)})
+    _CLAUDE_CACHE[key] = (time.time(), out)
+    return out
+
+
 def _render_history(e: Path, rel: str) -> list[dict]:
     """Newest first: renders done (edit/render_history.jsonl) plus any still waiting or running for this video."""
     out = []
@@ -268,6 +310,7 @@ async def edit_state(path: str, user: User = Depends(get_current_user)):
             "render_history": _render_history(e, rel),
             "commands": _commands(rel), "listening": _listener(),
             "imports": imports,
+            "claude_files": _claude_files(d, cfg, manifest),
             "files_base": FILES_BASE,
         }
     try:
@@ -341,11 +384,13 @@ class LibraryUseIn(BaseModel):
 
 @router.post("/library/use")
 async def library_use(body: LibraryUseIn, user: User = Depends(get_current_user)):
-    """Copy a sound from the library into this video's edit/imports (so the video folder has everything it uses)."""
+    """Copy a file from studio/public (a library sound, or a picture / clip / sound Claude made for this video) into this
+    video's edit/imports, so the video folder has everything it uses."""
     d = _video_dir(body.path)
     src = (STUDIO_PUBLIC / body.file).resolve()
-    if STUDIO_PUBLIC.resolve() not in src.parents or not src.is_file():
-        raise HTTPException(404, "No such sound.")
+    if STUDIO_PUBLIC.resolve() not in src.parents or not src.is_file() or not tlv2.media_of(src.name):
+        raise HTTPException(404, "No such file.")
+    media = tlv2.media_of(src.name)
     folder = d / "edit" / "imports"
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -356,7 +401,8 @@ async def library_use(body: LibraryUseIn, user: User = Depends(get_current_user)
         else:
             dest = _unique(folder, src.name)
             shutil.copyfile(src, dest)
-        return {"src": f"edit/imports/{dest.name}", "name": dest.name, "media": "audio", "dur": tlv2.probe_dur(dest)}
+        return {"src": f"edit/imports/{dest.name}", "name": dest.name, "media": media,
+                "dur": None if media == "image" else tlv2.probe_dur(dest)}
     return await asyncio.to_thread(run)
 
 

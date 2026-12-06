@@ -30,6 +30,9 @@ export type ProgressStep = {
 /** A file in this video's edit/imports (Media / Audio tab). src is relative to the video folder. */
 export type ImportItem = { src: string; name: string; media: Media; bytes: number; dur?: number | null };
 export type LibrarySound = { file: string; name: string; kind: "music" | "effect" | "voice"; bytes: number };
+/** Something Claude made for this video: `file` = in studio/public (copied into edit/imports when used),
+ *  `src` = already inside the video folder (assets/, jobs/). group = the folder it came from. */
+export type ClaudeFile = { file?: string; src?: string; name: string; media: Media; group: string; at: number };
 
 export type EditState = {
   path: string; title: string; channel: string | null; has_scenes: boolean; fps: number;
@@ -46,6 +49,7 @@ export type EditState = {
   audio_refreshing?: boolean;
   commands: EditCommand[]; listening: { at: number; video: string | null; state: string } | null;
   imports: ImportItem[];
+  claude_files?: ClaudeFile[];
   project?: { stage?: string | null; approvals?: Record<string, { at: string; note?: string; file?: string }> | null; settings?: Record<string, unknown> | null };
   render_history?: RenderEntry[];
 };

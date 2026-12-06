@@ -78,6 +78,31 @@ async def system(user: User = Depends(get_current_user)):
     return await asyncio.to_thread(_system)
 
 
+def _stamp() -> str:
+    """A cheap "did anything change?" mark for the video lists: newest change time of every video's video.json and of
+    its status files (progress steps, render states, final render), plus how many there are. The pages ask every 2 s
+    and reload the full list only when it changes -- so a video Claude starts or changes shows at once."""
+    root = lib.videos_root()
+    newest, n = 0.0, 0
+    for pattern in ("*/*/video.json", "*/*/*/video.json"):
+        for f in root.glob(pattern):
+            if "_deleted" in f.parts or any(p.startswith(("_archive", "archive_")) for p in f.parts):
+                continue
+            n += 1
+            e = f.parent / "edit"
+            for g in (f, e / "progress.json", e / "renders.json", e / "full_render.json"):
+                try:
+                    newest = max(newest, g.stat().st_mtime)
+                except OSError:
+                    pass
+    return f"{n}-{newest:.3f}"
+
+
+@router.get("/stamp")
+async def stamp(user: User = Depends(get_current_user)):
+    return {"stamp": await asyncio.to_thread(_stamp)}
+
+
 @router.delete("/item")
 async def delete_folder(path: str, user: User = Depends(get_current_user)):
     """'Delete' a video project. Not a hard delete: the folder is moved into videos/_deleted/<Channel>/

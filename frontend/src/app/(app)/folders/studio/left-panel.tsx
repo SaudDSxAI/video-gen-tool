@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { fileUrl } from "@/lib/api";
-import { useSoundLibrary, type ImportItem, type LibrarySound, type ProgressStep } from "@/hooks/use-edit";
+import { useSoundLibrary, type ClaudeFile, type ImportItem, type LibrarySound, type ProgressStep } from "@/hooks/use-edit";
 import type { Media, TextStyle } from "./model";
 import { EFFECTS, FILTERS, TRANSITIONS, cssColor, textCss } from "./look";
 import { fmtShort, probeDuration, useThumbs } from "./media";
@@ -82,12 +82,12 @@ function SoundRow({ k, name, url, drag, sub, playing, listen, onAdd }: {
   );
 }
 
-function MediaTile({ it, url, onAdd }: { it: ImportItem; url: string; onAdd: () => void }) {
+function MediaTile({ it, url, onAdd, drag }: { it: { name: string; media: Media; dur?: number | null; src?: string }; url: string; onAdd: () => void; drag?: DragItem }) {
   const thumbs = useThumbs(it.media === "video" ? url : null);
   const [dur, setDur] = useState<number | null>(it.dur ?? null);
   useEffect(() => { if (it.media !== "image") probeDuration(url, it.media).then((d) => setDur(d.dur)); }, [url, it.media]);
   return (
-    <DragTile item={{ kind: "file", src: it.src, media: it.media, name: it.name }} onAdd={onAdd} title={it.name}>
+    <DragTile item={drag ?? { kind: "file", src: it.src ?? "", media: it.media, name: it.name }} onAdd={onAdd} title={it.name}>
       <div className="relative aspect-square overflow-hidden rounded-[4px] bg-black/40">
         {it.media === "image" && <img src={url} alt="" className="h-full w-full object-cover" draggable={false} />}
         {it.media === "video" && thumbs?.urls[0] && <img src={thumbs.urls[Math.min(1, thumbs.urls.length - 1)]} alt="" className="h-full w-full object-cover" draggable={false} />}
@@ -99,8 +99,16 @@ function MediaTile({ it, url, onAdd }: { it: ImportItem; url: string; onAdd: () 
   );
 }
 
+/** a "From Claude" file: drag item + preview URL (studio/public files are copied into the video when used) */
+function claudeItem(f: ClaudeFile, urlOf: (src: string) => string): { drag: DragItem; url: string } {
+  if (f.src) return { drag: { kind: "file", src: f.src, media: f.media, name: f.name }, url: urlOf(f.src) };
+  const file = f.file ?? "";
+  return { drag: { kind: "library", file, name: f.name }, url: fileUrl(`/studio-files/${file.split("/").map(encodeURIComponent).join("/")}`) };
+}
+
 export function LeftPanel(p: {
   imports: ImportItem[];
+  claudeFiles?: ClaudeFile[];
   urlOf: (src: string) => string;
   onImportFiles: (files: File[]) => void;
   importing: boolean;
@@ -110,8 +118,10 @@ export function LeftPanel(p: {
   steps: ProgressStep[];
   stepPick: string | null;
   onPickStep: (id: string) => void;
+  /** tab shown first: Progress while Claude is still building the video (nothing on the timeline yet) */
+  startTab?: "media" | "progress";
 }) {
-  const [tab, setTab] = useState<Tab>("media");
+  const [tab, setTab] = useState<Tab>(p.startTab ?? "media");
   const [sub, setSub] = useState<Record<string, string>>({});
   const [q, setQ] = useState("");
   const [over, setOver] = useState(false);
@@ -124,7 +134,14 @@ export function LeftPanel(p: {
   const setSubOf = (t: Tab, v: string) => setSub((s) => ({ ...s, [t]: v }));
   const media = p.imports.filter((i) => i.media !== "audio");
   const sounds = p.imports.filter((i) => i.media === "audio");
-  const audioSub = subOf("audio", "music");
+  const fromClaude = p.claudeFiles ?? [];
+  const claudeMedia = fromClaude.filter((f) => f.media !== "audio");
+  const claudeSounds = fromClaude.filter((f) => f.media === "audio");
+  // first view of Media / Audio: Claude's files when there are some (and nothing imported yet)
+  const defMedia = claudeMedia.length && !media.length ? "claude" : "local";
+  const defAudio = claudeSounds.length ? "claude" : "music";
+  const audioSub = subOf("audio", defAudio);
+  const mediaSub = subOf("media", defMedia);
   const libList = useMemo(() => {
     const all = lib.data ?? [];
     const s = q.trim().toLowerCase();
@@ -149,8 +166,8 @@ export function LeftPanel(p: {
     ["progress", ListChecks, "Progress"],
   ];
   const subnav: Partial<Record<Tab, [string, string][]>> = {
-    media: [["local", "Local"]],
-    audio: [["music", "Music"], ["effects", "Sound effects"], ["imported", "Imported"]],
+    media: [["local", "Local"], ["claude", "From Claude"]],
+    audio: [["claude", "From Claude"], ["music", "Music"], ["effects", "Sound effects"], ["imported", "Imported"]],
     text: [["templates", "Text templates"]],
     stickers: STICKERS.map(([n]) => [n, n] as [string, string]),
     effects: [["video", "Video effects"]],
@@ -160,7 +177,7 @@ export function LeftPanel(p: {
     adjust: [["custom", "Custom"]],
   };
   const nav = subnav[tab];
-  const cur = nav ? subOf(tab, nav[0][0]) : "";
+  const cur = nav ? subOf(tab, tab === "media" ? defMedia : tab === "audio" ? defAudio : nav[0][0]) : "";
 
   const rowProps = { playing, listen, onAdd: p.onAdd };
 
@@ -187,7 +204,18 @@ export function LeftPanel(p: {
         <div className="min-h-0 flex-1 overflow-y-auto p-3" onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setOver(true); } }}
           onDragLeave={() => setOver(false)} onDrop={drop}>
 
-          {tab === "media" && (
+          {tab === "media" && mediaSub === "claude" && (
+            claudeMedia.length ? (
+              <div className="grid grid-cols-3 gap-2">
+                {claudeMedia.map((f) => {
+                  const c = claudeItem(f, p.urlOf);
+                  return <MediaTile key={f.src ?? f.file} it={f} url={c.url} drag={c.drag} onAdd={() => p.onAdd(c.drag)} />;
+                })}
+              </div>
+            ) : <p className="px-1 text-[12.5px] text-text-faint">Pictures and clips Claude makes for this video show here as soon as they exist. Drag one onto the timeline to use it.</p>
+          )}
+
+          {tab === "media" && mediaSub !== "claude" && (
             <div className={cn("flex min-h-full flex-col gap-3 rounded-[6px]", over && "outline-dashed outline-2 outline-accent")}>
               <button onClick={pick} disabled={p.importing} className="flex items-center justify-center gap-2 rounded-[6px] bg-white/[0.07] py-2.5 text-[13px] font-medium text-text hover:bg-white/10 disabled:opacity-50">
                 <Upload className="h-4 w-4" /> {p.importing ? "Importing…" : "Import"}
@@ -206,7 +234,15 @@ export function LeftPanel(p: {
 
           {tab === "audio" && (
             <div className="flex flex-col gap-1.5">
-              {audioSub === "imported" ? (
+              {audioSub === "claude" ? (
+                <>
+                  {claudeSounds.map((f) => {
+                    const c = claudeItem(f, p.urlOf);
+                    return <SoundRow key={f.src ?? f.file} {...rowProps} k={f.src ?? f.file ?? f.name} name={f.name} sub={f.group} url={c.url} drag={c.drag} />;
+                  })}
+                  {!claudeSounds.length && <p className="px-1 text-[12.5px] text-text-faint">The voice, music and sound effects Claude makes for this video show here as soon as they exist.</p>}
+                </>
+              ) : audioSub === "imported" ? (
                 <>
                   <button onClick={pick} disabled={p.importing} className="mb-1 flex items-center justify-center gap-1.5 rounded-[6px] bg-white/[0.07] py-2 text-[13px] text-text hover:bg-white/10"><Upload className="h-3.5 w-3.5" /> {p.importing ? "Importing…" : "Import"}</button>
                   {sounds.map((s) => <SoundRow key={s.src} {...rowProps} k={s.src} name={s.name} url={p.urlOf(s.src)} drag={{ kind: "file", src: s.src, media: "audio", name: s.name }} />)}

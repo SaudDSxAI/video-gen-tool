@@ -86,8 +86,9 @@ export function Stage({ tl, t, k, urlOf, refFor, selected, onPick, onHandle }: {
     );
     const pickable = !it.bg && !it.parked;
     const media = c.media === "image"
-      ? <img src={urlOf(c.src!)} alt="" draggable={false} style={it.inner} />
-      : <video ref={refFor(it.key)} src={urlOf(c.src!)} playsInline preload="auto" muted style={it.inner} />;
+      ? <img src={urlOf(c.src!) || undefined} alt="" draggable={false} style={it.inner} />
+      // no render yet (scenes still rendering): no src at all -- "" makes the browser fetch the page itself
+      : <video ref={refFor(it.key)} src={urlOf(c.src!) || undefined} playsInline preload="auto" muted style={it.inner} />;
     return [...acc, (
       <div key={it.key} data-clip={pickable ? c.id : undefined} style={{ ...it.box, cursor: pickable ? "move" : "default" }}
         onPointerDown={(e) => { if (pickable) onPick(c.id, e); }}>

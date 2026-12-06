@@ -261,8 +261,9 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
       case "transition": return null;
       default: {
         let src: string, name = it.name;
-        const media = it.kind === "file" ? it.media : "audio";
-        if (it.kind === "library") { const r = await libUse.mutateAsync(it.file); src = r.src; name = r.name; } else src = it.src;
+        let media = it.kind === "file" ? it.media : "audio";
+        // library sounds and Claude's studio/public files are copied into this video first (the answer says what it is)
+        if (it.kind === "library") { const r = await libUse.mutateAsync(it.file); src = r.src; name = r.name; media = r.media ?? media; } else src = it.src;
         const p = await probeDuration(urlOf(src), media);
         return { id: uid(), media, src, name, start: 0, dur: r3(p.dur), in: 0, srcDur: media === "image" ? undefined : r3(p.dur), mw: p.w, mh: p.h };
       }
@@ -844,6 +845,16 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
   const statusBad = !note && !busy && (saveState === "error" || offline);
   useEffect(() => { if (!note) return; const id = setTimeout(() => setNote(null), 5000); return () => clearTimeout(id); }, [note]);
   const empty = !tl.tracks.some((x) => x.clips.length);
+  // Claude's video is on the timeline but has no picture yet: say why instead of a black player
+  const pictureNote = (() => {
+    if (data.preview || data.full_render || !tl.tracks.some((t) => t.clips.some((c) => c.src === RENDER))) return null;
+    const sc = data.scenes ?? [];
+    const ready = sc.filter((s) => s.clip).length;
+    const failed = sc.find((s) => s.render?.state === "failed");
+    if (sc.some((s) => s.render?.state === "queued" || s.render?.state === "rendering")) return `Rendering the scenes… ${ready} of ${sc.length} ready`;
+    if (failed) return `Scene ${failed.id} could not be rendered. Open Renders (top right) to see why.`;
+    return "The scenes are built but not rendered yet. Claude renders them right after saving.";
+  })();
   const rulerStep = [0.5, 1, 2, 5, 10, 15, 30, 60].find((s) => s * pps >= 90) ?? 120;
   /** Export: save the newest edit first, then queue the render; say so if either step fails. */
   const doExport = async (o: ExportOptions) => {
@@ -947,9 +958,9 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
 
       {/* panels */}
       <div className="flex min-h-0 flex-1 gap-px bg-black">
-        <LeftPanel imports={data.imports ?? []} urlOf={urlOf} importing={doImport.isPending} onImportFiles={(fs) => void importFiles(fs)}
+        <LeftPanel imports={data.imports ?? []} claudeFiles={data.claude_files} urlOf={urlOf} importing={doImport.isPending} onImportFiles={(fs) => void importFiles(fs)}
           onAdd={(it) => void addAtPlayhead(it)} onCaptions={addCaptions} hasScript={!!data.map?.tracks?.voice?.length}
-          steps={steps} stepPick={curStep?.id ?? null} onPickStep={setLeftStep} />
+          steps={steps} stepPick={curStep?.id ?? null} onPickStep={setLeftStep} startTab={empty && steps.length ? "progress" : "media"} />
 
         <div className="flex min-w-0 flex-1 flex-col bg-bg-elevated">
           <div className="flex h-8 shrink-0 items-center justify-between border-b border-border px-3">
@@ -958,12 +969,23 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
           <div ref={stageBox} className="relative flex min-h-0 flex-1 items-center justify-center bg-[#101010]">
             {empty && steps.length > 0 && curStep ? (
               <div className="h-full w-full overflow-y-auto p-4"><StepDetail step={curStep} big /></div>
+            ) : empty && steps.length > 0 ? (
+              <div className="flex max-w-[340px] flex-col items-center gap-2 p-6 text-center">
+                <Loader2 className="h-6 w-6 animate-spin text-accent" />
+                <p className="text-[15px] font-medium text-text">Claude is setting up this video</p>
+                <p className="text-[13px] text-text-muted">Each step (facts, script, voice, scenes…) shows here the moment it is ready. The video itself appears on the timeline as soon as the first scenes are saved.</p>
+              </div>
             ) : (
               <div ref={stage} className="relative overflow-hidden bg-black shadow-[0_0_0_1px_rgba(255,255,255,0.06)]" style={{ width: fitW, height: (fitW * H) / W }}>
                 <LiveStage clock={clock} tl={tl} k={k} urlOf={urlOf} refFor={refFor} selected={sel} onPick={onPickStage} onHandle={onHandle} />
                 {empty && (
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-[13px] text-white/50">
                     <Plus className="h-6 w-6" />Import media on the left, then drag it onto the timeline.
+                  </div>
+                )}
+                {!empty && pictureNote && (
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-[13px] text-white/70">
+                    {pictureNote.startsWith("Rendering") && <Loader2 className="h-5 w-5 animate-spin" />}{pictureNote}
                   </div>
                 )}
               </div>

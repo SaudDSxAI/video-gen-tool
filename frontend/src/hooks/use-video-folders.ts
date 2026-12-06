@@ -1,12 +1,22 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, fileUrl } from "@/lib/api";
 import type { FolderPlaylist, FolderVideo, SystemStatus, VideoLibrary } from "@/types";
 
 /** Everything in the project's videos/ folder: playlists (with their videos) and standalone videos.
- *  Refreshes every 15 s, or every 3 s while something is rendering (`fast`), so progress moves. */
+ *  A tiny "did anything change?" check runs every 2 s (/video-folders/stamp) and reloads the list the moment Claude
+ *  creates or changes a video; the full list also refreshes every 30 s, or every 3 s while something renders (`fast`). */
 export function useVideoLibrary(fast = false) {
-  return useQuery<VideoLibrary>({ queryKey: ["video-folders"], queryFn: () => api.get<VideoLibrary>("/video-folders"), refetchInterval: fast ? 3000 : 15000 });
+  const qc = useQueryClient();
+  const { data: st } = useQuery<{ stamp: string }>({ queryKey: ["video-folders-stamp"], queryFn: () => api.get("/video-folders/stamp"), refetchInterval: 2000 });
+  const last = useRef<string | null>(null);
+  useEffect(() => {
+    if (!st?.stamp) return;
+    if (last.current !== null && last.current !== st.stamp) void qc.invalidateQueries({ queryKey: ["video-folders"] });
+    last.current = st.stamp;
+  }, [st?.stamp, qc]);
+  return useQuery<VideoLibrary>({ queryKey: ["video-folders"], queryFn: () => api.get<VideoLibrary>("/video-folders"), refetchInterval: fast ? 3000 : 30000 });
 }
 
 /** All videos once (playlists flattened, each path once). */
