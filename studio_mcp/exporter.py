@@ -19,7 +19,7 @@ import threading
 import time
 from pathlib import Path
 
-from common import PROJECT, STUDIO, edit_dir, read, scenes_cfg, video_dir, write
+from common import PROJECT, STUDIO, edit_dir, read, run_with_progress, scenes_cfg, video_dir, write
 
 # A stuck Remotion/ffmpeg render (bad GPU driver, an infinite loop in a composition) used to hang forever
 # and, because the worker that calls export() processes one job at a time, wedge every export behind it.
@@ -227,18 +227,16 @@ def _render_full(video: str, st: Path) -> Path:
     rem = scenes_cfg(video).get("remotion") or {}
     if not rem.get("entry") or not rem.get("comp"):
         raise RuntimeError("this video has no Remotion composition to render")
-    write(st, {"state": "rendering", "step": "Rendering the animation in full quality", "at": time.time()})
+    write(st, {"state": "rendering", "step": "Rendering the animation in full quality", "progress": 0, "at": time.time()})
     tmp = e / "render_full.rendering.mp4"
     npx = shutil.which("npx") or "npx"
     (e / "logs").mkdir(exist_ok=True)
-    with open(e / "logs" / "render_full.log", "w") as log:
-        try:
-            r = subprocess.run([npx, "remotion", "render", rem["entry"], rem["comp"], str(tmp), "--codec", "h264", "--crf", "18",
-                                "--gl=angle", "--concurrency", "4", "--log=error"], cwd=STUDIO, stdout=log, stderr=subprocess.STDOUT,
-                               timeout=RENDER_TIMEOUT_S)
-        except subprocess.TimeoutExpired:
-            raise RuntimeError(f"animation render timed out after {RENDER_TIMEOUT_S}s and was stopped")
-    if r.returncode != 0 or not tmp.exists():
+    code = run_with_progress([npx, "remotion", "render", rem["entry"], rem["comp"], str(tmp), "--codec", "h264", "--crf", "18",
+                              "--gl=angle", "--concurrency", "4"], STUDIO, e / "logs" / "render_full.log", st,
+                             "Step 1 of 2: rendering the animation", RENDER_TIMEOUT_S)
+    if code == -9:
+        raise RuntimeError(f"animation render timed out after {RENDER_TIMEOUT_S}s and was stopped")
+    if code != 0 or not tmp.exists():
         raise RuntimeError("animation render failed: " + (e / "logs" / "render_full.log").read_text(encoding="utf-8", errors="replace")[-400:])
     tmp.replace(rf)
     return rf
@@ -312,37 +310,15 @@ def _remotion(video: str, tl: dict, render_src: Path | None, out: Path, opts: di
     npx = shutil.which("npx") or "npx"
     crf = "14" if opts.get("quality") == "high" else "18"
     tmp = out.with_name(out.stem + ".rendering.mp4")
-    import re
     st = e / "full_render.json"
-    last = 0.0
-    timed_out = threading.Event()
-    with open(e / "logs" / "export_render.log", "w", encoding="utf-8") as log:
-        p = subprocess.Popen([npx, "remotion", "render", "src/studio_timeline_entry.ts", "StudioTimeline", str(tmp), f"--props={pf}",
+    code = run_with_progress([npx, "remotion", "render", "src/studio_timeline_entry.ts", "StudioTimeline", str(tmp), f"--props={pf}",
                               "--codec", "h264", "--crf", crf, "--gl=angle", "--concurrency", "4"],
-                             cwd=STUDIO, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
-                             encoding="utf-8", errors="replace")
-        # Watchdog: a hang with no output (the per-line loop below never times out on its own) still gets killed.
-        watchdog = threading.Timer(RENDER_TIMEOUT_S, lambda: (timed_out.set(), p.kill()))
-        watchdog.daemon = True
-        watchdog.start()
-        try:
-            for line in p.stdout or []:
-                m = re.search(r"(Rendered|Encoded) (\d+)/(\d+)", line)
-                if m:
-                    frac = int(m.group(2)) / max(1, int(m.group(3)))
-                    prog = frac * 0.9 if m.group(1) == "Rendered" else 0.9 + frac * 0.1
-                    if time.time() - last > 1.0:
-                        last = time.time()
-                        write(st, {"state": "rendering", "step": f"Rendering the final video {int(prog * 100)}%", "progress": round(prog, 3), "at": time.time()})
-                    continue
-                log.write(line)
-            r = p
-            r.wait()
-        finally:
-            watchdog.cancel()
-    if timed_out.is_set():
+                             STUDIO, e / "logs" / "export_render.log", st,
+                             "Rendering the final video" if not render_src else "Step 2 of 2: rendering the final video",
+                             RENDER_TIMEOUT_S)
+    if code == -9:
         raise RuntimeError(f"export render timed out after {RENDER_TIMEOUT_S}s and was stopped")
-    if r.returncode != 0 or not tmp.exists():
+    if code != 0 or not tmp.exists():
         raise RuntimeError("render failed: " + (e / "logs" / "export_render.log").read_text(encoding="utf-8", errors="replace")[-500:])
     tmp.replace(out)
 
@@ -379,10 +355,12 @@ def export(video: str) -> None:
                 raise RuntimeError("ffmpeg: " + r.stderr[-600:])
         write(st, {"state": "rendering", "step": "Filing the new version", "at": time.time()})
         tool = PROJECT / "tools" / "video.py"
-        f1 = subprocess.run([sys.executable, str(tool), "file", d.name, str(out)], capture_output=True, text=True, cwd=PROJECT)
+        # the full path inside videos/ ("Channel/NNN_slug"), not just the folder name: the same folder name in two
+        # channels used to file the export into the wrong video (or fail as ambiguous)
+        f1 = subprocess.run([sys.executable, str(tool), "file", video, str(out)], capture_output=True, text=True, cwd=PROJECT)
         if f1.returncode != 0:
             raise RuntimeError("video.py file: " + (f1.stderr or f1.stdout)[-400:])
-        f2 = subprocess.run([sys.executable, str(tool), "finish", d.name], capture_output=True, text=True, cwd=PROJECT)
+        f2 = subprocess.run([sys.executable, str(tool), "finish", video], capture_output=True, text=True, cwd=PROJECT)
         saved = [ln for ln in (f1.stdout + f2.stdout).splitlines() if ln.startswith(("saved:", "UPLOAD THIS"))]
         write(st, {"state": "done", "seconds": round(time.time() - t0), "file": saved[-1] if saved else None, "note": note,
                    "missing": missing or None, "log": (f1.stdout + f2.stdout)[-600:], "at": time.time()})

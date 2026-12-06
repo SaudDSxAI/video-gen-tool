@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 
-from common import STUDIO, edit_dir, scenes_cfg, set_render, video_dir, write
+from common import STUDIO, edit_dir, run_with_progress, scenes_cfg, set_render, video_dir, write
 
 
 def _log_tail(p, n: int) -> str:
@@ -112,15 +112,18 @@ def full_render(video: str) -> None:
         write(st, {"state": "failed", "error": msg, "errors": chk["errors"], "at": time.time()})
         sys.stderr.write(msg + "\n")
         sys.exit(1)
-    write(st, {"state": "rendering", "started": time.time(), "at": time.time()})
+    started = time.time()
+    write(st, {"state": "rendering", "step": "Starting the final render", "progress": 0, "started": started, "at": time.time()})
     t0 = time.time()
     (e / "logs").mkdir(parents=True, exist_ok=True)
-    with open(e / "logs" / "full_render.log", "w") as log:
-        r = subprocess.run(["bash", str(sh)], cwd=str(video_dir(video)), stdout=log, stderr=subprocess.STDOUT)
+    code = run_with_progress(["bash", str(sh)], video_dir(video), e / "logs" / "full_render.log", st,
+                             "Final render", 3 * 3600, extra={"started": started})
     tail = _log_tail(e / "logs" / "full_render.log", 600)
+    if code == -9:
+        tail = "stopped after 3 hours with no end\n" + tail
     note = None
     tracks_note = None
-    if r.returncode == 0:
+    if code == 0:
         note = remove_deleted_pieces(video)
         # Self-heal (4 Dec 2026): a final render can come from a new voice.wav / rebuilt scenes.json
         # that something upstream changed directly instead of through checkout/commit (which is what
@@ -138,9 +141,10 @@ def full_render(video: str) -> None:
                 tracks_note = "render is done, but: " + "; ".join(res["notes"])
         except (Exception, SystemExit) as exc:  # noqa: BLE001 -- the render itself still succeeded either way
             tracks_note = f"render is done, but the Studio timeline could not be refreshed: {exc}"
-    write(st, {"state": "done" if r.returncode == 0 else "failed", "seconds": round(time.time() - t0), "log": tail,
+    write(st, {"state": "done" if code == 0 else "failed", "seconds": round(time.time() - t0), "log": tail,
+               **({} if code == 0 else {"error": _reason(tail)}),
                "cut": note, "tracks_error": tracks_note, "at": time.time()})
-    if r.returncode != 0:      # so the app's render list shows "failed" with the reason, not "done"
+    if code != 0:              # so the app's render list shows "failed" with the reason, not "done"
         sys.stderr.write(_reason(tail) + "\n" + tail[-400:])
         sys.exit(1)
 
@@ -150,7 +154,17 @@ def _reason(log: str) -> str:
     if "Failed to launch the browser process" in log:
         return ("The hidden Chrome that draws the frames could not start. Usual cause: the app was started inside an "
                 "editor (e.g. Antigravity / VS Code terminal). Restart it from macOS Terminal or 'Start Video App.command'.")
-    return "The render stopped with an error (see the log)."
+    if "Could not find composition" in log or "No composition with the ID" in log:
+        return "Remotion could not find the composition id given in edit/scenes.json / render.sh (check the comp name and entry file)."
+    if "ENOENT" in log or ("404" in log and "staticFile" in log):
+        return "A file the composition loads is missing (see the log for its name). Run cli.py check."
+    if "Cannot find module" in log or "Could not resolve" in log:
+        return "The composition's code imports a file that does not exist (see the log). Fix the import, then render again."
+    if "ENOSPC" in log or "No space left" in log:
+        return "The Mac's disk is full: free some space, then render again."
+    if "stopped after 3 hours" in log:
+        return "The render ran for 3 hours without finishing and was stopped."
+    return "The render stopped with an error (the last lines of the log are below)."
 
 
 def deleted_ranges(video: str):

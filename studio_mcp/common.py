@@ -104,5 +104,39 @@ def set_render(video: str, scene_id: str, **data) -> None:
     write(f, r)
 
 
+def run_with_progress(cmd: list[str], cwd, log_path: Path, status_file: Path, label: str, timeout: float,
+                      extra: dict | None = None) -> int:
+    """Run a Remotion render (directly or through render.sh) and keep `status_file` showing REAL progress: Remotion's
+    "Rendered N/M" / "Encoded N/M" lines become "<label> 42%" with "progress" 0..1, at most once a second. Every other
+    line goes to log_path. Stops the whole run after `timeout` seconds. Returns the exit code (-9 on timeout)."""
+    import re
+    import subprocess
+    import threading
+    timed_out = threading.Event()
+    last = 0.0
+    with open(log_path, "w", encoding="utf-8") as log:
+        p = subprocess.Popen(cmd, cwd=str(cwd), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
+                             encoding="utf-8", errors="replace")
+        dog = threading.Timer(timeout, lambda: (timed_out.set(), p.kill()))
+        dog.daemon = True
+        dog.start()
+        try:
+            for line in p.stdout or []:
+                m = re.search(r"(Rendered|Encoded) (\d+)/(\d+)", line)
+                if m:
+                    frac = int(m.group(2)) / max(1, int(m.group(3)))
+                    prog = frac * 0.9 if m.group(1) == "Rendered" else 0.9 + frac * 0.1
+                    if time.time() - last > 1.0:
+                        last = time.time()
+                        write(status_file, {**(extra or {}), "state": "rendering", "step": f"{label} {int(prog * 100)}%",
+                                            "progress": round(prog, 3), "at": time.time()})
+                    continue
+                log.write(line)
+            p.wait()
+        finally:
+            dog.cancel()
+    return -9 if timed_out.is_set() else p.returncode
+
+
 def heartbeat(video: str | None, state: str) -> None:
     write(QUEUE / "_listening.json", {"at": time.time(), "video": video, "state": state})
