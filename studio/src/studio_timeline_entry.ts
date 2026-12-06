@@ -22,7 +22,9 @@ registerRoot(() => React.createElement(Composition, {
       fps: p.fps,
       width: even(W * p.scale),
       height: even(H * p.scale),
-      durationInFrames: Math.max(1, Math.ceil(duration(p.tl) * p.fps)),
+      // timeline times are kept to the millisecond: 467 frames = 15.567 s, and 15.567 * 30 = 467.01, so a plain
+      // ceil made one extra (black) frame. Rounding error is at most 0.0005 s * fps (0.03 frames at 60 fps).
+      durationInFrames: Math.max(1, Math.ceil(duration(p.tl) * p.fps - 0.05)),
     };
   },
 }));
