@@ -309,6 +309,8 @@ export interface FolderWork {
   final?: { state?: string | null; step?: string | null; progress?: number | null; error?: string | null; at?: number | null };
   scenes?: "rendering" | "failed";
   studio?: boolean;
+  /** a script job of the app's queue for this video (3D / parts renders; audit H) */
+  script?: { state?: string | null; label?: string | null; seconds?: number | null; error?: string | null; at?: number | null };
 }
 
 export interface SystemStatus {
@@ -316,6 +318,7 @@ export interface SystemStatus {
   problems: { level: "error" | "warning"; text: string; fix: string }[];
   claude_listening: boolean;
   queue: { jobs_waiting: number; renders_waiting: number; rendering: number };
+  script_running?: { name?: string | null; label?: string | null; video?: string | null; seconds?: number | null } | null;
 }
 
 export interface FolderPlaylist {

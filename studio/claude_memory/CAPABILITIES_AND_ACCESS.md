@@ -52,6 +52,10 @@ Write backend/claude_jobs/inbox/<name>.json -> results in backend/claude_jobs/ou
 - Labels Saud uses: S1.. (scenes), V1.. (voice), T1.. (text), FX1.. (sounds), M1/A1.. (music/background) -> edit/map.json + edit/scenes.json. Details: studio_mcp/SESSION_PROMPT.md and frontend/src/app/(app)/folders/studio/PLAN.md, model.ts.
 - edit/timeline.json is saved by the app with a "rev" check. I change edit/*.json ONLY via cli.py checkout -> commit.
 
+## Running scripts on the Mac (one queue; audit H, 7 Dec 2026)
+- Voice, pictures, 3D / parts renders, any project .sh: ALL through the app's job queue (backend/claude_jobs/inbox). Scripts: `cli.py run-script <video> <script.sh> --expect <file> [-- args]` (MCP run_script), then `cli.py job` / `jobs` / `job-stop`. `doctor` and `check --all` list what waits, runs and failed.
+- ~/Desktop/Projects/blender_helper is RETIRED (its folder is left as it was; nothing uses it). Never queue work there.
+
 ## App auto-start
 - The app starts by itself about 20 s after Saud logs in (LaunchAgent com.saud.videoapp -> start.sh). Turn off: bash tools/autostart/uninstall.sh. start.sh by hand still works any time.
 - Is the app running? `cli.py doctor` (reads edit_queue/_app_health.json, written every 15 s by the backend; also key checks every 10 min, tools, disk). tools/app_status.sh run from the cloud or device shell ALWAYS says not running (it cannot see the Mac's localhost): do not use it.

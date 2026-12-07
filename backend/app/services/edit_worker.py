@@ -114,6 +114,13 @@ async def _kill_tree(p: asyncio.subprocess.Process, grace: float = 5.0) -> None:
     """Stop the render and everything it started: SIGTERM to the process group, then SIGKILL to whatever is left."""
     if os.name != "posix":
         if p.returncode is None:
+            # the whole tree (Git's bash.exe starts a second bash; npx starts node): taskkill /T, then kill() as backup
+            try:
+                tk = await asyncio.create_subprocess_exec("taskkill", "/T", "/F", "/PID", str(p.pid),
+                                                          stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+                await asyncio.wait_for(tk.wait(), 15)
+            except (OSError, asyncio.TimeoutError):
+                pass
             try:
                 p.kill()
             except ProcessLookupError:

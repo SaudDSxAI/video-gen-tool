@@ -4,6 +4,7 @@ This is where every render, script, thumbnail and asset lives (see services/vide
 The files themselves are served by the /video-files mount in main.py.
 """
 import asyncio
+import logging
 import shutil
 import time
 
@@ -72,13 +73,31 @@ def _system() -> dict:
         bad(f"Something failed in the background ({p.get('where')}{times}, last at {when}): {p.get('text')}"
             + (f" — {p['error']}" if p.get("error") else ""),
             "Details are in logs/backend.log. If it keeps coming back, ask Claude to look at it.", "warning")
+    # the app's one job queue (audit H): a failed or stuck script / voice / picture job shows here, and the script
+    # running now shows under the list, so nothing runs on this computer that the app does not show
+    running = None
+    try:
+        jq = lib.job_queue()
+        for j in jq["failed"][-3:]:
+            when = time.strftime("%H:%M", time.localtime(j.get("finished") or 0))
+            bad(f"A job failed at {when}: {j.get('label') or j.get('script') or j.get('id')}"
+                + (f" ({j['video']})" if j.get("video") else "") + f" — {str(j.get('error') or '?')[:200]}",
+                "Ask Claude to look at it (cli.py jobs). Running it again clears this.", "warning")
+        r = jq["running"]
+        if r:
+            running = {"name": r.get("name"), "label": r.get("label"), "video": r.get("video"), "seconds": r.get("running_s")}
+            if r.get("running_s", 0) > float(r.get("timeout") or 3600) + 600:
+                bad(f"The job \"{r.get('label')}\" has run for {r['running_s'] // 60} min, past its time limit.",
+                    "It is probably stuck: ask Claude to stop it (cli.py job-stop).", "warning")
+    except Exception:  # noqa: BLE001 -- the health report above still stands
+        logging.getLogger("video_folders").warning("could not read the job queue", exc_info=True)
     try:
         hb = json.loads((q / "_listening.json").read_text(encoding="utf-8"))
         claude = time.time() - (hb.get("at") or 0) < 25
     except (OSError, ValueError):
         claude = False
     return {"ok": not any(p["level"] == "error" for p in problems), "problems": problems, "claude_listening": claude,
-            "queue": {k: h.get(k, 0) for k in ("jobs_waiting", "renders_waiting", "rendering")}}
+            "queue": {k: h.get(k, 0) for k in ("jobs_waiting", "renders_waiting", "rendering")}, "script_running": running}
 
 
 @router.get("/system")

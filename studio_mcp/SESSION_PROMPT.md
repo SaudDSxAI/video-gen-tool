@@ -42,6 +42,11 @@ Remotion build reading studio/public/<slug>/plan.json (TOTAL, clips, tokens) -> 
 checkout/commit (renders + tracks happen by themselves) -> `status` -> fixes (commit again) -> `final` -> Export in the app. Every command prints "ok" and plain-words "error"; fix the error it
 names before going on. Never write a per-video voice/align script.
 Never put a finished mp4 on the main track.
+ONE QUEUE (audit H, 7 Dec 2026): 3D / parts renders and any other .sh on the Mac go through the app's job queue:
+`cli.py run-script "<video>" "videos/<video>/3d/render_x.sh" --expect <file it must make> [--timeout 7200] [-- args]`
+(MCP run_script). It waits up to 9 min, then `cli.py job <video> <name>` until done; `cli.py jobs` = everything waiting /
+running / failed; `cli.py job-stop <name>` stops it. Saud sees it on Home and in the Studio's Renders list. Script must be a
+.sh inside the project (not backend/), args are separate words. Never blender_helper, never nohup / Terminal.
 The Mac folder does not allow deletes: never rely on rm / rmtree in scripts (overwrite or move instead).
 
 Timeline format (edit/timeline.json, v2, CapCut style -- frontend .../folders/studio/PLAN.md and model.ts):

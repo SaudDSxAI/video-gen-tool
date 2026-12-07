@@ -9,7 +9,7 @@ Full history until 2 Dec 2026 (reference only, never rules): studio/claude_memor
 - Tests: `python3 -m unittest discover -s tests -t tests -v` (stdlib only; ffmpeg tests skip without ffmpeg).
 - The Studio main track follows scenes.json on every save (project.follow_scenes); `cli.py commit` also builds the
   Voice/Music/Effects tracks, re-times scenes to the voice and renders changed scenes. Home polls /video-folders/stamp (2 s).
-- Background loops in the backend: claude_jobs (job drop folder: speech/images/transcribe/sfx/music/import/cost), edit_worker (renders from edit_queue/render_requests, writes edit/render_history.jsonl), library_sync.
+- Background loops in the backend: claude_jobs (job drop folder: speech/images/transcribe/sfx/music/import/cost), script_jobs (same inbox, "type": "script": runs a project .sh one at a time = 3D / parts renders; services/script_jobs.py; replaces blender_helper, audit H), edit_worker (renders from edit_queue/render_requests, writes edit/render_history.jsonl), library_sync.
 - Autostart: macOS LaunchAgent com.saud.videoapp runs start.sh at login (tools/autostart).
 - Secrets only in backend/.env (OPENAI_API_KEY, ELEVENLABS_API_KEY, ...). Never print them.
 
@@ -25,6 +25,7 @@ Full history until 2 Dec 2026 (reference only, never rules): studio/claude_memor
 - Every export / final render is checked (`verify_version`, stored in full_render.json "check"); `tools/video.py verify|faststart|posters`.
 - Background failures: edit_queue/_app_problems.json (services/problems.py), shown on Home.
 - `check` follows the composition's imports (missing fonts/images/sounds/packages) and refuses renders under 3 GB free.
+- One job queue (audit H): `cli.py run-script` / `job` / `jobs` / `job-stop`; finished jobs in backend/claude_jobs/jobs.jsonl; `video_library.job_queue()` = waiting / running / failed for doctor, check --all, Home (+ "Running for Claude" line) and the Studio's Renders list.
 - End-to-end test: `python3 tools/e2e_test.py` (fixture in tests/e2e + studio/src/e2e_test; no keys needed; `--real-voice`).
 
 ## Known loose ends

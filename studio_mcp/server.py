@@ -209,5 +209,45 @@ def sound_waves(video: str) -> dict:
     return _cli("waves", video, timeout=300)
 
 
+@mcp.tool()
+def run_script(video: str, script: str, args: list[str] | None = None, expect: list[str] | None = None,
+               label: str = "", timeout: int = 0, cwd: str = "", wait: int = 540) -> dict:
+    """Run a shell script (.sh inside the project, e.g. a video's 3d/render_*.sh) on the Mac THROUGH THE APP's job
+    queue (audit H: never blender_helper, never a loose nohup). video = path inside videos/ or "none".
+    expect = files the script must make (checked: exist, not empty, newer than the start). Waits up to `wait` s;
+    if still running, call job_status(video, name) later. Saud sees it on Home / Studio while it runs."""
+    a = ["run-script", video, script]
+    for f in expect or []:
+        a += ["--expect", f]
+    if label:
+        a += ["--label", label]
+    if timeout:
+        a += ["--timeout", str(timeout)]
+    if cwd:
+        a += ["--cwd", cwd]
+    a += ["--wait", str(max(0, min(wait, 900)))]
+    if args:
+        a += ["--", *args]
+    return _cli(*a, timeout=max(60, min(wait, 900)) + 60)
+
+
+@mcp.tool()
+def job_status(video: str, name: str) -> dict:
+    """One job of the app's queue (script, voice, image, 3D): waiting / running (seconds, log tail) / done / failed."""
+    return _cli("job", video, name)
+
+
+@mcp.tool()
+def list_jobs() -> dict:
+    """The app's whole job queue: waiting, running, failed in the last day, and the last 10 finished."""
+    return _cli("jobs")
+
+
+@mcp.tool()
+def stop_job(name: str) -> dict:
+    """Stop a waiting or running script job of the app's queue (the app kills it within a few seconds)."""
+    return _cli("job-stop", name)
+
+
 if __name__ == "__main__":
     mcp.run()

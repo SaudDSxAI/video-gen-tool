@@ -50,7 +50,17 @@ VOICE, SYNC, CHECKS (7 Dec 2026; see studio_mcp/voice.py and validate.py):
                                           can it final-render, can the Studio show it, stage marked vs what the files show)
   render-sh <video> [--entry src/x_entry.ts --comp Id]
                                        -> makes the video's render.sh from tools/render_template.sh (never replaces one).
-                                          commit and final make it by themselves once the composition is known."""
+                                          commit and final make it by themselves once the composition is known.
+
+SCRIPT JOBS: the app's ONE queue runs scripts on the Mac too (7 Dec 2026; replaces ~/Desktop/Projects/blender_helper):
+  run-script <video|none> <script.sh> [--expect FILE ...] [--label TEXT] [--timeout S] [--cwd DIR] [--wait S] [-- ARGS]
+                                       -> the app runs a project .sh (3D stills, parts renders, any build step) with bash,
+                                          own lane, one at a time; waits up to --wait (540 s) and reports state, log tail,
+                                          files. --expect = files it must write (the job fails without them). Scripts must
+                                          be inside the project, never in backend/. Shows live on Home and in the Studio.
+  job      <video|none> <name>         -> state / seconds / last log lines of one job
+  jobs                                 -> the whole queue: waiting, running, failed recently, last finished
+  job-stop <name>                      -> stop a running (or waiting) script job"""
 import json
 import secrets
 import sys
@@ -200,16 +210,23 @@ def work_report() -> dict:
         if age > 3 * 3600:
             problems.append(f"render {f.stem} has been running for {age / 3600:.1f} h: probably stuck "
                             "(stop it in the Studio, or restart the app)")
-    inbox = QUEUE.parent / "backend" / "claude_jobs" / "inbox"
-    for f in sorted(inbox.glob("*.json")) if inbox.exists() else []:
-        age = now - f.stat().st_mtime
-        if age > 900:
-            problems.append(f"job {f.stem} (voice / pictures / words) has waited {int(age // 60)} min without starting")
-    if not running:
+    lib = _lib()
+    # the app's one job queue (audit H): voice / pictures / 3D / script jobs -- nothing runs on the Mac unseen
+    jq = lib.job_queue(now)
+    run_s = jq["running"]
+    for w in jq["waiting"]:
+        # a script job waits its turn behind a running one: that is normal, only an idle wait is news
+        if w["waiting_s"] > 900 and not (w.get("type") == "script" and run_s):
+            problems.append(f"job {w['name']} ({w.get('label') or w.get('type') or 'job'}) has waited "
+                            f"{w['waiting_s'] // 60} min without starting (is the app running?)")
+    if run_s and run_s.get("running_s", 0) > float(run_s.get("timeout") or 3600) + 600:
+        problems.append(f"script job {run_s.get('name')} ({run_s.get('label')}) has run {run_s['running_s'] // 60} min, "
+                        f"past its time limit: probably stuck (cli.py job-stop {run_s.get('name')})")
+    if not running and not run_s:
         for p in _leftover_renders():
             problems.append(f"a render process is still running although nothing is rendering (D5): {p}")
-    failed = []
-    lib = _lib()
+    failed = [f"job {j.get('id')} ({j.get('label') or j.get('script')})" + (f" for {j['video']}" if j.get("video") else "")
+              + f" failed: {str(j.get('error') or '?')[:140]}" for j in jq["failed"]]
     for v in lib.iter_videos():
         if any(part.startswith("_") for part in Path(v.rel).parts):
             continue
@@ -232,6 +249,9 @@ def work_report() -> dict:
               for r in chk["rows"] if not r["ok"]]
     return {"ok": not (problems or failed or broken or background), "videos": chk["videos"],
             "broken_videos": broken, "failed_renders": failed, "stuck": problems, "background_failures": background,
+            "job_queue": {"waiting": len(jq["waiting"]), "running": (f"{run_s.get('name')} ({run_s.get('label')}, "
+                                                                     f"{run_s.get('running_s')} s)") if run_s else None,
+                          "failed": len(jq["failed"]), "see": "python3 studio_mcp/cli.py jobs"},
             "compositions_not_in_git": compositions_not_in_git(),
             "next": "python3 studio_mcp/cli.py check --all  (the fix command for every gap)" if broken else None}
 
@@ -472,7 +492,7 @@ def check_all() -> dict:
         rows.append(r)
     bad = [r["video"] for r in rows if not r["ok"]]
     return {"ok": not bad, "videos": len(rows), "broken": bad, "table": lib.reality_table(rows), "rows": rows,
-            "studio_src": studio_src_notes(lib)}
+            "studio_src": studio_src_notes(lib), "job_queue": lib.job_queue()}
 
 
 def studio_src_notes(lib) -> dict:
@@ -521,6 +541,150 @@ def _check(args):
     return out
 
 
+# ---------------------------------------------------------------- script jobs: the app's one queue (audit H, 7 Dec 2026)
+def _jobs_root() -> Path:
+    from common import PROJECT
+    return PROJECT / "backend" / "claude_jobs"
+
+
+def _job_folder(video: str | None, name: str) -> Path:
+    from common import VIDEOS
+    if video and video != "none":
+        real = VIDEOS / video / "jobs" / name
+        if real.exists():
+            return real
+    return _jobs_root() / "out" / name
+
+
+def _job_state(video: str | None, name: str) -> dict:
+    root = _jobs_root()
+    st = peek(_job_folder(video, name) / "status.json", {}) or {}
+    if not st and (root / "inbox" / f"{name}.json").exists():
+        st = {"state": "waiting"}
+    elif not st and not (root / "done" / f"{name}.json").exists():
+        st = {"state": "not found", "error": f"no job {name} (cli.py jobs lists the waiting, running and recent ones)"}
+    return st
+
+
+def _script_check(script: str) -> tuple[str | None, str | None]:
+    """(path inside the project, error) -- the same rules the app applies (services/script_jobs.py)."""
+    from common import PROJECT
+    p = Path(script)
+    p = (p if p.is_absolute() else PROJECT / p).resolve()
+    root = PROJECT.resolve()
+    if root not in p.parents:
+        return None, f"{script} is outside the project folder: put the script in the video's folder (e.g. 3d/) or studio/"
+    rel = p.relative_to(root)
+    if rel.parts[0] in ("backend", ".git", "node_modules") or any(x.startswith(".") for x in rel.parts):
+        return None, f"{script}: script jobs may not run files in backend/, .git, node_modules or hidden folders"
+    if p.suffix.lower() not in (".sh", ".bash"):
+        return None, f"{script} must be a .sh script (run it with bash)"
+    if not p.is_file():
+        return None, f"{rel.as_posix()} does not exist on the Mac's project folder"
+    return rel.as_posix(), None
+
+
+def _run_script(args):
+    """run-script <video|none> <script.sh> [--expect FILE ...] [--label TEXT] [--timeout S] [--cwd DIR] [--wait S]
+    [-- script args ...]: the Mac runs the script through the app's one job queue (3D / parts renders)."""
+    if len(args) < 2:
+        return {"ok": False, "error": "usage: run-script <video|none> <script.sh> [--expect f] [--label t] [--timeout s] "
+                                      "[--cwd dir] [--wait s] [-- args]"}
+    script_args = args[args.index("--") + 1:] if "--" in args else []
+    opts = args[:args.index("--")] if "--" in args else args
+    video, script = opts[0], opts[1]
+    rel, err = _script_check(script)
+    if err:
+        return {"ok": False, "error": err}
+    if video != "none":
+        try:
+            video_dir(video)
+        except ValueError as ex:
+            return {"ok": False, "error": str(ex)}
+    expect = [opts[i + 1] for i, x in enumerate(opts) if x == "--expect" and i + 1 < len(opts)]
+    label = _opt(opts, "--label") or Path(rel).stem
+    job = {"type": "script", "script": rel, "args": script_args, "label": label, "expect": expect,
+           "timeout": float(_opt(opts, "--timeout", 3600)), "created": time.time()}
+    if _opt(opts, "--cwd"):
+        job["cwd"] = _opt(opts, "--cwd")
+    if video != "none":
+        job["video"] = video
+    import re as _re
+    name = _re.sub(r"[^A-Za-z0-9_-]", "_", f"{Path(video).name if video != 'none' else 'project'}_script_"
+                   f"{datetime.now().strftime('%Y%m%d-%H%M%S')}_{secrets.token_hex(2)}")[:80]
+    inbox = _jobs_root() / "inbox"
+    inbox.mkdir(parents=True, exist_ok=True)
+    write(inbox / f"{name}.json", job)
+    wait = float(_opt(opts, "--wait", 540))
+    end = time.time() + wait
+    st: dict = {}
+    while time.time() < end:
+        st = _job_state(video, name)
+        if st.get("state") == "not found":       # picked up, its folder not made yet: still starting
+            st = {"state": "waiting"}
+        if st.get("state") in ("done", "failed"):
+            break
+        time.sleep(3)
+    return _job_report(video, name, st, started_here=True)
+
+
+def _job_report(video: str | None, name: str, st: dict, started_here: bool = False) -> dict:
+    f = _job_folder(video, name)
+    log_tail = ""
+    try:
+        txt = (f / "log.txt").read_text(encoding="utf-8", errors="replace")
+        log_tail = txt[-1500:]
+    except OSError:
+        pass
+    state = st.get("state") or "waiting"
+    out = {"ok": state == "done", "job": name, "state": state, "video": None if video == "none" else video,
+           "seconds": st.get("seconds"), "files": st.get("files"), "error": st.get("error"),
+           "log": (f / "log.txt").as_posix() if (f / "log.txt").exists() else None, "log_tail": log_tail or st.get("log_tail")}
+    if state in ("waiting", "running"):
+        out["ok"] = False
+        out["waiting"] = True
+        out["next"] = (f"still {state}: check with `python3 studio_mcp/cli.py job \"{video}\" {name}`; stop it with "
+                       f"`cli.py job-stop {name}`")
+        if state == "waiting" and started_here:
+            out.update(app_check())
+    return out
+
+
+def _job(args):
+    """job <video|none> <name>: state, seconds, files, the last lines it printed."""
+    if len(args) < 2:
+        return {"ok": False, "error": "usage: job <video|none> <job name>"}
+    return _job_report(args[0], args[1], _job_state(args[0], args[1]))
+
+
+def _jobs(_args=None):
+    """jobs: the app's one queue -- waiting, running, failed recently, and the last finished ones."""
+    lib = _lib()
+    q = lib.job_queue()
+    recent = []
+    try:
+        for ln in (_jobs_root() / "jobs.jsonl").read_text(encoding="utf-8").splitlines()[-10:]:
+            try:
+                h = json.loads(ln)
+                recent.append({k: h.get(k) for k in ("id", "kind", "label", "video", "state", "seconds", "error")})
+            except ValueError:
+                pass
+    except OSError:
+        pass
+    return {"ok": not q["failed"], **q, "last_finished": recent[::-1]}
+
+
+def _job_stop(args):
+    """job-stop <name>: the app stops that script job (its whole process group), or drops it if it has not started."""
+    if not args:
+        return {"ok": False, "error": "usage: job-stop <job name>"}
+    inbox = _jobs_root() / "inbox"
+    if not (inbox / f"{args[0]}.json").exists():
+        return {"ok": False, "error": f"no job {args[0]} is waiting or running (cli.py jobs lists them)"}
+    (inbox / f"{args[0]}.cancel").write_text(str(time.time()), encoding="utf-8")
+    return {"ok": True, "job": args[0], "note": "the app stops it within a few seconds; cli.py job shows the result"}
+
+
 def _new(args):
     title = args[0]; channel = args[args.index("--channel") + 1] if "--channel" in args else None
     if channel not in CH:
@@ -552,6 +716,10 @@ PROJECT_CMDS = {
     "resync": _resync,
     "check": _check,
     "render-sh": lambda a: _ensure_render_sh(a[0], _opt(a, "--entry"), _opt(a, "--comp")),
+    "run-script": _run_script,
+    "job": _job,
+    "jobs": _jobs,
+    "job-stop": _job_stop,
 }
 
 

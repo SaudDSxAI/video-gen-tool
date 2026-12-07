@@ -1548,8 +1548,66 @@ def _work_state(d: Path) -> dict | None:
             out["scenes"] = "failed"     # only when the newest scene render failed (old, fixed failures stay quiet)
     except (OSError, ValueError):
         pass
+    try:   # a script job of the app's queue for this video (audit H: 3D / parts renders), live while it runs
+        s = json.loads((e / "script_job.json").read_text(encoding="utf-8"))
+        if isinstance(s, dict) and s.get("state"):
+            out["script"] = {k: s.get(k) for k in ("state", "label", "seconds", "error", "at")}
+    except (OSError, ValueError):
+        pass
     out["studio"] = (e / "scenes.json").exists() or (e / "timeline.json").exists()
     return out
+
+
+JOBS_ROOT = PROJECT_ROOT / "backend" / "claude_jobs"
+
+
+def job_queue(now: float | None = None, failed_hours: float = 24) -> dict:
+    """The app's one job queue (audit H) in plain facts, for doctor, check --all and the Home page: jobs waiting
+    (with their age), the script job running now (and for how long), and jobs that failed recently. Reads only."""
+    now = now or time.time()
+    waiting = []
+    inbox = JOBS_ROOT / "inbox"
+    for f in sorted(inbox.glob("*.json")) if inbox.exists() else []:
+        try:
+            j = json.loads(f.read_text(encoding="utf-8"))
+            age = now - f.stat().st_mtime
+        except (OSError, ValueError):
+            continue
+        if isinstance(j, dict):
+            waiting.append({"name": f.stem, "type": j.get("type"), "video": j.get("video"), "label": j.get("label"),
+                            "waiting_s": round(age)})
+    running = None
+    try:
+        r = json.loads((JOBS_ROOT / "_running_script.json").read_text(encoding="utf-8"))
+        if isinstance(r, dict):
+            running = {**r, "running_s": round(now - (r.get("started") or now))}
+            waiting = [w for w in waiting if w["name"] != r.get("name")]
+    except (OSError, ValueError):
+        pass
+    failed, last_ok = [], {}
+    try:
+        lines = (JOBS_ROOT / "jobs.jsonl").read_text(encoding="utf-8").splitlines()[-300:]
+    except OSError:
+        lines = []
+    for ln in lines:
+        try:
+            h = json.loads(ln)
+        except ValueError:
+            continue
+        key = (h.get("video"), h.get("label") or h.get("script"))
+        if h.get("state") == "done":
+            last_ok[key] = h.get("finished") or 0
+        elif (h.get("state") == "failed" and now - (h.get("finished") or 0) < failed_hours * 3600
+              and not str(h.get("error") or "").startswith("stopped by request")):   # stopped on purpose: not news
+            failed.append(h)
+    # a failure that a later run of the same job fixed is history, not news
+    failed = [h for h in failed if last_ok.get((h.get("video"), h.get("label") or h.get("script")), 0) < (h.get("finished") or 0)]
+    newest: dict = {}                 # the same job failing three times is one problem: keep its newest failure
+    for h in failed:
+        newest[(h.get("video"), h.get("label") or h.get("script"))] = h
+    failed = sorted(newest.values(), key=lambda h: h.get("finished") or 0)
+    return {"waiting": waiting, "running": running,
+            "failed": [{k: h.get(k) for k in ("id", "label", "video", "script", "error", "finished")} for h in failed[-10:]]}
 
 
 def library_stamp() -> str:
@@ -1566,7 +1624,7 @@ def library_stamp() -> str:
             n += 1
             e = f.parent / "edit"
             for g in (f, f.parent, f.parent / "old", e / "progress.json", e / "renders.json", e / "full_render.json",
-                      e / "base_poster.jpg"):
+                      e / "base_poster.jpg", e / "script_job.json"):
                 try:
                     newest = max(newest, g.stat().st_mtime)
                 except OSError:

@@ -10,6 +10,14 @@ so they stay tracked until Saud removes them by hand.
   To bring them back: add `LEGACY_ROUTES=1` to `backend/.env` and restart the app.
   Their services (`claude_jobs`, `video_jobs`, `remotion_render`, storage) still run: Claude's job queue uses them.
 
+## Retired, left in place (audit H, 7 Dec 2026)
+- `~/Desktop/Projects/blender_helper/` (outside this repo, on the Mac): the bash loop over `queue/*.job` that ran the
+  3D / parts render scripts. Replaced by the app's own job queue: script jobs (`backend/app/services/script_jobs.py`,
+  `cli.py run-script` / MCP `run_script`), which the app shows on Home and in the Studio, and `doctor` / `check --all`
+  report. Nothing in the app, the rules or studio_mcp uses blender_helper any more. Its folder was NOT touched or
+  deleted (Saud's files). To retire it fully: stop its loop if it still runs (it is a bash loop started by hand or
+  at login; check with `ps aux | grep blender_helper`), then move or delete the folder yourself whenever you want.
+
 ## Not used, safe to remove when you want
 | What | Why it is dead |
 |---|---|

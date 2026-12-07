@@ -31,6 +31,10 @@ Job types (JSON):
   {"type": "eleven_music", "items": [{"name": "bed", "prompt": "...", "seconds": 170}]}   -> ElevenLabs instrumental music (mp3 per item)
   {"type": "inventory"}   -> inventory.json: music tracks (with mood labels), sound concepts, voices, palettes, videos count
   {"type": "build_sounds", "concepts": ["ui_pop", "..."]}   -> runs backend/tools/build_sound_library.py for those concepts (Freesound, CC0)
+  {"type": "script", "script": "videos/<Channel>/NNN_<slug>/3d/render_stills.sh", "args": [...], "video": "<Channel>/NNN_<slug>",
+   "label": "3D stills", "timeout": 3600, "expect": ["studio/public/<slug>/still_01.png"]}
+     -> runs a project .sh script on the Mac (3D / parts renders; replaces blender_helper). Own lane, one at a time.
+        Rules and live state: services/script_jobs.py. Claude: `cli.py run-script` / `job` / `jobs` / `job-stop`.
 
 status.json: {"state": "running" | "done" | "failed", "files": [...], "error": "..."}
 Nothing here is reachable from the web: the app only reads the folder on its own disk.
@@ -732,6 +736,8 @@ async def run_job(path: Path, key: str | None) -> None:
     folder = _job_folder(path, name)
     folder.mkdir(parents=True, exist_ok=True)
     _write_status(folder, state="running", files=[])
+    from time import time as _now
+    t0 = _now()
     try:
         job = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(job, dict):
@@ -770,17 +776,97 @@ async def run_job(path: Path, key: str | None) -> None:
             files = await _import_video(job, folder)
         elif kind == "images":
             files = await _images(job["items"], job, folder, key)
+        elif kind == "script":           # audit H: run a project script (3D / parts renders) through the app
+            from app.services import script_jobs
+            files = await script_jobs.run(job, folder, name)
         elif kind == "speech":
             raise ValueError(f"unknown speech provider {job.get('provider')!r} (use elevenlabs, or openai only after Saud says yes)")
         else:
             raise ValueError(f"unknown job type: {kind!r}")
-        _write_status(folder, state="done", files=files, cost_usd=_job_cost(folder.name))
+        _write_status(folder, state="done", files=files, cost_usd=_job_cost(folder.name), seconds=round(_now() - t0, 1))
         log.info("job %s done: %d files", name, len(files))
     except Exception as exc:  # noqa: BLE001
-        log.warning("job %s failed: %s", name, exc)
-        _write_status(folder, state="failed", error=f"{type(exc).__name__}: {exc}")
+        # INFO, not WARNING: a failed job is shown once, as "A job failed" (jobs.jsonl -> Home / doctor; audit H), and
+        # not a second time as a "background failure"
+        log.info("job %s failed: %s", name, exc)
+        _write_status(folder, state="failed", error=f"{type(exc).__name__}: {exc}", seconds=round(_now() - t0, 1),
+                      files=["log.txt"] if (folder / "log.txt").exists() else [])
+    _job_line(path, name, folder)
     DONE.mkdir(parents=True, exist_ok=True)
     shutil.move(str(path), str(DONE / path.name))
+
+
+def _job_line(path: Path, name: str, folder: Path) -> None:
+    """One line per finished job in claude_jobs/jobs.jsonl (doctor / check --all / Home read it; audit H). Script jobs
+    write their own, richer line."""
+    import time
+    try:
+        job = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(job, dict) or job.get("type") == "script":
+            return
+        st = json.loads((folder / "status.json").read_text(encoding="utf-8"))
+        with open(ROOT / "jobs.jsonl", "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"id": name, "kind": job.get("type"), "label": job.get("label") or job.get("type"),
+                                 "video": job.get("video"), "state": st.get("state"), "error": st.get("error"),
+                                 "queued": job.get("created"), "finished": time.time()}, ensure_ascii=False) + "\n")
+    except (OSError, ValueError):
+        log.warning("job %s: could not write its line in jobs.jsonl", name, exc_info=True)
+
+
+def _is_script(p: Path) -> bool:
+    """Script jobs run in their own lane (run_scripts): a 30-minute render must not hold up voice or picture jobs."""
+    try:
+        return json.loads(p.read_text(encoding="utf-8")).get("type") == "script"
+    except (OSError, ValueError, AttributeError):
+        return False          # unreadable: the main lane reports it
+
+
+async def run_scripts() -> None:
+    """The script lane of the same queue (audit H): script jobs from the inbox, one at a time, in order."""
+    import time
+    from app.services import script_jobs
+    INBOX.mkdir(parents=True, exist_ok=True)
+    while True:
+        try:
+            for p in sorted(INBOX.glob("*.json")):
+                if str(p) in _STUCK or not _is_script(p):
+                    continue
+                try:
+                    if p.stat().st_mtime > time.time() - 1:   # still being written
+                        continue
+                except FileNotFoundError:
+                    continue
+                name = _safe(p.stem)
+                folder = _job_folder(p, name)
+                cancel = INBOX / f"{p.stem}.cancel"
+                if cancel.exists():            # stopped before it started (cli.py job-stop)
+                    _write_status(folder, state="failed", error="stopped by request before it started", files=[])
+                    _give_up(p, "stopped by request before it started")
+                    cancel.unlink(missing_ok=True)
+                    continue
+                if script_jobs.interrupted(folder):
+                    # the app was killed while this ran: record it, never start a long render again by itself
+                    _write_status(folder, state="failed", error=script_jobs.STOPPED_MSG, files=["log.txt"])
+                    script_jobs.record_interrupted(p, name)
+                    _give_up(p, script_jobs.STOPPED_MSG)
+                    continue
+                try:
+                    await run_job(p, None)
+                except asyncio.CancelledError:
+                    try:                       # app stopping: the script was stopped and recorded; do not run it again
+                        DONE.mkdir(parents=True, exist_ok=True)
+                        shutil.move(str(p), str(DONE / p.name))
+                    except OSError:
+                        pass
+                    raise
+                except Exception as exc:  # noqa: BLE001
+                    log.warning("script job %s crashed", p.name, exc_info=True)
+                    _give_up(p, f"{type(exc).__name__}: {exc}")
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001
+            log.warning("script jobs loop error", exc_info=True)
+        await asyncio.sleep(POLL_SECONDS)
 
 
 _STUCK: set[str] = set()   # job files that failed AND could not be moved out of the inbox: skipped, so the queue goes on
@@ -811,7 +897,7 @@ async def run() -> None:
         try:
             key = get_settings().OPENAI_API_KEY   # only OpenAI jobs need it (checked per job in run_job)
             for p in sorted(INBOX.glob("*.json")):
-                if str(p) in _STUCK:
+                if str(p) in _STUCK or _is_script(p):         # script jobs: their own lane (run_scripts)
                     continue
                 try:
                     if p.stat().st_mtime > time.time() - 1:   # still being written
