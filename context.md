@@ -1,4 +1,4 @@
-# App state (short). Keep this page short and current. Last updated: 2026-12-06
+# App state (short). Keep this page short and current. Last updated: 2026-12-07
 
 Full history until 2 Dec 2026 (reference only, never rules): studio/claude_memory/archive_2026-12-02/project_root/context_full_history_until_2026-12-02.md
 
@@ -19,8 +19,17 @@ Full history until 2 Dec 2026 (reference only, never rules): studio/claude_memor
 - Claude's tools: studio_mcp/cli.py (and studio_mcp/server.py = same tools as MCP for desktop-app chats).
 - Voice: ElevenLabs by default (channel voice), cached per identical line; never auto-switch to OpenAI. Since 6 Dec: one shared tool, `cli.py voice <video>` (studio_mcp/voice.py), then `project.resync` moves scenes with "voice_from"; `cli.py check` validates before renders.
 
+## Reality checks (7 Dec 2026, audit pass: docs/CHANGES_2026-12-07.md)
+- `video_library.reality(v)` = what a video really has + each gap with its fix command; `cli.py check --all` (table), `cli.py doctor` (+ work: broken videos, failed renders, stuck queue, background failures, compositions not in git).
+- A finished file always plays in the Studio without scenes.json (`studio_base`, pinned in edit/studio_base.json).
+- Every export / final render is checked (`verify_version`, stored in full_render.json "check"); `tools/video.py verify|faststart|posters`.
+- Background failures: edit_queue/_app_problems.json (services/problems.py), shown on Home.
+- `check` follows the composition's imports (missing fonts/images/sounds/packages) and refuses renders under 3 GB free.
+- End-to-end test: `python3 tools/e2e_test.py` (fixture in tests/e2e + studio/src/e2e_test; no keys needed; `--real-voice`).
+
 ## Known loose ends
 - Video 032 (regression) was started before the project fields: run `cli.py init` and set its real stage when continuing.
+- Audit items not done yet: B3 (general "inputs missing" refusal per step), C2/C3 (ElevenLabs 401 on the account check; no Whisper -> captions), C5 (compare voice copies), F3 (lock for video.json / plan.json between two Claude sessions).
 - frontend has older react-hooks (React Compiler) lint errors for the intentional "latest ref" pattern; build and tsc are clean.
 - 6 Dec 2026 second pass (A-D): docs/CHANGES_2026-12-06.md.
 - _to_delete/ holds old packages and a backup of backend/.env (has keys): Saud deletes it when happy.
