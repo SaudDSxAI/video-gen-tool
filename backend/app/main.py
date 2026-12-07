@@ -33,6 +33,7 @@ async def lifespan(_app: FastAPI):
     from app.services import claude_jobs, library_sync, edit_worker, app_health
     tasks += [
         asyncio.create_task(_supervised("claude_jobs", claude_jobs.run)),
+        asyncio.create_task(_supervised("script_jobs", claude_jobs.run_scripts)),   # same queue, script lane (audit H)
         asyncio.create_task(_supervised("render_sweep", _file_loose_renders)),
         asyncio.create_task(_supervised("library_sync", library_sync.run)),   # every video in videos/ shows up in the app, and plays locally
         asyncio.create_task(_supervised("edit_worker", edit_worker.run)),     # Studio page: renders scene clips asked for by Claude
