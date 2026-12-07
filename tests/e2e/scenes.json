@@ -1,0 +1,17 @@
+{
+ "remotion": {
+  "entry": "src/e2e_test_entry.ts",
+  "comp": "E2ETest",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "public": "e2e_test",
+  "audio": [
+   {"kind": "voice", "file": "e2e_test/voice.wav", "gain": 1, "start": 0, "fadeIn": 0, "fadeOut": 0, "name": "Voice"}
+  ]
+ },
+ "scenes": [
+  {"id": "s01", "title": "Hook", "from": 0, "to": 60, "voice_from": "p01s01"},
+  {"id": "s02", "title": "Body", "from": 61, "to": 120, "voice_from": "p02s01"}
+ ]
+}
