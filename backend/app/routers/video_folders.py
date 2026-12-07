@@ -82,20 +82,7 @@ def _stamp() -> str:
     """A cheap "did anything change?" mark for the video lists: newest change time of every video's video.json and of
     its status files (progress steps, render states, final render), plus how many there are. The pages ask every 2 s
     and reload the full list only when it changes -- so a video Claude starts or changes shows at once."""
-    root = lib.videos_root()
-    newest, n = 0.0, 0
-    for pattern in ("*/*/video.json", "*/*/*/video.json"):
-        for f in root.glob(pattern):
-            if "_deleted" in f.parts or any(p.startswith(("_archive", "archive_")) for p in f.parts):
-                continue
-            n += 1
-            e = f.parent / "edit"
-            for g in (f, e / "progress.json", e / "renders.json", e / "full_render.json"):
-                try:
-                    newest = max(newest, g.stat().st_mtime)
-                except OSError:
-                    pass
-    return f"{n}-{newest:.3f}"
+    return lib.library_stamp()     # also sees files copied into a folder by hand (the folder's own change time)
 
 
 @router.get("/stamp")

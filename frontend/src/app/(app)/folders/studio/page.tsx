@@ -840,7 +840,11 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
   const final = data.final;
   const exporting = final?.state === "queued" || final?.state === "rendering";   // Export or Claude's final render: one at a time
   const finalWhat = final?.kind === "final" ? "Final render" : "Export";
-  const finalNote = [final?.note, final?.cut, final?.tracks_error].filter(Boolean).join("\n") || null;
+  const checkProblems = final?.check?.ok === false ? (final.check.problems ?? []) : [];
+  const finalNote = [final?.note, final?.cut, final?.tracks_error,
+    checkProblems.length ? `The finished file was checked and has ${checkProblems.length === 1 ? "a problem" : `${checkProblems.length} problems`}:\n` + checkProblems.map((p) => `• ${p}`).join("\n") : null,
+  ].filter(Boolean).join("\n") || null;
+  const doneLabel = finalWhat === "Export" ? "Exported" : "Final render done";
   const status = note ?? busy ?? (saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : offline ? "Reconnecting to the app…" : savedAt ? "Saved" : "");
   const statusBad = !note && !busy && (saveState === "error" || offline);
   useEffect(() => { if (!note) return; const id = setTimeout(() => setNote(null), 5000); return () => clearTimeout(id); }, [note]);
@@ -919,8 +923,9 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
             <Loader2 className="h-3 w-3 animate-spin" /> Updating audio…</span>}
           {final?.state === "done" && !exporting && (finalNote
             ? <button onClick={() => setErrOpen((o) => !o)} className="text-[12px] text-warning underline-offset-2 hover:underline" title="Show the notes">
-                {finalWhat === "Export" ? "Exported" : "Final render done"}, with notes</button>
-            : <span className="text-[12px] text-success" title={final.file ?? ""}>{finalWhat === "Export" ? "Exported ✓" : "Final render done ✓"}</span>)}
+                {doneLabel}{checkProblems.length ? ` — ${checkProblems.length} problem${checkProblems.length === 1 ? "" : "s"}` : ", with notes"}</button>
+            : <span className="text-[12px] text-success" title={final.check?.ok ? `The finished file was checked: length, sound, size, frame rate, no black start or end. ${final.file ?? ""}` : final.file ?? ""}>
+                {doneLabel}{final.check?.ok ? " — checked ✓" : " ✓"}</span>)}
           {final?.state === "failed" && !exporting && (
             <button onClick={() => setErrOpen((o) => !o)} className="max-w-[20vw] truncate text-[12px] text-danger underline-offset-2 hover:underline"
               title="Show why">{finalWhat} failed — why?</button>

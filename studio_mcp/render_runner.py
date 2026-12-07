@@ -163,9 +163,24 @@ def full_render(video: str) -> None:
                 tracks_note = "render is done, but: " + "; ".join(res["notes"])
         except (Exception, SystemExit) as exc:  # noqa: BLE001 -- the render itself still succeeded either way
             tracks_note = f"render is done, but the Studio timeline could not be refreshed: {exc}"
+    chk = None
+    if code == 0:
+        # audit E1: look at the finished file before saying "done" (length vs the scenes, sound, size, fps, black,
+        # upload copy). A failed check does not undo the render; it is shown as "Final render — N problems".
+        write(st, {"kind": "final", "state": "rendering", "step": "Checking the finished file", "progress": 1,
+                   "started": started, "at": time.time()})
+        try:
+            from common import library
+            lib = library()
+            vf = lib.VideoFolder(video_dir(video))
+            chk = lib.verify_version(vf, None, **lib.expect_final(vf))
+            chk["summary"] = lib.check_summary(chk)
+        except Exception as exc:  # noqa: BLE001
+            chk = {"ok": False, "problems": [f"the finished file could not be checked ({type(exc).__name__}: {exc})"],
+                   "summary": "not checked"}
     write(st, {"kind": "final", "state": "done" if code == 0 else "failed", "seconds": round(time.time() - t0), "log": tail,
                **({} if code == 0 else {"error": _reason(tail)}),
-               "cut": note, "tracks_error": tracks_note, "at": time.time()})
+               "cut": note, "tracks_error": tracks_note, "check": chk, "at": time.time()})
     if code != 0:              # so the app's render list shows "failed" with the reason, not "done"
         sys.stderr.write(_reason(tail) + "\n" + tail[-400:])
         sys.exit(1)

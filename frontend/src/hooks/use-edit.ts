@@ -40,7 +40,9 @@ export type EditState = {
   wave: { duration: number; peaks: number[] } | null;
   /** edit/full_render.json: the Studio's Export ("export") or Claude's final render ("final"); old files have no kind */
   final: { kind?: "export" | "final"; state: string; step?: string; error?: string; file?: string; seconds?: number; at?: number; progress?: number;
-    note?: string | null; missing?: string[] | null; cut?: string | null; tracks_error?: string | null } | null;
+    note?: string | null; missing?: string[] | null; cut?: string | null; tracks_error?: string | null;
+    /** the finished file, checked (length, sound, size, fps, black, upload copy) */
+    check?: { ok: boolean; problems?: string[]; summary?: string; file?: string } | null } | null;
   timeline: Timeline;
   frames: { fps: number; count: number; cols: number; rows: number; w: number; h: number; url: string; v: number } | null;
   progress: { steps: ProgressStep[] }; preview_mtime: number | null; full_render: string | null; assets_v: number;

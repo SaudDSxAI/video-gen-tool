@@ -25,7 +25,14 @@ Run from anywhere:   python3 "tools/video.py" <command> ...
   latest <video>                         print the one file to upload (newest version)
   rename-files [video] [--dry]   old names <slug>_v03_x -> v03_<slug>_x
   check [video]                          health check of the whole library or one video (one folder per video,
-                                         channel set, no stray folders, no loose renders); exit code 1 on FAIL
+                                         channel set, no stray folders, no loose renders) + what each video really
+                                         has and the command that fixes each gap; exit code 1 on FAIL
+  faststart [video]                      MP4s whose index is at the end (slow to start in a browser) get a fast-start
+                                         copy under the same name; originals kept in old/before_faststart/
+  posters [video]                        a still picture for every version that has none
+  verify <video> [--version N] [--seconds S] [--json]
+                                         is the finished file good? length, sound, loudness, size, fps, black
+                                         start/end, upload copy (-14 LUFS, fast start); exit code 1 on a problem
 
 <video> is the folder name (slug), "playlist/slug", an old render name listed in the video's aliases,
 or an app video id.
@@ -258,6 +265,49 @@ def cmd_check(a) -> None:
     sys.exit(1 if fails else 0)
 
 
+def cmd_verify(a) -> None:
+    """Is the finished file really good? Length (vs the scenes, or --seconds), sound, size, fps, black start/end,
+    upload copy loudness and fast start. Exit code 1 when there is a problem."""
+    import json
+    v = _get(a.video)
+    expect = lib.expect_final(v)
+    if a.seconds:
+        expect["seconds"] = a.seconds
+    r = lib.verify_version(v, a.version, **expect)
+    r["expected"] = expect
+    if a.json:
+        print(json.dumps(r, indent=1))
+    else:
+        print(f"{v.rel} v{(r.get('version') or 0):02d}: " + lib.check_summary(r).replace("; ", "\n  - ").replace(": ", ":\n  - ", 1)
+              if not r["ok"] else f"{v.rel} v{r['version']:02d}: checked, no problems")
+        f = r.get("facts") or {}
+        if f:
+            print(f"  {f.get('duration') or 0:.2f} s, {f.get('width')}x{f.get('height')}, {f.get('fps')} fps, "
+                  f"sound {'yes' if f.get('audio') else 'NO'}, loudness {f.get('loudness_lufs')} LUFS, {f.get('size_mb')} MB")
+    sys.exit(0 if r["ok"] else 1)
+
+
+def cmd_faststart(a) -> None:
+    """Every MP4 at the top of the video's folder with its index at the end gets a fast-start copy under the same name
+    (plays at once in a browser). The originals are kept in old/before_faststart/ (nothing is deleted)."""
+    vids = [_get(a.video)] if a.video else list(lib.iter_videos())
+    done = 0
+    for v in vids:
+        for r in lib.fix_faststart(v):
+            done += 1
+            print(f"{v.rel}: {r['file']} -> " + (f"fast start (original kept in {r['original_kept']})" if r["ok"] else r["error"]))
+    print("nothing to fix: every file already starts at once" if not done else f"{done} file(s) handled")
+
+
+def cmd_posters(a) -> None:
+    """A still picture for every version that has none (and edit/base_poster.jpg for a hand-named file only)."""
+    vids = [_get(a.video)] if a.video else list(lib.iter_videos())
+    made = [p for v in vids for p in lib.ensure_posters(v)]
+    for p in made:
+        print(f"made {p.relative_to(lib.videos_root()).as_posix()}")
+    print(f"{len(made)} poster(s) made")
+
+
 def cmd_finish(a) -> None:
     v = _get(a.video)
     vers = v.versions()
@@ -310,6 +360,10 @@ def main() -> None:
     for nm in ("tidy", "latest", "finish"):
         p = sub.add_parser(nm); p.add_argument("video")
     p = sub.add_parser("check"); p.add_argument("video", nargs="?")
+    for nm in ("faststart", "posters"):
+        p = sub.add_parser(nm); p.add_argument("video", nargs="?")
+    p = sub.add_parser("verify"); p.add_argument("video"); p.add_argument("--version", type=int)
+    p.add_argument("--seconds", type=float); p.add_argument("--json", action="store_true")
     p = sub.add_parser("rename-files"); p.add_argument("video", nargs="?"); p.add_argument("--dry", action="store_true")
     p = sub.add_parser("sweep"); p.add_argument("folder", nargs="?"); p.add_argument("--min-age", type=float, default=15.0)
     a = ap.parse_args(argv)

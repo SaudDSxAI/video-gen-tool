@@ -223,15 +223,43 @@ async def warm_cache_once(limit: int = 3) -> int:
     return done
 
 
-async def run() -> None:
-    while True:
+CHECK_EVERY = 2  # seconds between cheap "did anything change?" looks (lib.library_stamp)
+
+
+def _posters_all() -> int:
+    """A picture for every version of every video, whatever filed it (audit A3). Cheap when nothing is missing."""
+    made = 0
+    for v in lib.iter_videos():
         try:
-            res = await sync_once()
-            if any(res.values()):
-                log.info("library sync: %s", res)
-            await warm_cache_once()
+            made += len(lib.ensure_posters(v))
+        except Exception:  # noqa: BLE001 -- one bad folder must not stop the others; logged, retried on its next change
+            log.warning("could not make a poster for %s", v.rel, exc_info=True)
+    return made
+
+
+async def run() -> None:
+    """Audit A2 (6 Dec 2026): files used to appear up to 30 s late. Now the library is looked at every 2 s (one stat
+    per folder) and synced the moment anything changed -- a version filed by the app, a render, a file Saud copied in by
+    hand. The full pass still runs every INTERVAL seconds as a safety net."""
+    last_stamp, last_full = None, 0.0
+    loop = asyncio.get_running_loop()
+    while True:
+        stamp = last_stamp
+        try:
+            stamp = await asyncio.to_thread(lib.library_stamp)
+            if stamp != last_stamp or loop.time() - last_full >= INTERVAL:
+                made = await asyncio.to_thread(_posters_all)
+                res = await sync_once()
+                if made:
+                    res["posters"] = made
+                if any(res.values()):
+                    log.info("library sync: %s", res)
+                await warm_cache_once()
+                # posters change the folder's time: take the stamp AFTER the work, so it does not run twice
+                last_stamp, last_full = await asyncio.to_thread(lib.library_stamp), loop.time()
         except asyncio.CancelledError:
             raise
         except Exception:  # noqa: BLE001
             log.warning("library sync failed", exc_info=True)
-        await asyncio.sleep(INTERVAL)
+            last_stamp, last_full = stamp, loop.time()   # a failing pass waits for the next change or INTERVAL, never spins
+        await asyncio.sleep(CHECK_EVERY)

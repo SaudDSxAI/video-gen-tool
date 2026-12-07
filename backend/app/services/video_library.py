@@ -485,6 +485,8 @@ def add_version(v: VideoFolder, src: Path, *, kind: str | None = None, move: boo
         if version is not None and (v.path / v.file_name(version, kind, ext)).exists():
             raise FileExistsError(f"{v.file_name(version, kind, ext)} already exists")
         dest, n = _place(src, v.path, lambda k: v.file_name(k, kind, ext), start, move)
+        if mp4_faststart(dest) is False:
+            faststart_copy(dest, dest)      # index to the front (audit E2); same picture and sound, lossless
         data = v.manifest_for_update()
         entry = {"version": n, "file": dest.name, "kind": kind or "render", "source": source, "created": now_iso(),
                  "size_bytes": dest.stat().st_size}
@@ -548,14 +550,107 @@ def make_poster(v: VideoFolder, version: int, at: float | None = None) -> Path |
     dest = v.path / v.file_name(version, "poster", ".jpg")
     if dest.exists():
         return dest
+    return dest if _still(src, dest, at) else None
+
+
+_POSTER_FAILED: set[tuple[str, int]] = set()
+
+
+def ensure_posters(v: VideoFolder) -> list[Path]:
+    """A still for EVERY version that has a video but no poster or thumbnail, whatever path filed it (render, export,
+    hand-copied, loudness copy) -- audit A3: the bird feeder's v02 had none, so the app showed v01's picture. A video
+    with only a hand-named file gets edit/base_poster.jpg. A file ffmpeg cannot read is tried once per change."""
+    made: list[Path] = []
+    for n, kinds in v.versions().items():
+        if "poster" in kinds or "thumbnail" in kinds:
+            continue
+        src = kinds.get("video") or kinds.get("publish") or kinds.get("preview")
+        if src is None:
+            continue
+        key = (str(src), int(src.stat().st_mtime))
+        if key in _POSTER_FAILED:
+            continue
+        p = make_poster(v, n)
+        if p is not None:
+            made.append(p)
+        else:
+            _POSTER_FAILED.add(key)
+    if not v.versions():
+        loose = loose_videos(v)
+        if loose:
+            src, dest = loose[-1], v.path / "edit" / "base_poster.jpg"
+            key = (str(src), int(src.stat().st_mtime))
+            if key not in _POSTER_FAILED and (not dest.exists() or dest.stat().st_mtime < src.stat().st_mtime):
+                if _still(src, dest):
+                    made.append(dest)
+                else:
+                    _POSTER_FAILED.add(key)
+    return made
+
+
+def _still(src: Path, dest: Path, at: float | None = None) -> bool:
+    """One frame of src -> dest (jpg, at most 720 wide), written through a temp name (never half a picture)."""
     dur = probe_duration(src) or 2.0
-    t = at if at is not None else min(max(dur * 0.25, 0.5), dur - 0.1)
+    t = at if at is not None else min(max(dur * 0.25, 0.5), max(dur - 0.1, 0))
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(f".{dest.stem}.{os.getpid()}.tmp.jpg")
     try:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", str(src), "-frames:v", "1",
-                        "-vf", "scale='min(720,iw)':-2", "-q:v", "3", str(dest)], capture_output=True, timeout=120)
+                        "-vf", "scale='min(720,iw)':-2", "-q:v", "3", str(tmp)], capture_output=True, timeout=120)
+        if tmp.exists() and tmp.stat().st_size > 0:
+            os.replace(tmp, dest)
+            return True
     except (OSError, subprocess.SubprocessError):
-        return None
-    return dest if dest.exists() else None
+        pass
+    finally:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+    return False
+
+
+def faststart_copy(src: Path, dest: Path) -> bool:
+    """dest = src with the MP4 index (moov) moved to the front ("-movflags +faststart": the browser can start playing
+    at once; audit E2). Picture and sound are copied as they are. Written to a temp name, renamed on success."""
+    tmp = dest.with_name(f".{dest.stem}.{os.getpid()}.faststart{dest.suffix}")
+    try:
+        r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-map", "0", "-c", "copy",
+                            "-movflags", "+faststart", str(tmp)], capture_output=True, timeout=3600)
+        if r.returncode == 0 and tmp.exists() and tmp.stat().st_size > 0 and mp4_faststart(tmp):
+            os.replace(tmp, dest)
+            return True
+    except (OSError, subprocess.SubprocessError):
+        pass
+    finally:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+    return False
+
+
+def fix_faststart(v: VideoFolder) -> list[dict]:
+    """Every MP4 at the top of the folder (versions, upload copies, hand-named files) whose index is at the end gets a
+    fast-start copy under the same name. The original is KEPT in old/before_faststart/ (nothing is deleted; Saud may
+    remove those copies himself). Returns what was done, file by file."""
+    out = []
+    for f in sorted(v.path.iterdir()):
+        if not f.is_file() or f.name.startswith(".") or mp4_faststart(f) is not False:
+            continue
+        keep_dir = v.path / "old" / "before_faststart"
+        keep_dir.mkdir(parents=True, exist_ok=True)
+        keep = keep_dir / f.name
+        if keep.exists():
+            keep = keep_dir / f"{f.stem}__{time.strftime('%Y%m%d-%H%M%S')}{f.suffix}"
+        tmp = v.path / f".{f.stem}.faststart{f.suffix}"
+        if not faststart_copy(f, tmp):
+            out.append({"file": f.name, "ok": False, "error": "ffmpeg could not rewrite it (file left as it was)"})
+            continue
+        shutil.move(str(f), str(keep))          # the original goes to old/before_faststart/ ...
+        os.replace(tmp, f)                      # ... and the fast-start copy takes its name
+        out.append({"file": f.name, "ok": True, "original_kept": keep.relative_to(v.path).as_posix()})
+    return out
 
 
 def loudnorm(v: VideoFolder, version: int | None = None, target: float = -14.0, tp: float = -1.5) -> Path:
@@ -577,16 +672,22 @@ def loudnorm(v: VideoFolder, version: int | None = None, target: float = -14.0, 
         silent = True
     if j is None and "Stream #" in r.stderr and "Audio:" in r.stderr:
         raise RuntimeError("loudness measurement failed")
-    with tempfile.TemporaryDirectory(dir=v.path) as td:
+    # written in a hidden temp folder and only given its real name when complete (audit E3: a pass that failed half
+    # way must never leave a short file with the upload name). Every upload copy has its index at the front
+    # (-movflags +faststart, audit E2), so it starts playing at once in a browser.
+    with tempfile.TemporaryDirectory(dir=v.path, prefix=".publish-") as td:
         tmp = Path(td) / "publish.mp4"
         if silent:
             # no sound at all (or all muted): loudnorm cannot work with "-inf" -- the upload copy is the render as is
-            shutil.copyfile(src, tmp)
+            if not faststart_copy(src, tmp):
+                shutil.copyfile(src, tmp)
         else:
             af = (f"loudnorm=I={target}:TP={tp}:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
                   f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", af, "-c:v", "copy", "-c:a", "aac",
-                            "-b:a", "192k", "-ar", "48000", str(tmp)], check=True, timeout=3600)
+                            "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(tmp)], check=True, timeout=3600)
+        if not tmp.is_file() or tmp.stat().st_size == 0:
+            raise RuntimeError("the upload copy came out empty; nothing was filed")
         os.link(tmp, dest)          # fails (instead of replacing) if the name was taken meanwhile
     with _lock:
         data = v.manifest_for_update()
@@ -594,6 +695,8 @@ def loudnorm(v: VideoFolder, version: int | None = None, target: float = -14.0, 
                                                 "created": now_iso(), "size_bytes": dest.stat().st_size,
                                                 "loudness": f"{target} LUFS, TP {tp}"})
         v.save(data)
+    if version not in {n for n, k in v.versions().items() if "poster" in k or "thumbnail" in k}:
+        make_poster(v, version)          # audit A3: a picture for every version, whatever filed it
     return dest
 
 
@@ -957,6 +1060,134 @@ def media_duration(v: VideoFolder | None, f: Path) -> float | None:
     return dur
 
 
+def _ffmpeg_stderr(args: list[str], timeout: float = 600) -> str:
+    try:
+        return subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *args], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=timeout).stderr
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def loudness_lufs(f: Path) -> float | None:
+    """Integrated loudness (EBU R128) of the file's first sound track; -70 means silence. None = could not measure."""
+    err = _ffmpeg_stderr(["-i", str(f), "-map", "0:a:0", "-af", "ebur128=framelog=quiet", "-f", "null", "-"], timeout=1800)
+    m = re.findall(r"I:\s+(-?[\d.]+|-inf)\s+LUFS", err)
+    if not m:
+        return None
+    try:
+        return float(m[-1])
+    except ValueError:
+        return -70.0
+
+
+def black_seconds(f: Path, start: float | None = None, length: float = 3.0, from_end: bool = False) -> float:
+    """How many seconds of (almost) pure black there are in a window: the first `length` s, the last ones (from_end),
+    or from `start`. Used to catch a black start / end / middle."""
+    pre = ["-sseof", f"-{length}"] if from_end else ["-ss", f"{start or 0:.3f}", "-t", f"{length}"]
+    err = _ffmpeg_stderr([*pre, "-i", str(f), "-an", "-vf", "blackdetect=d=0.2:pix_th=0.10", "-f", "null", "-"], timeout=300)
+    return round(sum(float(x) for x in re.findall(r"black_duration:\s*([\d.]+)", err)), 2)
+
+
+def verify_file(f: Path, *, seconds: float | None = None, width: int | None = None, height: int | None = None,
+                fps: float | None = None, upload_copy: bool = False) -> dict:
+    """Is a finished file really good? (audit E1: only its length was ever read, so a black, silent, short or wrong-size
+    file was still "Exported"). Checks, in plain words: length within 1 s of what the video should be, a real sound
+    track that is not silent and not clipping, frame size and fps as set, no long black stretch at the start, end or
+    middle, and (upload copies) loudness near -14 LUFS and the index at the front (plays at once in a browser).
+    Returns {"ok", "problems": [...], "facts": {...}, "file"}. Needs ffmpeg/ffprobe; without them -> one problem."""
+    f = Path(f)
+    info = probe_video(f)
+    if not info:
+        return {"ok": False, "file": f.name, "facts": {},
+                "problems": [f"{f.name} could not be read as a video (is ffprobe installed, is the file complete?)"]}
+    facts: dict = {k: info.get(k) for k in ("duration", "width", "height", "fps", "audio")}
+    facts["size_mb"] = round(f.stat().st_size / 1e6, 1)
+    problems: list[str] = []
+    dur = info.get("duration") or 0.0
+    if seconds and abs(dur - seconds) > 1.0:
+        problems.append(f"it is {dur:.1f} s long, but the video should be {seconds:.1f} s")
+    if dur < 0.5:
+        problems.append(f"it is only {dur:.2f} s long")
+    if width and height and (abs((info.get("width") or 0) - width) > 2 or abs((info.get("height") or 0) - height) > 2):
+        problems.append(f"the picture is {info.get('width')}×{info.get('height')}, but it should be {width}×{height}")
+    if fps and info.get("fps") and abs(info["fps"] - fps) > 0.05:
+        problems.append(f"it runs at {info['fps']:g} fps, but it should be {fps:g} fps")
+    if not info.get("audio"):
+        problems.append("it has no sound track at all")
+    else:
+        lufs = loudness_lufs(f)
+        facts["loudness_lufs"] = lufs
+        if lufs is None:
+            problems.append("its loudness could not be measured")
+        elif lufs <= -45:
+            problems.append(f"the sound is silent ({lufs:g} LUFS)")
+        elif upload_copy and abs(lufs - (-14.0)) > 2.0:
+            problems.append(f"the upload copy is {lufs:g} LUFS; it should be about -14 LUFS")
+        elif not upload_copy and lufs < -35:
+            problems.append(f"the sound is very quiet ({lufs:g} LUFS)")
+        elif lufs > -6:
+            problems.append(f"the sound is very loud ({lufs:g} LUFS): it may distort")
+    if dur >= 1.0:
+        win = min(3.0, dur / 2)
+        b0, b1 = black_seconds(f, 0, win), black_seconds(f, length=win, from_end=True)
+        facts["black_start_s"], facts["black_end_s"] = b0, b1
+        if b0 >= 1.0:
+            problems.append(f"the first {b0:g} s are black")
+        if b1 >= 1.0:
+            problems.append(f"the last {b1:g} s are black")
+        if dur > 8:
+            bm = black_seconds(f, dur / 2 - 1, 2.0)
+            if bm >= 1.9:
+                problems.append("the picture is black in the middle of the video")
+    if upload_copy and mp4_faststart(f) is False:
+        problems.append("its index is at the end of the file, so a browser must load the whole file before it plays "
+                        "(fix: python3 tools/video.py faststart <video>)")
+    return {"ok": not problems, "file": f.name, "facts": facts, "problems": problems}
+
+
+def verify_version(v: VideoFolder, version: int | None = None, **expect) -> dict:
+    """verify_file for a version's render and its upload copy (_publish). Problems of the copy say "upload copy:"."""
+    vers = v.versions()
+    version = version or max((n for n, k in vers.items() if "video" in k), default=None)
+    if version is None or "video" not in vers.get(version, {}):
+        return {"ok": False, "version": version, "problems": ["there is no finished video file to check"], "facts": {}}
+    main = verify_file(vers[version]["video"], **expect)
+    out = {"ok": main["ok"], "version": version, "file": main["file"], "facts": main["facts"], "problems": list(main["problems"])}
+    pub = vers[version].get("publish")
+    if pub is not None:
+        pc = verify_file(pub, upload_copy=True, **{k: val for k, val in expect.items() if k == "seconds"})
+        out["upload_copy"] = {"file": pc["file"], "facts": pc["facts"]}
+        out["problems"] += [f"upload copy: {p}" for p in pc["problems"]]
+        out["ok"] = out["ok"] and pc["ok"]
+    return out
+
+
+def expect_final(v: VideoFolder) -> dict:
+    """What a final render of this video should look like, from edit/scenes.json: length (last scene end), frame size
+    and fps when they are set. Missing values are simply not checked."""
+    cfg, _ = _read_soft(v.path / "edit" / "scenes.json")
+    cfg = cfg if isinstance(cfg, dict) else {}
+    rem = cfg.get("remotion") or {}
+    fps = rem.get("fps") if isinstance(rem.get("fps"), (int, float)) and rem.get("fps") > 0 else None
+    ends = [s.get("to") for s in cfg.get("scenes") or [] if isinstance(s, dict) and isinstance(s.get("to"), int)]
+    out: dict = {}
+    if ends:
+        out["seconds"] = (max(ends) + 1) / (fps or 30)
+    if fps:
+        out["fps"] = fps
+    if isinstance(rem.get("width"), int) and isinstance(rem.get("height"), int):
+        out["width"], out["height"] = rem["width"], rem["height"]
+    return out
+
+
+def check_summary(chk: dict) -> str:
+    """One line for logs and the app: "checked" or "2 problems: ..."."""
+    if chk.get("ok"):
+        return "checked"
+    n = len(chk.get("problems") or [])
+    return f"{n} problem{'s' if n != 1 else ''}: " + "; ".join(chk.get("problems") or [])
+
+
 STUDIO_BASE = "studio_base.json"
 NOTHING_TO_PLAY = "This video has no scenes and no finished video file yet, so there is nothing to play."
 
@@ -1176,6 +1407,14 @@ def reality(v: VideoFolder) -> dict:
     if older:
         gap("older versions v" + ", v".join(f"{n:02d}" for n in older) + " are still at the top of the folder",
             f'python3 tools/video.py tidy "{rel}"', "WARN")
+    slow = [f.name for f in sorted(d.iterdir()) if f.is_file() and not f.name.startswith(".") and mp4_faststart(f) is False]
+    if slow:
+        gap(f"{len(slow)} file(s) have their index at the end, so they start slowly in the app and the browser: "
+            + ", ".join(slow[:4]), f'python3 tools/video.py faststart "{rel}"', "WARN")
+    no_pic = [n for n, k in vers.items() if ("video" in k or "publish" in k) and "poster" not in k and "thumbnail" not in k]
+    if no_pic:
+        gap("no picture for v" + ", v".join(f"{n:02d}" for n in no_pic) + " (the app shows an older picture)",
+            f'python3 tools/video.py posters "{rel}"', "WARN")
     for f in loose:
         gap(f"'{f.name}' is a hand-named video file (the Studio plays it; it is not a numbered version)",
             f'python3 tools/video.py file "{rel}" "{f.name}"  (optional: files it as the next version)', "WARN")
@@ -1281,6 +1520,36 @@ def _work_state(d: Path) -> dict | None:
     return out
 
 
+def library_stamp() -> str:
+    """A cheap "did anything change?" mark for the whole library: newest change time of every video's video.json, its
+    status files (progress, renders, final render), its folder itself and old/ (a file copied in, renamed, filed or
+    tidied away changes the folder's time -- that is how a hand-copied mp4 shows at once), plus how many videos there
+    are. The Home page and the library sync ask every 2 s and do the real work only when it changes (audit A2)."""
+    root = videos_root()
+    newest, n = 0.0, 0
+    for pattern in ("*/*/video.json", "*/*/*/video.json"):
+        for f in root.glob(pattern):
+            if "_deleted" in f.parts or any(p.startswith(("_archive", "archive_")) for p in f.parts):
+                continue
+            n += 1
+            e = f.parent / "edit"
+            for g in (f, f.parent, f.parent / "old", e / "progress.json", e / "renders.json", e / "full_render.json",
+                      e / "base_poster.jpg"):
+                try:
+                    newest = max(newest, g.stat().st_mtime)
+                except OSError:
+                    pass
+    return f"{n}-{newest:.3f}"
+
+
+def _rel_if(p: Path) -> str | None:
+    """Path inside videos/ of a file that exists, else None."""
+    try:
+        return p.relative_to(videos_root()).as_posix() if p.is_file() else None
+    except ValueError:
+        return None
+
+
 def describe(v: VideoFolder, with_files: bool = False) -> dict:
     m = v.manifest()
     vers = v.versions()
@@ -1300,7 +1569,10 @@ def describe(v: VideoFolder, with_files: bool = False) -> dict:
         "playlist": v.playlist, "status": m.get("status"), "episode": m.get("episode"),
         "app_video_ids": m.get("app_video_ids") or [], "remotion": m.get("remotion"),
         "latest_version": latest["version"] if latest else None, "versions": versions,
-        "thumbnail": pick("thumbnail") or pick("poster"), "video": pick("publish", "video"),
+        # the NEWEST version's picture (its thumbnail, else its poster): an older version's thumbnail used to win over
+        # the newest version's poster (audit A3); a hand-named file only -> edit/base_poster.jpg
+        "thumbnail": pick("thumbnail", "poster") or _rel_if(v.path / "edit" / "base_poster.jpg"),
+        "video": pick("publish", "video") or (_rel_if(loose_videos(v)[-1]) if not vers and loose_videos(v) else None),
         "script": pick("script"), "updated": m.get("updated"), "created": m.get("created"),
         "asset_count": sum(1 for _ in (v.path / ASSETS).rglob("*") if _.is_file()) if (v.path / ASSETS).exists() else 0,
         "stage": m.get("stage"),

@@ -341,6 +341,34 @@ def _remotion(video: str, tl: dict, render_src: Path | None, out: Path, opts: di
     tmp.replace(out)
 
 
+def _expected(tl: dict, opts: dict) -> dict:
+    """What the export must look like: the timeline's length; the size and fps the export renders at (Remotion path:
+    the chosen height / fps; the basic ffmpeg path: the timeline's own)."""
+    W, H = int(tl.get("width") or 1080), int(tl.get("height") or 1920)
+    vis = [t for t in tl.get("tracks") or [] if not t.get("hidden")]
+    D = max([float(c.get("start") or 0) + float(c.get("dur") or 0) for t in vis for c in t.get("clips") or []] or [0])
+    scale = int(opts["height"]) / H if opts.get("height") else 1.0
+    return {"seconds": D or None, "width": _even(W * scale), "height": _even(H * scale),
+            "fps": float(opts.get("fps") or tl.get("fps") or 30)}
+
+
+def check_filed(video: str, file_log: str, expect: dict) -> dict:
+    """Check the version tools/video.py just filed (its number is in the "saved: ... (version N)" line) and its upload
+    copy. Never raises: a failed check is reported as a problem, the export itself stays done."""
+    import re
+    from common import library
+    try:
+        lib = library()
+        m = re.search(r"\(version (\d+)\)", file_log or "")
+        chk = lib.verify_version(lib.VideoFolder(video_dir(video)), int(m.group(1)) if m else None, **expect)
+        chk["summary"] = lib.check_summary(chk)
+        chk["expected"] = expect
+        return chk
+    except Exception as ex:  # noqa: BLE001
+        return {"ok": False, "problems": [f"the finished file could not be checked ({type(ex).__name__}: {ex})"],
+                "summary": "not checked"}
+
+
 def export(video: str) -> bool:
     """True when the export was filed; False after writing "failed" + the reason into edit/full_render.json."""
     e = edit_dir(video)
@@ -359,9 +387,11 @@ def export(video: str) -> bool:
         out = e / f"{d.name}_export.mp4"
         missing = missing_sources(tl, d, render_src)
         note = f"{len(missing)} clip(s) reference a missing file and were left out of the export: {', '.join(missing[:5])}" if missing else None
+        expect = _expected(tl, opts)
         try:
             _remotion(video, tl, render_src, out, opts)
         except Exception as ex:  # noqa: BLE001  -- fall back to the plain ffmpeg builder (no effects / animations)
+            expect = _expected(tl, {})                        # the basic exporter keeps the timeline's own size and fps
             from render_runner import _reason
             why = _reason(str(ex))
             why = str(ex)[:160] if why.startswith("The render stopped with an error") else why
@@ -393,8 +423,11 @@ def export(video: str) -> bool:
             note = (note + "; " if note else "") + "exported, but the finishing step (upload copy, tidy, checks) reported: " + \
                 (" | ".join(why[-3:]) if why else f"exit {f2.returncode}")
         saved = [ln for ln in (f1.stdout + f2.stdout).splitlines() if ln.startswith(("saved:", "UPLOAD THIS"))]
+        # audit E1: never say "Exported" without looking at the file (length, sound, size, fps, black, upload copy)
+        write(st, {"kind": "export", "state": "rendering", "step": "Checking the finished file", "progress": 1, "at": time.time()})
+        chk = check_filed(video, f1.stdout, expect)
         write(st, {"kind": "export", "state": "done", "seconds": round(time.time() - t0), "file": saved[-1] if saved else None, "note": note,
-                   "missing": missing or None, "log": (f1.stdout + f2.stdout + f2.stderr)[-600:], "at": time.time()})
+                   "missing": missing or None, "check": chk, "log": (f1.stdout + f2.stdout + f2.stderr)[-600:], "at": time.time()})
         return True
     except Exception as ex:  # noqa: BLE001
         write(st, {"kind": "export", "state": "failed", "error": str(ex)[-800:], "seconds": round(time.time() - t0), "at": time.time()})
