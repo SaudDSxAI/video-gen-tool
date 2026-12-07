@@ -186,6 +186,22 @@ def _render_history(e: Path, rel: str) -> list[dict]:
                             "kind": "export" if j.get("export") else "final" if j.get("full")
                             else f"task:{j['task']}" if j.get("task") else "scenes",
                             "scenes": j.get("scenes"), "queued": j.get("created")})
+    # script jobs of the app's one queue for this video (audit H): waiting ones, and the one running now
+    from app.services.script_jobs import video_dir_of
+    try:
+        jq = lib.job_queue()
+        live = [(w, "waiting") for w in jq["waiting"] if w.get("type") == "script"]
+        if jq["running"]:
+            live.append((jq["running"], "rendering"))
+        here = e.parent.resolve()
+        for w, state in live:
+            d = video_dir_of(w.get("video"))
+            if d is not None and d.resolve() == here:
+                out.append({"id": w.get("name"), "state": state, "kind": "script", "label": w.get("label"),
+                            "queued": time.time() - (w.get("waiting_s") or 0) if state == "waiting" else None,
+                            "started": w.get("started")})
+    except Exception:  # noqa: BLE001 -- the history above still stands
+        pass
     return sorted(out, key=lambda x: x.get("started") or x.get("queued") or 0, reverse=True)[:30]
 
 

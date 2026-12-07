@@ -60,9 +60,12 @@ export type EditState = {
 
 /** One render of this video (edit/render_history.jsonl, plus waiting/running requests). */
 export type RenderEntry = {
-  /** kind "task:resync" / "task:voice" = a step the app ran for Claude (not a render) */
-  id: string; state: "waiting" | "rendering" | "done" | "failed"; kind?: "scenes" | "final" | "export" | `task:${string}`;
+  /** kind "task:resync" / "task:voice" = a step the app ran for Claude (not a render);
+   *  "script" = a script Claude ran through the app's job queue (3D / parts renders), named by `label` */
+  id: string; state: "waiting" | "rendering" | "done" | "failed";
+  kind?: "scenes" | "final" | "export" | "script" | `task:${string}`;
   scenes?: string[] | null; queued?: number; started?: number; finished?: number; seconds?: number; error?: string;
+  label?: string; script?: string;
 };
 
 /** The Studio page state. Polls so Claude's replies, new renders and export progress show up right away. */

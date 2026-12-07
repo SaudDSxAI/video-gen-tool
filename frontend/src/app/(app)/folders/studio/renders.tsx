@@ -14,6 +14,7 @@ const TASKS: Record<string, string> = { resync: "Sync scenes and audio", voice: 
 const isTask = (r: RenderEntry) => !!r.kind?.startsWith("task:");
 const what = (r: RenderEntry) =>
   r.kind === "export" ? "Export" : r.kind === "final" ? "Final video"
+    : r.kind === "script" ? `Script: ${r.label || r.script || r.id}`
     : isTask(r) ? TASKS[r.kind!.slice(5)] ?? `App step: ${r.kind!.slice(5)}`
     : `Scenes ${(r.scenes ?? []).join(", ")}`;
 

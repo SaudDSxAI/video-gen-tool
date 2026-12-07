@@ -33,9 +33,13 @@ function workOf(v: FolderVideo): { kind: Work; text: string; progress?: number }
   if (f?.state === "rendering") return { kind: "rendering", text: f.step || "Rendering", progress: f.progress ?? undefined };
   if (f?.state === "queued") return { kind: "queued", text: "Waiting to render" };
   if (v.work?.scenes === "rendering") return { kind: "rendering", text: "Rendering scenes" };
+  const s = v.work?.script;
+  if (s?.state === "running") return { kind: "rendering", text: `Running: ${s.label || "script"}` };
   const fresh = (f?.at ?? 0) * 1000 > Date.now() - 3 * 86400_000;
   if (f?.state === "failed" && fresh) return { kind: "failed", text: f.error || "The last render failed." };
   if (v.work?.scenes === "failed") return { kind: "failed", text: "A scene render failed. Open the video to see why." };
+  if (s?.state === "failed" && (s.at ?? 0) * 1000 > Date.now() - 3 * 86400_000)
+    return { kind: "failed", text: `${s.label || "A script"} failed: ${s.error || "open the video to see why"}` };
   return { kind: null, text: "" };
 }
 
@@ -365,11 +369,23 @@ export default function Home() {
 /** One quiet line at the bottom: all good, and whether Claude's queue listener is on. */
 function SystemFooter() {
   const { data } = useSystemStatus();
-  if (!data || data.problems.length) return null;
+  if (!data) return null;
+  const s = data.script_running;
   return (
-    <p className="flex items-center justify-center gap-2 pb-4 text-[12.5px] text-text-faint">
-      <CheckCircle2 className="h-3.5 w-3.5 text-success" /> This computer is ready to render
-      {data.claude_listening ? " · Claude is connected" : ""}
-    </p>
+    <>
+      {s && (
+        <p className="flex items-center justify-center gap-2 pb-2 text-[12.5px] text-text-muted">
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          Running for Claude: {s.label || s.name}
+          {s.video ? ` (${s.video.split("/").pop()})` : ""} · {Math.max(1, Math.round((s.seconds || 0) / 60))} min
+        </p>
+      )}
+      {!data.problems.length && (
+        <p className="flex items-center justify-center gap-2 pb-4 text-[12.5px] text-text-faint">
+          <CheckCircle2 className="h-3.5 w-3.5 text-success" /> This computer is ready to render
+          {data.claude_listening ? " · Claude is connected" : ""}
+        </p>
+      )}
+    </>
   );
 }
