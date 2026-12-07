@@ -104,6 +104,25 @@ def set_render(video: str, scene_id: str, **data) -> None:
     write(f, r)
 
 
+_LIB = None
+
+
+def library():
+    """backend/app/services/video_library.py (standard library only; shared with the app and tools/video.py)."""
+    global _LIB
+    if _LIB is None:
+        import importlib.util
+        import sys
+        if "video_library" in sys.modules:
+            _LIB = sys.modules["video_library"]
+        else:
+            spec = importlib.util.spec_from_file_location("video_library", PROJECT / "backend" / "app" / "services" / "video_library.py")
+            _LIB = importlib.util.module_from_spec(spec)
+            sys.modules["video_library"] = _LIB
+            spec.loader.exec_module(_LIB)
+    return _LIB
+
+
 def request_id() -> str:
     """Render request file name: unique even for two requests in the same second (same format as the backend)."""
     import secrets

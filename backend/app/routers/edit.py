@@ -277,7 +277,30 @@ async def edit_state(path: str, user: User = Depends(get_current_user)):
             refreshing = _auto_resync(d, cfg, rel)
         except Exception:  # noqa: BLE001 -- a hint only; never break the Studio page over it
             refreshing = False
-        timeline = tlv2.load(d, cfg, _total(cfg), STUDIO_PUBLIC)
+        total, tl_cfg, size_from_cfg, base = _total(cfg), cfg, False, None
+        if not scenes and total <= 0:
+            # Self-registration (audit A1, the bird feeder): no scenes.json, but a finished video file in the folder
+            # (rendered in parts, joined by hand, copied in) -> the Studio plays THAT file as its base layer.
+            vf = lib.VideoFolder(d)
+            src, how = lib.studio_base(vf)
+            if src is None:
+                base = {"note": how}
+            else:
+                info = lib.probe_video(src) or {}
+                dur = lib.media_duration(vf, src)
+                full = src
+                if dur and dur > 0:
+                    total = dur
+                    if info.get("width") and info.get("height"):
+                        tl_cfg = {"remotion": {"width": info["width"], "height": info["height"], "fps": round(info.get("fps") or 30)}}
+                        size_from_cfg = True
+                    base = {"file": _rel(src.resolve()), "how": how, "seconds": round(dur, 2)}
+                else:
+                    base = {"file": _rel(src.resolve()), "note": f"{src.name} could not be read (no length found: is ffmpeg "
+                            "installed, and is the file complete?), so the Studio cannot play it."}
+        timeline = tlv2.load(d, tl_cfg, total, STUDIO_PUBLIC, size_from_cfg=size_from_cfg)
+        if base and base.get("seconds"):
+            timeline = tlv2.follow_base(e / "timeline.json", total) or timeline   # a new cut with another length
         # one version per file the timeline uses (its change time): when Claude or a render rewrites ANY of them (stems,
         # imports, assets...), only that file's URL changes, so the player and the waveform load the new one at once
         asset_v: dict[str, int] = {}
@@ -293,8 +316,10 @@ async def edit_state(path: str, user: User = Depends(get_current_user)):
             "path": rel, "title": manifest.get("title") or d.name, "channel": manifest.get("channel"),
             "has_scenes": bool(scenes), "fps": fps, "remotion": cfg.get("remotion"),
             "scenes": scenes,
-            "preview": f"{rel}/edit/preview.mp4" if prev.exists() else None,
-            "preview_mtime": prev.stat().st_mtime if prev.exists() else None,
+            # a video without scenes plays its registered finished file, never an old scene preview
+            "preview": f"{rel}/edit/preview.mp4" if prev.exists() and not (base and base.get("file")) else None,
+            "preview_mtime": prev.stat().st_mtime if prev.exists() and not (base and base.get("file")) else None,
+            "base": base,
             "assets_v": assets_v,
             "asset_v": asset_v,
             "audio_refreshing": refreshing,
@@ -619,6 +644,12 @@ def _render_file(d: Path) -> Path | None:
     exporter's full-quality edit/render_full.mp4 is at least as new; with no preview, the newest composition render
     (lib.base_render: never a Studio export)."""
     e = d / "edit"
+    cfg = _read(e / "scenes.json", {}) or {}
+    if _total(cfg if isinstance(cfg, dict) else {}) <= 0:
+        # no scenes: "@render" is the registered finished file (self-registration, audit A1)
+        src, _how = lib.studio_base(lib.VideoFolder(d), register=False)
+        if src is not None:
+            return src
     prev, rf = e / "preview.mp4", e / "render_full.mp4"
     if prev.exists():
         return rf if rf.exists() and rf.stat().st_mtime >= prev.stat().st_mtime else prev

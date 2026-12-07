@@ -321,21 +321,9 @@ def _resync(args):
     return res
 
 
-_LIB = None
-
-
 def _lib():
-    """backend/app/services/video_library.py (standard library only; shared with the app and tools/video.py)."""
-    global _LIB
-    if _LIB is None:
-        import importlib.util
-        from common import PROJECT
-        if "video_library" in sys.modules:
-            _LIB = sys.modules["video_library"]
-        else:
-            spec = importlib.util.spec_from_file_location("video_library", PROJECT / "backend" / "app" / "services" / "video_library.py")
-            _LIB = importlib.util.module_from_spec(spec); sys.modules["video_library"] = _LIB; spec.loader.exec_module(_LIB)
-    return _LIB
+    from common import library
+    return library()
 
 
 def _ensure_render_sh(video: str, entry: str | None = None, comp: str | None = None) -> dict:

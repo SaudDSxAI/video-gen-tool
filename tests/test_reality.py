@@ -53,6 +53,56 @@ class Reality(unittest.TestCase):
         self.assertIn('python3 studio_mcp/cli.py stage "LearnDigit/001_bird-feeder" final', fixes.values())
         self.assertIn('python3 tools/video.py finish "LearnDigit/001_bird-feeder"', fixes.values())
         self.assertEqual(L.studio_source(v), (v.path / "v02_bird-feeder.mp4", "render"))
+        self.assertFalse((v.path / "edit" / L.STUDIO_BASE).exists())            # the check only reads
+
+    def test_registered_base_never_becomes_a_later_export(self):
+        """Self-registration: the Studio plays the hand-made file; exporting it (a new version, studio-export) must not
+        make the export the base (its text would be applied twice). A newer hand-made cut replaces the base."""
+        v = self._video("Copied in")
+        loose = v.path / "Joined by hand.mp4"
+        loose.write_bytes(b"x")
+        self.assertEqual(L.studio_base(v), (loose, "loose"))
+        pin = json.loads((v.path / "edit" / L.STUDIO_BASE).read_text(encoding="utf-8"))
+        self.assertEqual(pin["file"], "Joined by hand.mp4")
+        # the Studio export is filed as v01 (studio-export) and is newer
+        (v.path / "v01_copied-in.mp4").write_bytes(b"export")
+        os.utime(v.path / "v01_copied-in.mp4", (loose.stat().st_mtime + 100,) * 2)
+        m = v.manifest()
+        m["versions"] = [{"version": 1, "file": "v01_copied-in.mp4", "source": "studio-export"}]
+        v.save(m)
+        self.assertEqual(L.studio_base(v), (loose, "registered"))
+        # Saud drops in a new cut by hand: that one plays now
+        new = v.path / "v02_copied-in.mp4"
+        new.write_bytes(b"new cut")
+        os.utime(new, (loose.stat().st_mtime + 200,) * 2)
+        self.assertEqual(L.studio_base(v), (new, "render"))
+        self.assertEqual(json.loads((v.path / "edit" / L.STUDIO_BASE).read_text(encoding="utf-8"))["was"], "Joined by hand.mp4")
+
+    def test_only_exports_then_the_newest_export_stays(self):
+        v = self._video("Only exports")
+        (v.path / "v01_only-exports.mp4").write_bytes(b"e1")
+        m = v.manifest()
+        m["versions"] = [{"version": 1, "file": "v01_only-exports.mp4", "source": "studio-export"}]
+        v.save(m)
+        first = L.studio_base(v)[0]
+        self.assertEqual(first.name, "v01_only-exports.mp4")
+        (v.path / "v02_only-exports.mp4").write_bytes(b"e2")
+        m["versions"].append({"version": 2, "file": "v02_only-exports.mp4", "source": "studio-export"})
+        v.save(m)
+        self.assertEqual(L.studio_base(v)[0], first)                         # a new export never moves the base
+
+    def test_main_clip_follows_a_new_cut(self):
+        from app.services import timeline_v2 as T
+        f = self.tmp / "timeline.json"
+        f.write_text(json.dumps({"v": 2, "rev": 3, "tracks": [
+            {"id": "main", "main": True, "clips": [{"id": "v0", "src": "@render", "start": 0, "dur": 15.5, "in": 0, "srcDur": 15.5}]},
+            {"id": "t1", "kind": "video", "clips": [{"id": "x", "media": "text", "start": 2, "dur": 3}]}]}), encoding="utf-8")
+        tl = T.follow_base(f, 20.0)
+        self.assertEqual((tl["rev"], tl["tracks"][0]["clips"][0]["dur"], tl["tracks"][0]["clips"][0]["srcDur"]), (4, 20.0, 20.0))
+        self.assertIsNone(T.follow_base(f, 20.0))                            # nothing changed: no save
+        tl = T.follow_base(f, 10.0)                                           # shorter cut: nothing plays past its end
+        self.assertEqual(tl["tracks"][0]["clips"][0]["dur"], 10.0)
+        self.assertEqual(tl["tracks"][1]["clips"][0], {"id": "x", "media": "text", "start": 2, "dur": 3})
 
     def test_scenes_without_render_sh_cannot_final_render(self):
         """031: scenes + composition, no render.sh -> FAIL with the command that makes it."""

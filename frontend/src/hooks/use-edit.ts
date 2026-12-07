@@ -50,6 +50,8 @@ export type EditState = {
   commands: EditCommand[]; listening: { at: number; video: string | null; state: string } | null;
   imports: ImportItem[];
   claude_files?: ClaudeFile[];
+  /** a video with no scenes: the finished file the Studio plays (self-registration), or why nothing can play */
+  base?: { file?: string; how?: string; seconds?: number; note?: string } | null;
   project?: { stage?: string | null; approvals?: Record<string, { at: string; note?: string; file?: string }> | null; settings?: Record<string, unknown> | null };
   render_history?: RenderEntry[];
 };

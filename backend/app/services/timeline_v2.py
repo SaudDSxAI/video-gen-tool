@@ -221,7 +221,41 @@ def _blank(tl: dict) -> bool:
     return not any((t.get("clips") or []) for t in tl.get("tracks") or [])
 
 
-def load(d: Path, cfg: dict, total: float, studio_public: Path) -> dict:
+def follow_base(f: Path, total: float) -> dict | None:
+    """A video with no scenes plays a registered finished file (video_library.studio_base). When that file is replaced
+    by a new cut with another length, the "@render" clips must follow it: srcDur is the new length, a clip that
+    played the whole old file plays the whole new one, and nothing plays past the new end. Saves (rev + 1, under the
+    file's lock) only when something changed; returns the saved timeline, else None."""
+    if total <= 0:
+        return None
+    with lock_for(f):
+        cur = read_timeline_file(f)
+        if not (isinstance(cur, dict) and cur.get("v") == 2):
+            return None
+        changed = False
+        for tr in cur.get("tracks") or []:
+            rc = [c for c in tr.get("clips") or [] if c.get("src") == "@render"]
+            for c in rc:
+                old = c.get("srcDur")
+                if isinstance(old, (int, float)) and abs(old - r3(total)) < 0.0015:     # same length (to the ms)
+                    continue
+                sp = float(c.get("speed") or 1) or 1.0
+                whole = (tr.get("main") and len(rc) == 1 and float(c.get("in") or 0) < 0.01 and isinstance(old, (int, float))
+                         and abs(float(c.get("dur") or 0) * sp - old) < 0.05)
+                c["srcDur"] = r3(total)
+                if whole:
+                    c["dur"] = r3(total / sp)
+                elif float(c.get("in") or 0) + float(c.get("dur") or 0) * sp > total:
+                    c["dur"] = r3(max(0.04, (total - float(c.get("in") or 0)) / sp))
+                changed = True
+        if not changed:
+            return None
+        cur["rev"] = int(cur.get("rev") or 0) + 1
+        write_json_atomic(f, cur)
+        return cur
+
+
+def load(d: Path, cfg: dict, total: float, studio_public: Path, size_from_cfg: bool = False) -> dict:
     """edit/timeline.json as v2 (migrating and saving once if needed).
     6 Dec 2026: a video with no render yet (no scenes) is NOT saved as an empty timeline any more -- that empty file
     used to stop Claude's scenes from ever showing in the Studio. A timeline that is completely blank while the video
@@ -240,7 +274,9 @@ def load(d: Path, cfg: dict, total: float, studio_public: Path) -> dict:
             tl = migrate(d, None, cfg, total, studio_public)
             for c in tl["tracks"][0]["clips"]:
                 c["mute"] = False            # no separate sound tracks yet: the render's own sound plays
-            tl.update({k: cur[k] for k in ("width", "height", "fps", "magnet") if k in cur})
+            # size_from_cfg: the base is a finished file whose real size is in cfg (a blank file only had defaults)
+            tl.update({k: cur[k] for k in ("width", "height", "fps", "magnet")
+                       if k in cur and not (size_from_cfg and k != "magnet")})
             tl["rev"] = int(cur.get("rev") or 0) + 1   # an open Studio tab sees the change and reloads
             write_json_atomic(f, tl)
             return tl

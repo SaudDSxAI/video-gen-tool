@@ -221,12 +221,23 @@ def build_command(tl: dict, folder: Path, render_src: Path | None, out: Path, tm
 def _render_full(video: str, st: Path) -> Path:
     """Full-quality render of the Remotion composition (cached until the scenes change)."""
     e = edit_dir(video)
+    cfg = scenes_cfg(video)
+    if not [s for s in cfg.get("scenes") or [] if isinstance(s, dict) and s.get("id")]:
+        # no scenes (built in parts, joined by hand, copied in): "@render" is the finished file the Studio registered
+        # and plays (video_library.studio_base, audit A1) -- export that, never refuse
+        from common import library
+        lib = library()
+        src, why = lib.studio_base(lib.VideoFolder(video_dir(video)))
+        if src is None:
+            raise RuntimeError(why)
+        return src
     rf, prev = e / "render_full.mp4", e / "preview.mp4"
     if rf.exists() and (not prev.exists() or rf.stat().st_mtime >= prev.stat().st_mtime):
         return rf
-    rem = scenes_cfg(video).get("remotion") or {}
+    rem = cfg.get("remotion") or {}
     if not rem.get("entry") or not rem.get("comp"):
-        raise RuntimeError("this video has no Remotion composition to render")
+        raise RuntimeError("edit/scenes.json has scenes but no remotion entry/comp, so the animation cannot be rendered "
+                           "(add them via cli.py checkout / commit)")
     write(st, {"kind": "export", "state": "rendering", "step": "Rendering the animation in full quality", "progress": 0, "at": time.time()})
     tmp = e / "render_full.rendering.mp4"
     npx = shutil.which("npx") or "npx"
@@ -256,7 +267,12 @@ def _urls(tl: dict, rel: str, render_src: Path | None, base: str) -> dict:
                 continue
             if src == "@render":
                 if render_src:
-                    out[src] = f"{base}/video-files/{quote(rel)}/edit/{quote(render_src.name)}"
+                    # the real place of the file (edit/render_full.mp4, or a finished file at the top of the folder / in old/)
+                    try:
+                        inside = render_src.resolve().relative_to((PROJECT / "videos").resolve()).as_posix()
+                    except ValueError:
+                        inside = f"{rel}/edit/{render_src.name}"
+                    out[src] = f"{base}/video-files/{quote(inside)}"
             else:
                 out[src] = f"{base}/video-files/{quote(rel)}/{quote(src)}"
     return out
@@ -314,7 +330,9 @@ def _remotion(video: str, tl: dict, render_src: Path | None, out: Path, opts: di
     code = run_with_progress([npx, "remotion", "render", "src/studio_timeline_entry.ts", "StudioTimeline", str(tmp), f"--props={pf}",
                               "--codec", "h264", "--crf", crf, "--gl=angle", "--concurrency", "4"],
                              STUDIO, e / "logs" / "export_render.log", st,
-                             "Rendering the final video" if not render_src else "Step 2 of 2: rendering the final video",
+                             # "Step 2 of 2" only after the animation render (step 1); a finished file needs no step 1
+                             "Step 2 of 2: rendering the final video" if render_src and render_src.name == "render_full.mp4"
+                             else "Rendering the final video",
                              RENDER_TIMEOUT_S, extra={"kind": "export"})
     if code == -9:
         raise RuntimeError(f"export render timed out after {RENDER_TIMEOUT_S}s and was stopped")

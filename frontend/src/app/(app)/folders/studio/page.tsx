@@ -965,6 +965,11 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
         <div className="flex min-w-0 flex-1 flex-col bg-bg-elevated">
           <div className="flex h-8 shrink-0 items-center justify-between border-b border-border px-3">
             <span className="text-[13px] text-text-muted">Player</span>
+            {data.base?.file && !data.base.note && (
+              <span className="truncate pl-3 text-[12px] text-text-faint" title={`This video has no scenes, so the Studio plays its finished file: ${data.base.file}`}>
+                Playing the finished file {data.base.file.split("/").pop()}
+              </span>
+            )}
           </div>
           <div ref={stageBox} className="relative flex min-h-0 flex-1 items-center justify-center bg-[#101010]">
             {empty && steps.length > 0 && curStep ? (
@@ -980,6 +985,7 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
                 <LiveStage clock={clock} tl={tl} k={k} urlOf={urlOf} refFor={refFor} selected={sel} onPick={onPickStage} onHandle={onHandle} />
                 {empty && (
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-[13px] text-white/50">
+                    {data.base?.note && <span className="max-w-[300px] text-white/70">{data.base.note}</span>}
                     <Plus className="h-6 w-6" />Import media on the left, then drag it onto the timeline.
                   </div>
                 )}

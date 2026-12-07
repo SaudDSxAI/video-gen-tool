@@ -838,7 +838,8 @@ def check_library(slug: str | None = None) -> list[tuple[str, str]]:
                 if pv and pv[0] == v.slug and pv[2] == "final":
                     out.append(("WARN", f"{v.rel}: '{f.name}' is a hand-named upload file; it should end _publish (render with render.sh)"))
                 if not pv or pv[0] != v.slug:
-                    out.append(("WARN", f"{v.rel}: video file '{f.name}' is not named vNN_{v.slug}.mp4 (the app and tidy ignore it)"))
+                    out.append(("WARN", f"{v.rel}: video file '{f.name}' is not named vNN_{v.slug}.mp4 (the Studio plays it when "
+                                        "there are no scenes, but it is not a numbered version and tidy leaves it alone)"))
         if not vers:
             continue
         latest = max(vers)
@@ -894,9 +895,52 @@ def finished_versions(v: VideoFolder) -> dict[int, Path]:
     return {n: best[n][1] for n in sorted(best)}
 
 
+_PROBE_CACHE: dict[tuple[str, int, int], dict | None] = {}
+
+
+def probe_video(f: Path) -> dict | None:
+    """ffprobe of a video file: {"duration", "width", "height", "fps", "audio": bool, "video_codec", "audio_codec"}.
+    Cached by path + size + change time (the Studio asks every 2 s). None when ffprobe is missing or the file is bad."""
+    try:
+        st = f.stat()
+    except OSError:
+        return None
+    key = (str(f), st.st_size, int(st.st_mtime))
+    if key in _PROBE_CACHE:
+        return _PROBE_CACHE[key]
+    out = None
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
+                            "format=duration:stream=codec_type,codec_name,width,height,avg_frame_rate,r_frame_rate,duration",
+                            "-of", "json", str(f)], capture_output=True, text=True, timeout=60)
+        j = json.loads(r.stdout or "{}")
+        vs = next((s for s in j.get("streams") or [] if s.get("codec_type") == "video"), None)
+        au = next((s for s in j.get("streams") or [] if s.get("codec_type") == "audio"), None)
+        # the PICTURE's length (the container's is often a few ms longer because of the audio: using it added one frozen
+        # frame at the end of an export of a self-registered file)
+        dur = float((vs or {}).get("duration") or (j.get("format") or {}).get("duration") or 0) or None
+        fmt_dur = float((j.get("format") or {}).get("duration") or 0) or None
+        fps = None
+        for k in ("avg_frame_rate", "r_frame_rate"):
+            num, _, den = str((vs or {}).get(k) or "").partition("/")
+            try:
+                if float(den or 1) and float(num) > 0:
+                    fps = round(float(num) / float(den or 1), 3)
+                    break
+            except ValueError:
+                continue
+        if dur or vs:
+            out = {"duration": dur, "file_duration": fmt_dur, "width": (vs or {}).get("width"), "height": (vs or {}).get("height"), "fps": fps,
+                   "audio": au is not None, "video_codec": (vs or {}).get("codec_name"), "audio_codec": (au or {}).get("codec_name")}
+    except (OSError, ValueError, subprocess.SubprocessError):
+        out = None
+    _PROBE_CACHE[key] = out
+    return out
+
+
 def media_duration(v: VideoFolder | None, f: Path) -> float | None:
-    """Length of a video file in seconds: video.json's duration_seconds for that file when it has one, else ffprobe
-    (cached by path + size + change time, so the Studio can ask every 2 s)."""
+    """Length of a video file's picture in seconds (ffprobe, exact to the frame; cached by path + size + change time, so
+    the Studio can ask every 2 s). Falls back to video.json's duration_seconds (rounded) when ffprobe is missing."""
     try:
         st = f.stat()
     except OSError:
@@ -904,34 +948,69 @@ def media_duration(v: VideoFolder | None, f: Path) -> float | None:
     key = (str(f), st.st_size, int(st.st_mtime))
     if key in _DUR_CACHE:
         return _DUR_CACHE[key]
-    dur = None
-    if v is not None:
+    dur = (probe_video(f) or {}).get("duration")
+    if dur is None and v is not None:
         for e in v.manifest().get("versions") or []:
             if e.get("file") == f.name and isinstance(e.get("duration_seconds"), (int, float)) and e.get("size_bytes") in (None, st.st_size):
                 dur = float(e["duration_seconds"])
-    if dur is None:
-        dur = probe_duration(f)
     _DUR_CACHE[key] = dur
     return dur
 
 
+STUDIO_BASE = "studio_base.json"
+NOTHING_TO_PLAY = "This video has no scenes and no finished video file yet, so there is nothing to play."
+
+
+def studio_base(v: VideoFolder, register: bool = True) -> tuple[Path | None, str]:
+    """Self-registration (audit A1, the bird feeder): the finished file the Studio plays as its "@render" base layer
+    when the video has NO scenes.json -- built in parts, joined by hand, copied in, whatever path made it.
+
+    The choice is remembered in edit/studio_base.json, so a later Studio export never becomes the base (its text and
+    sound would be applied twice). A NEWER hand-made or rendered file replaces it (Saud drops in a new cut -> the Studio
+    plays the new one). Order: the newest composition render or hand-made version (never a Studio export), or a
+    hand-named file at the top of the folder; only when there is nothing else, the newest Studio export.
+    Returns (file, how): how = "registered" | "render" | "loose" | "export"; (None, reason in one sentence) when there
+    is nothing to play. register=False only reads (checks)."""
+    pin_f = v.path / "edit" / STUDIO_BASE
+    pin = _read_json(pin_f) if pin_f.exists() else {}
+    pinned: Path | None = None
+    if isinstance(pin, dict) and isinstance(pin.get("file"), str):
+        cand = (v.path / pin["file"])
+        for c in (cand, v.path / "old" / cand.name, v.path / cand.name):   # tidy may have moved it to old/ (or back)
+            if c.is_file():
+                pinned = c
+                break
+    skip = export_versions(v)
+    loose = loose_videos(v)
+    fvs = finished_versions(v)
+    cands = [f for n, f in fvs.items() if n not in skip] + loose
+    num = {f: n for n, f in fvs.items()}
+    # newest (to the second), then at the top of the folder, then the higher version number
+    newest = max(cands, key=lambda f: (int(f.stat().st_mtime), f.parent == v.path, num.get(f, 0))) if cands else None
+    choice, how = pinned, "registered"
+    if newest is not None and (choice is None or (newest != choice and newest.stat().st_mtime > choice.stat().st_mtime + 1)):
+        choice, how = newest, ("loose" if newest in loose else "render")
+    if choice is None:
+        fv = finished_versions(v)
+        if not fv:
+            return None, NOTHING_TO_PLAY
+        choice, how = fv[max(fv)], "export"
+    if register and choice != pinned:
+        try:
+            pin_f.parent.mkdir(parents=True, exist_ok=True)
+            _write_json(pin_f, {"file": choice.relative_to(v.path).as_posix(), "registered": now_iso(),
+                                "why": "no edit/scenes.json: the Studio plays this finished file (it was "
+                                       + {"render": "the newest finished version", "loose": "a hand-named file in the folder",
+                                          "export": "the newest export (nothing else there)"}.get(how, "chosen before") + ")",
+                                **({"was": pin.get("file")} if pinned is not None else {})})
+        except OSError:
+            logging.getLogger("video_library").warning("could not write %s", pin_f, exc_info=True)
+    return choice, how
+
+
 def studio_source(v: VideoFolder) -> tuple[Path | None, str]:
-    """The finished file the Studio plays as its "@render" base layer when the video has NO scenes.json (built in parts,
-    joined by hand, copied in -- the bird feeder case). Returns (file, how):
-      ("render")  the newest composition render (base_render: never a Studio export)
-      ("export")  else the newest finished version, even a Studio export (the timeline is blank, so nothing doubles)
-      ("loose")   else the newest hand-named video file at the top of the folder
-    (None, reason in one sentence) when there is nothing to play."""
-    b = base_render(v)
-    if b is not None:
-        return b, "render"
-    fv = finished_versions(v)
-    if fv:
-        return fv[max(fv)], "export"
-    lv = loose_videos(v)
-    if lv:
-        return lv[-1], "loose"
-    return None, "This video has no scenes and no finished video file yet, so there is nothing to play."
+    """Read-only view of studio_base (for checks)."""
+    return studio_base(v, register=False)
 
 
 def _read_soft(p: Path) -> tuple[object, str | None]:
