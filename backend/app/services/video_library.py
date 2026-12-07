@@ -42,6 +42,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+_log = logging.getLogger("video_library")
 
 MANIFEST = "video.json"
 PLAYLIST_MANIFEST = "playlist.json"
@@ -575,6 +576,7 @@ def ensure_posters(v: VideoFolder) -> list[Path]:
             made.append(p)
         else:
             _POSTER_FAILED.add(key)
+            _log.warning("no picture could be made from %s/%s: ffmpeg cannot read it (is the file complete?)", v.rel, src.name)
     if not v.versions():
         loose = loose_videos(v)
         if loose:
@@ -585,6 +587,8 @@ def ensure_posters(v: VideoFolder) -> list[Path]:
                     made.append(dest)
                 else:
                     _POSTER_FAILED.add(key)
+                    _log.warning("no picture could be made from %s/%s: ffmpeg cannot read it (is the file complete?)",
+                                 v.rel, src.name)
     return made
 
 
@@ -666,11 +670,16 @@ def loudnorm(v: VideoFolder, version: int | None = None, target: float = -14.0, 
                         "-f", "null", "-"], capture_output=True, text=True, timeout=1800)
     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr, re.S)
     j = json.loads(m.group(0)) if m else None
+    has_audio = "Stream #" in r.stderr and "Audio:" in r.stderr
     try:
         silent = j is None or not math.isfinite(float(j["input_i"]))
     except (TypeError, ValueError, KeyError):
+        # a garbled measurement used to count as "silent": the upload copy was then filed WITHOUT the loudness fix and
+        # nothing said so (audit G1). Only a real -inf reading (no sound at all) means silent.
+        if has_audio and str((j or {}).get("input_i", "")).strip() not in ("-inf", "inf"):
+            raise RuntimeError(f"loudness measurement could not be read ({str(j)[:200]})")
         silent = True
-    if j is None and "Stream #" in r.stderr and "Audio:" in r.stderr:
+    if j is None and has_audio:
         raise RuntimeError("loudness measurement failed")
     # written in a hidden temp folder and only given its real name when complete (audit E3: a pass that failed half
     # way must never leave a short file with the upload name). Every upload copy has its index at the front

@@ -64,6 +64,14 @@ def _system() -> dict:
         bad("The app was started inside a code editor.", "Renders crash there. Start it from Terminal or Start Video App.command.")
     if h and (h.get("disk_free_gb") or 99) < 5:
         bad(f"Only {h.get('disk_free_gb')} GB of disk space left.", "Free some space: renders need several GB.")
+    # background failures (audit G1): the loops keep going after an error, so say here that something did not work
+    from app.services import problems as P
+    for p in P.recent(12)[:3]:
+        when = time.strftime("%H:%M", time.localtime(p.get("last") or 0))
+        times = f", {p['count']} times" if (p.get("count") or 1) > 1 else ""
+        bad(f"Something failed in the background ({p.get('where')}{times}, last at {when}): {p.get('text')}"
+            + (f" — {p['error']}" if p.get("error") else ""),
+            "Details are in logs/backend.log. If it keeps coming back, ask Claude to look at it.", "warning")
     try:
         hb = json.loads((q / "_listening.json").read_text(encoding="utf-8"))
         claude = time.time() - (hb.get("at") or 0) < 25

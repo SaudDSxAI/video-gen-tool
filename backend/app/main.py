@@ -84,6 +84,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname
 # httpx logs every request URL at INFO, and some URLs carry keys or tokens (Meta login): keep those out of the log.
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logging.getLogger("httpcore").setLevel(logging.WARNING)
+# every warning/error of the background loops is also kept where Saud sees it (Home page, cli.py doctor): audit G1
+from app.services import problems as _problems  # noqa: E402
+_problems.install()
 
 app = FastAPI(title="Video Gen Playground API", lifespan=lifespan)
 

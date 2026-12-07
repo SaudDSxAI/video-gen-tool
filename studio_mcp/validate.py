@@ -22,40 +22,91 @@ def _plan_keys_used(files: list[Path], plan_rel: str) -> set[str]:
     keys: set[str] = set()
     for f in files:
         try:
-            text = f.read_text(encoding="utf-8")
-        except OSError:
+            text = _strip_comments(f.read_text(encoding="utf-8"))   # "// length = plan.json TOTAL" is not code
+        except (OSError, UnicodeDecodeError):
             continue
         for m in re.finditer(r"""import\s+(\w+)\s+from\s+["'][^"']*""" + re.escape(plan_rel) + r"""["']""", text):
             var = re.escape(m.group(1))
             body = re.sub(r"^\s*import\b[^\n]*$", "", text, flags=re.M)  # the import line's own path ("plan.json") is not a key
-            for k in re.finditer(r"\(?\b" + var + r"\b(?:\s+as\s+\w+)?\)?\s*(?:\.\s*(\w+)|\[\s*[\"'](\w+)[\"']\s*\])", body):
+            # (?<![/.\w-]): "public/x/plan.json" in a string is a path, not the variable
+            for k in re.finditer(r"(?<![/.\w-])\(?\b" + var + r"\b(?:\s+as\s+\w+)?\)?\s*(?:\.\s*(\w+)|\[\s*[\"'](\w+)[\"']\s*\])", body):
                 keys.add(k.group(1) or k.group(2))
     return keys - {"default"}
 
 
-def _used_files(main: Path, depth: int = 3) -> list[Path]:
-    """The composition's main file plus the files it imports with relative paths (a few levels deep). Old backup files
-    lying in the same folder are NOT included, so they can never block a render."""
+_IMPORT = re.compile(r"""(?:\bimport\s+(?:type\s+)?(?:[^"';]*?\s+from\s+)?|\bfrom\s+|\brequire\s*\(\s*|\bimport\s*\(\s*)["']([^"'$`]+)["']""")
+_CSS_URL = re.compile(r"""url\(\s*["']?([^"')]+)["']?\s*\)""")
+_CODE = (".tsx", ".ts", ".jsx", ".js", ".mjs")
+
+
+def _strip_comments(text: str) -> str:
+    """Commented-out imports must not count (/* ... */ blocks and whole // lines; "https://" inside strings stays)."""
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    text = re.sub(r"(?m)^\s*//.*$", "", text)
+    return re.sub(r"(?m)[ \t]+//[^\n]*$", "", text)     # "x = 1;  // note" (a // after a space; "https://" stays)
+
+
+def _resolve(base: Path) -> Path | None:
+    """What a relative import points at: the file itself (an image, font, json...), or code with its extension left off."""
+    if base.is_file():
+        return base
+    for ext in _CODE:
+        if base.with_name(base.name + ext).is_file():
+            return base.with_name(base.name + ext)
+    for ext in _CODE:
+        if (base / f"index{ext}").is_file():
+            return base / f"index{ext}"
+    return None
+
+
+def import_graph(mains: list[Path], depth: int = 6, limit: int = 400) -> dict:
+    """Follow the composition's imports from its entry/main file (audit D3): every code file it really uses, every
+    relative import that points at nothing (a font, image, sound, json or code file that is not there), every package
+    that is not installed in studio/node_modules, and url(...) files of imported CSS. Old backup files lying in the
+    same folder are NOT included, so they can never block a render."""
     seen: list[Path] = []
-    todo = [(main.resolve(), 0)]
-    while todo:
+    missing: list[str] = []
+    packages: set[str] = set()
+    todo = [(m.resolve(), 0) for m in mains if m and m.exists()]
+    while todo and len(seen) < limit:
         f, lvl = todo.pop()
-        if f in seen or not f.exists():
+        if f in seen:
             continue
         seen.append(f)
-        if lvl >= depth:
-            continue
         try:
-            text = f.read_text(encoding="utf-8")
-        except OSError:
+            text = _strip_comments(f.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
             continue
-        for m in re.finditer(r"""(?:import|from)\s+(?:[^"';]*?\s+from\s+)?["'](\.{1,2}/[^"']+)["']""", text):
-            base = (f.parent / m.group(1))
-            for cand in (base, base.with_suffix(".tsx"), base.with_suffix(".ts"), base / "index.tsx", base / "index.ts"):
-                if cand.is_file() and cand.suffix in (".ts", ".tsx"):
-                    todo.append((cand.resolve(), lvl + 1))
-                    break
-    return seen
+        refs = _CSS_URL.findall(text) if f.suffix == ".css" else _IMPORT.findall(text)
+        for ref in refs:
+            ref = ref.strip()
+            if f.suffix == ".css":
+                if ref.startswith(("data:", "http:", "https:", "/", "#")):
+                    continue
+                ref = ref if ref.startswith(".") else "./" + ref
+            if ref.startswith("."):
+                hit = _resolve(f.parent / ref.split("?")[0])
+                if hit is None:
+                    try:
+                        shown = (f.parent / ref).resolve().relative_to(STUDIO.resolve()).as_posix()
+                    except ValueError:
+                        shown = ref
+                    where = f.relative_to(STUDIO.resolve()).as_posix() if STUDIO.resolve() in f.parents else f.name
+                    item = f"studio/{shown} (imported by {where})"
+                    if item not in missing:
+                        missing.append(item)
+                elif lvl < depth and (hit.suffix in _CODE or hit.suffix == ".css"):
+                    todo.append((hit.resolve(), lvl + 1))
+            elif f.suffix != ".css" and not ref.startswith(("node:", "/")):
+                parts = ref.split("/")
+                packages.add("/".join(parts[:2]) if ref.startswith("@") else parts[0])
+    not_installed = sorted(p for p in packages if not (STUDIO / "node_modules" / p / "package.json").exists())
+    return {"files": seen, "missing": missing, "packages_missing": not_installed}
+
+
+def _used_files(main: Path, depth: int = 3) -> list[Path]:
+    """The composition's main file plus the code files it imports (kept for older callers)."""
+    return [f for f in import_graph([main], depth)["files"] if f.suffix in _CODE]
 
 
 def _wav_seconds(p: Path) -> float | None:
@@ -180,24 +231,41 @@ def check(video: str, final: bool = False, scene_ids: list[str] | None = None) -
         elif not (STUDIO / "public" / f).exists():
             errors.append(f"edit/scenes.json remotion.audio lists studio/public/{f}, but that file does not exist.")
 
-    # the composition's own files: plan.json keys it reads, files it loads with staticFile("...")
+    # the composition's own files (audit D3: found BEFORE the render, not minutes into it): everything its entry and
+    # main file import -- code, fonts, images, sounds, json, css url(...) -- the packages they need, the files they load
+    # with staticFile("..."), and the plan.json keys they read
     comp = (m.get("remotion") or {}).get("composition") or rem.get("comp")
-    src_files: list[Path] = []
+    mains: list[Path] = []
+    entry = rem.get("entry") or (m.get("remotion") or {}).get("entry")
+    if entry and (STUDIO / entry).is_file():
+        mains.append(STUDIO / entry)
     if comp:
         try:
             from project import composition_source
             f = composition_source(comp)
-        except Exception:  # noqa: BLE001
+        except Exception as ex:  # noqa: BLE001 -- the entry's own imports are still followed; say why the rest was not
+            warnings.append(f"could not find composition {comp} in studio/src/Root.tsx ({type(ex).__name__}: {ex}); "
+                            "only the entry file's imports were checked")
             f = None
         if f:
-            src_files = _used_files(f)
+            mains.append(f)
+    graph = import_graph(mains)
+    src_files = [f for f in graph["files"] if f.suffix in _CODE]
+    for item in graph["missing"][:15]:
+        errors.append(f"the composition imports {item}, but that file does not exist.")
+    if len(graph["missing"]) > 15:
+        errors.append(f"... and {len(graph['missing']) - 15} more missing imports.")
+    for p in graph["packages_missing"]:
+        errors.append(f"the composition uses the package \"{p}\", but it is not installed in studio/node_modules "
+                      "(run npm install in studio/).")
     missing = []
     for f in src_files:
         try:
-            text = f.read_text(encoding="utf-8")
-        except OSError:
+            text = _strip_comments(f.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
             continue
         for rel in _STATIC.findall(text):
+            rel = rel.lstrip("/")
             if not (STUDIO / "public" / rel).exists() and rel not in missing:
                 missing.append(rel)
     for rel in missing[:15]:

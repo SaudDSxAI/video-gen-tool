@@ -93,7 +93,9 @@ def _close_interrupted() -> None:
     for f in REQ.glob("*.running") if REQ.exists() else []:
         try:
             r = json.loads(f.read_text(encoding="utf-8"))
-        except Exception:  # noqa: BLE001
+        except Exception:  # noqa: BLE001 -- unreadable request: closed all the same, and said so (audit G1)
+            log.warning("a stopped render request could not be read (%s); it is closed without a history line", f.name,
+                        exc_info=True)
             r = {}
         if r.get("video"):
             _history(r["video"], {"id": f.stem, "state": "failed", "kind": _kind(r),

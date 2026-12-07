@@ -525,8 +525,10 @@ async def _eleven_voices(job: dict, folder: Path) -> list[str]:
                         (folder / fn).write_bytes(pr.content)
                         v["file"] = fn
                         files.append(fn)
-                except Exception:  # noqa: BLE001
-                    pass
+                    else:
+                        v["preview_error"] = f"HTTP {pr.status_code}"
+                except Exception as ex:  # noqa: BLE001 -- one missing sample must not stop the list; it is written down
+                    v["preview_error"] = f"{type(ex).__name__}: {ex}"[:200]
     (folder / "voices.json").write_text(json.dumps({"library": out, "mine": mine}, indent=1, ensure_ascii=False), encoding="utf-8")
     return ["voices.json"] + files
 

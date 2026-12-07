@@ -160,5 +160,7 @@ def write_motion(image_bytes: bytes, public, index: int, fx: str) -> dict | None
             (public / f"water{index}.png").write_bytes(layers.water)
             info["water"] = f"water{index}.png"
         return info
-    except Exception:       # noqa: BLE001  (a picture effect must never stop a video)
+    except Exception:       # noqa: BLE001  (a picture effect must never stop a video -- but it is logged, audit G1)
+        import logging
+        logging.getLogger("motion_layers").warning("picture %s stays flat: the motion layers failed", index, exc_info=True)
         return None
