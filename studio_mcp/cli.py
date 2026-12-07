@@ -44,7 +44,13 @@ VOICE, SYNC, CHECKS (7 Dec 2026; see studio_mcp/voice.py and validate.py):
                                           word times, then resync. Safe to run again (nothing paid twice).
   resync   <video>                     -> scenes (voice_from), last scene end (= TOTAL), sfx cues and Studio tracks/stems
                                           follow the current voice. voice / final do this for you.
-  check    <video> [--final] [scene ...] -> what would stop a render, in plain words (render / final run it first)."""
+  check    <video> [--final] [scene ...] -> what would stop a render, in plain words (render / final run it first),
+                                          plus what the video has on disk and each gap with the command that fixes it.
+  check    --all                       -> the same for EVERY video: a table (render.sh, scenes, timeline, finished files,
+                                          can it final-render, can the Studio show it, stage marked vs what the files show)
+  render-sh <video> [--entry src/x_entry.ts --comp Id]
+                                       -> makes the video's render.sh from tools/render_template.sh (never replaces one).
+                                          commit and final make it by themselves once the composition is known."""
 import json
 import secrets
 import sys
@@ -255,6 +261,9 @@ def _commit(args):
     res = P.commit(video, note)
     if not res.get("ok") or not res.get("changed"):
         return res
+    made = _ensure_render_sh(video)                      # audit B1: render.sh exists from the first composition on
+    if made.get("made"):
+        res["render_sh"] = f"made {made['made']} (final render runs it)"
     to_render = list(res.get("scenes_to_render") or [])
     if "scenes.json" in res["changed"]:
         rs = P.resync(video, "after commit")
@@ -312,20 +321,94 @@ def _resync(args):
     return res
 
 
+_LIB = None
+
+
+def _lib():
+    """backend/app/services/video_library.py (standard library only; shared with the app and tools/video.py)."""
+    global _LIB
+    if _LIB is None:
+        import importlib.util
+        from common import PROJECT
+        if "video_library" in sys.modules:
+            _LIB = sys.modules["video_library"]
+        else:
+            spec = importlib.util.spec_from_file_location("video_library", PROJECT / "backend" / "app" / "services" / "video_library.py")
+            _LIB = importlib.util.module_from_spec(spec); sys.modules["video_library"] = _LIB; spec.loader.exec_module(_LIB)
+    return _LIB
+
+
+def _ensure_render_sh(video: str, entry: str | None = None, comp: str | None = None) -> dict:
+    """Make the video's render.sh from tools/render_template.sh when it has none (audit B1). Uses --entry/--comp, else
+    edit/scenes.json remotion.entry/comp, else video.json remotion.entry/composition. Never replaces one."""
+    lib = _lib()
+    v = lib.VideoFolder(video_dir(video))
+    if (v.path / "render.sh").exists():
+        return {"ok": True, "made": None, "render_sh": f"videos/{v.rel}/render.sh (already there, left as it is)"}
+    rem = scenes_cfg(video).get("remotion") or {}
+    mrem = (read(v.path / "video.json", {}) or {}).get("remotion") or {}
+    entry = entry or rem.get("entry") or mrem.get("entry")
+    comp = comp or rem.get("comp") or mrem.get("composition")
+    if not entry or not comp:
+        return {"ok": False, "made": None, "error": "no composition known yet: give --entry src/<x>_entry.ts --comp <Id>, "
+                "or set remotion.entry and remotion.comp in edit/scenes.json (checkout / commit)"}
+    from common import STUDIO
+    if not (STUDIO / entry).is_file():
+        return {"ok": False, "made": None, "error": f"studio/{entry} does not exist on this computer; render.sh was not made"}
+    try:
+        f = lib.write_render_sh(v, entry, comp)
+    except (ValueError, RuntimeError, FileExistsError) as ex:
+        return {"ok": False, "made": None, "error": str(ex)}
+    return {"ok": True, "made": f"videos/{v.rel}/render.sh" if f else None, "entry": entry, "comp": comp}
+
+
+def check_all() -> dict:
+    """Audit item 1: every video, what it has, what is missing, and the one command that fixes each gap. Adds the render
+    checks (validate.check) for videos that have scenes. Reads only."""
+    from validate import check
+    lib = _lib()
+    rows = []
+    for v in lib.iter_videos():
+        if any(part.startswith("_") for part in Path(v.rel).parts):
+            continue
+        try:
+            r = lib.reality(v)
+        except Exception as ex:  # noqa: BLE001 -- one broken folder must not hide the rest; it is reported, not skipped
+            rows.append({"video": v.rel, "title": v.path.name, "render_sh": False, "scenes": 0, "timeline": "?",
+                         "finished_files": 0, "can_final_render": False, "studio": "?", "stage": None, "looks": "?",
+                         "ok": False, "gaps": [{"level": "FAIL", "what": f"could not be checked ({type(ex).__name__}: {ex})", "fix": None}]})
+            continue
+        if r["scenes"]:
+            chk = check(v.rel, final=r["render_sh"])
+            for msg in chk["errors"]:
+                r["gaps"].append({"level": "FAIL", "what": "render check: " + msg, "fix": f'python3 studio_mcp/cli.py check "{v.rel}"'})
+            r["ok"] = r["ok"] and chk["ok"]
+        rows.append(r)
+    bad = [r["video"] for r in rows if not r["ok"]]
+    return {"ok": not bad, "videos": len(rows), "broken": bad, "table": lib.reality_table(rows), "rows": rows}
+
+
 def _check(args):
+    if args and args[0] == "--all":
+        return check_all()
     from validate import check
     ids = [x for x in args[1:] if not x.startswith("--")]
-    return check(args[0], final="--final" in args, scene_ids=ids or None)
+    out = check(args[0], final="--final" in args, scene_ids=ids or None)
+    try:
+        lib = _lib()
+        r = lib.reality(lib.VideoFolder(video_dir(args[0])))
+        out["has"] = {k: r[k] for k in ("render_sh", "scenes", "timeline", "finished_files", "can_final_render", "studio", "stage", "looks")}
+        out["gaps"] = r["gaps"]
+    except Exception as ex:  # noqa: BLE001 -- the render check above still stands
+        out["gaps_error"] = f"{type(ex).__name__}: {ex}"
+    return out
 
 
 def _new(args):
-    import importlib.util
-    from common import PROJECT
     title = args[0]; channel = args[args.index("--channel") + 1] if "--channel" in args else None
     if channel not in CH:
         return {"ok": False, "error": f"--channel must be one of {list(CH)}. Ask Saud which one."}
-    spec = importlib.util.spec_from_file_location("video_library", PROJECT / "backend" / "app" / "services" / "video_library.py")
-    lib = importlib.util.module_from_spec(spec); sys.modules["video_library"] = lib; spec.loader.exec_module(lib)
+    lib = _lib()
     v = lib.ensure_video(title, channel=channel)
     m = P.init_project(v.path, channel)
     return {"ok": True, "video": P.rel(v.path.resolve()), "channel": channel, "stage": m["stage"], "settings": m["settings"],
@@ -351,6 +434,7 @@ PROJECT_CMDS = {
     "voice": _voice,
     "resync": _resync,
     "check": _check,
+    "render-sh": lambda a: _ensure_render_sh(a[0], _opt(a, "--entry"), _opt(a, "--comp")),
 }
 
 
@@ -417,7 +501,10 @@ def _main():
     elif cmd == "final":
         v = a[1]
         from validate import check
+        made = _ensure_render_sh(v)                     # audit B1: no render.sh yet -> make it from the template
         chk = check(v, final=True)
+        if made.get("made"):
+            chk["render_sh"] = f"made {made['made']}"
         if not chk["ok"]:
             print(json.dumps({"ok": False, "queued": None, "error": "final render not started -- fix these first", **chk}, indent=1)); return
         rq = QUEUE / "render_requests"; rq.mkdir(parents=True, exist_ok=True)

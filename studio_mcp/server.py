@@ -178,6 +178,19 @@ def check_render(video: str, final: bool = False) -> dict:
 
 
 @mcp.tool()
+def check_all_videos() -> dict:
+    """Every video: what it has on disk (render.sh, scenes, timeline, finished files), whether a final render and the
+    Studio can work, stage marked vs what the files show, and each gap with the ONE command that fixes it."""
+    return _cli("check", "--all", timeout=600)
+
+
+@mcp.tool()
+def make_render_sh(video: str, entry: str = "", comp: str = "") -> dict:
+    """Make the video's render.sh from tools/render_template.sh (never replaces one). commit and final do it by themselves."""
+    return _cli("render-sh", video, *(["--entry", entry] if entry else []), *(["--comp", comp] if comp else []))
+
+
+@mcp.tool()
 def progress_steps(video: str) -> dict:
     """Start the live progress list on the Studio page (idea, facts, script, style, voice, scenes, sound, final)."""
     return _cli("steps", video)

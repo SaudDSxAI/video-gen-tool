@@ -154,7 +154,8 @@ def check(video: str, final: bool = False, scene_ids: list[str] | None = None) -
     if final:
         if not (d / "render.sh").exists():
             errors.append("this video has no render.sh, so the final render cannot run. Make it with "
-                          "`python3 tools/video.py render <slug> --entry src/<x>_entry.ts --comp <Id>`.")
+                          "`python3 studio_mcp/cli.py render-sh <video> --entry src/<x>_entry.ts --comp <Id>` "
+                          "(made by itself once edit/scenes.json names the composition).")
     else:
         if not scenes:
             errors.append("edit/scenes.json has no scenes yet (write them via cli.py checkout / commit).")

@@ -845,7 +845,7 @@ def check_library(slug: str | None = None) -> list[tuple[str, str]]:
         older = [n for n in vers if n != latest]
         if older:
             out.append(("WARN", f"{v.rel}: older versions v{', v'.join(f'{n:02d}' for n in older)} still at the top (run tidy)"))
-        if slug and "publish" not in vers[latest]:
+        if "publish" not in vers[latest] and "video" in vers[latest]:     # was only checked for ONE video (audit A4)
             out.append(("WARN", f"{v.rel}: v{latest:02d} has no upload-ready _publish file yet (run finish)"))
     out_dir = studio_root() / "out"
     if out_dir.exists():
@@ -855,6 +855,319 @@ def check_library(slug: str | None = None) -> list[tuple[str, str]]:
     if slug and not any(slug in (m_.slug, m_.path.name, m_.rel) for m_ in iter_videos()):
         out.append(("FAIL", f"no video folder called {slug!r}"))
     return out
+
+
+# ---------------------------------------------------------------- what a video REALLY has (audit 6 Dec 2026)
+# The stage in video.json is a label Claude sets by hand. These functions look at the files on disk instead, so the
+# app, `cli.py check --all` and `tools/video.py check` can say what a video can do and what is missing.
+STAGES = ["topic", "research", "script", "visuals", "voice", "build", "review", "final", "done"]
+_DUR_CACHE: dict[tuple[str, int, int], float | None] = {}
+
+
+def loose_videos(v: VideoFolder) -> list[Path]:
+    """Video files at the top of the folder that are NOT named vNN_<slug>.mp4: joined or copied in by hand. They are
+    never renamed or moved by the app; the Studio can still play them. Oldest first."""
+    out = []
+    try:
+        for f in v.path.iterdir():
+            if f.is_file() and f.suffix.lower() in VIDEO_EXTS and not f.name.startswith("."):
+                p = parse_versioned(f.name)
+                if not p or p[0] != v.slug:
+                    out.append(f)
+    except OSError:
+        return []
+    return sorted(out, key=lambda f: f.stat().st_mtime)
+
+
+def finished_versions(v: VideoFolder) -> dict[int, Path]:
+    """{version: the finished video file} for every version, at the top of the folder or in old/ (the top wins)."""
+    best: dict[int, tuple[tuple[bool, bool], Path]] = {}
+    for folder in (v.path / "old", v.path):
+        if not folder.is_dir():
+            continue
+        for f in folder.iterdir():
+            p = parse_versioned(f.name) if f.is_file() else None
+            if p and p[0] == v.slug and p[3] in VIDEO_EXTS and p[2] in (None, "publish"):
+                prio = (folder == v.path, p[2] is None)        # top folder first, then the render over its publish copy
+                if p[1] not in best or prio > best[p[1]][0]:
+                    best[p[1]] = (prio, f)
+    return {n: best[n][1] for n in sorted(best)}
+
+
+def media_duration(v: VideoFolder | None, f: Path) -> float | None:
+    """Length of a video file in seconds: video.json's duration_seconds for that file when it has one, else ffprobe
+    (cached by path + size + change time, so the Studio can ask every 2 s)."""
+    try:
+        st = f.stat()
+    except OSError:
+        return None
+    key = (str(f), st.st_size, int(st.st_mtime))
+    if key in _DUR_CACHE:
+        return _DUR_CACHE[key]
+    dur = None
+    if v is not None:
+        for e in v.manifest().get("versions") or []:
+            if e.get("file") == f.name and isinstance(e.get("duration_seconds"), (int, float)) and e.get("size_bytes") in (None, st.st_size):
+                dur = float(e["duration_seconds"])
+    if dur is None:
+        dur = probe_duration(f)
+    _DUR_CACHE[key] = dur
+    return dur
+
+
+def studio_source(v: VideoFolder) -> tuple[Path | None, str]:
+    """The finished file the Studio plays as its "@render" base layer when the video has NO scenes.json (built in parts,
+    joined by hand, copied in -- the bird feeder case). Returns (file, how):
+      ("render")  the newest composition render (base_render: never a Studio export)
+      ("export")  else the newest finished version, even a Studio export (the timeline is blank, so nothing doubles)
+      ("loose")   else the newest hand-named video file at the top of the folder
+    (None, reason in one sentence) when there is nothing to play."""
+    b = base_render(v)
+    if b is not None:
+        return b, "render"
+    fv = finished_versions(v)
+    if fv:
+        return fv[max(fv)], "export"
+    lv = loose_videos(v)
+    if lv:
+        return lv[-1], "loose"
+    return None, "This video has no scenes and no finished video file yet, so there is nothing to play."
+
+
+def _read_soft(p: Path) -> tuple[object, str | None]:
+    """(data, None), (None, None) for a missing file, (None, reason) for a file that exists but cannot be read."""
+    try:
+        return _read_json_for_update(p) if p.exists() else None, None
+    except UnreadableManifest as ex:
+        return None, str(ex)
+
+
+def mp4_faststart(f: Path) -> bool | None:
+    """True when the MP4 index (moov) comes before the media (mdat), so a browser can start playing at once.
+    None when it is not an MP4/MOV file or cannot be read."""
+    if f.suffix.lower() not in (".mp4", ".mov", ".m4v"):
+        return None
+    try:
+        with open(f, "rb") as fh:
+            size = os.fstat(fh.fileno()).st_size
+            pos = 0
+            while pos + 8 <= size:
+                fh.seek(pos)
+                hdr = fh.read(16)
+                n = int.from_bytes(hdr[:4], "big")
+                typ = hdr[4:8]
+                if n == 1:
+                    n = int.from_bytes(hdr[8:16], "big")
+                elif n == 0:
+                    n = size - pos
+                if typ == b"moov":
+                    return True
+                if typ == b"mdat":
+                    return False
+                if n < 8:
+                    return None
+                pos += n
+    except OSError:
+        return None
+    return None
+
+
+def reality(v: VideoFolder) -> dict:
+    """What this video really has on disk, what it can do, and what is missing -- each gap with the ONE command that
+    fixes it. Reads only; never changes a file. Used by `cli.py check --all`, `tools/video.py check` and the app."""
+    d, e = v.path, v.path / "edit"
+    rel = v.rel
+    gaps: list[dict] = []
+
+    def gap(what: str, fix: str | None, level: str = "FAIL") -> None:
+        gaps.append({"level": level, "what": what, "fix": fix})
+
+    m, bad = _read_soft(d / MANIFEST)
+    if bad:
+        gap(f"video.json cannot be read ({bad})", "repair video.json by hand (the app left it unchanged)")
+    m = m if isinstance(m, dict) else {}
+    cfg, bad = _read_soft(e / "scenes.json")
+    if bad:
+        gap("edit/scenes.json cannot be read", f'python3 studio_mcp/cli.py history "{rel}"  (then restore an undo point)')
+    cfg = cfg if isinstance(cfg, dict) else {}
+    scenes = [s for s in cfg.get("scenes") or [] if isinstance(s, dict) and s.get("id")]
+    rem = cfg.get("remotion") or {}
+    mrem = m.get("remotion") or {}
+    entry = rem.get("entry") or mrem.get("entry")
+    comp = rem.get("comp") or mrem.get("composition")
+    public = (mrem.get("public") or rem.get("public") or "").strip("/") or None
+
+    tl_raw, bad = _read_soft(e / "timeline.json")
+    if bad:
+        timeline = "unreadable"
+        gap("edit/timeline.json cannot be read", f'python3 studio_mcp/cli.py history "{rel}"  (then restore an undo point)')
+    elif not isinstance(tl_raw, dict):
+        timeline = "none"
+    elif any((t.get("clips") or []) for t in tl_raw.get("tracks") or []) or (tl_raw.get("clips") and tl_raw.get("v") != 2):
+        timeline = "yes"
+    else:
+        timeline = "blank"
+
+    fv = finished_versions(v)
+    loose = loose_videos(v)
+    vers = v.versions()
+    latest = max(vers) if vers else None
+    render_sh = (d / "render.sh").is_file()
+    entry_ok = bool(entry) and (studio_root() / entry).is_file()
+    src, how = studio_source(v)
+
+    # can a final render run? (it runs render.sh, which renders the composition)
+    if render_sh:
+        can_final = True
+    elif entry and comp:
+        can_final = False
+        gap("no render.sh: a final render would fail at the very end",
+            f'python3 studio_mcp/cli.py render-sh "{rel}"')
+    else:
+        can_final = False
+    if entry and not entry_ok:
+        gap(f"the composition's entry file studio/{entry} is not on this computer (not in git, or on the other machine)",
+            f"commit studio/{entry} and the files it imports, then git pull here")
+
+    # can the Studio show and edit it?
+    if scenes:
+        studio = "scenes"
+    elif src is not None:
+        studio = f"plays {src.name}"
+    else:
+        studio = "no"
+
+    # stage from disk (B2): what the files show, next to the hand-set label
+    pub = studio_root() / "public" / public if public else None
+    research = d / "research.md"
+    try:
+        research_rows = sum(1 for ln in research.read_text(encoding="utf-8", errors="replace").splitlines()
+                            if ln.startswith("|")) - 2 if research.exists() else 0
+    except OSError:
+        research_rows = 0
+    if fv or loose:
+        looks, rank = ("ready to upload" if latest is not None and "publish" in vers.get(latest, {}) else "finished video"), 7
+    elif (e / "preview.mp4").is_file() or (e / "render_full.mp4").is_file():
+        looks, rank = "scenes rendered", 6
+    elif scenes:
+        looks, rank = "scenes written", 5
+    elif pub is not None and (pub / "voice.wav").is_file():
+        looks, rank = "voice made", 4
+    elif (d / "script").is_dir() and any((d / "script").glob("v*.md")):
+        looks, rank = "script written", 2
+    elif research_rows > 0:
+        looks, rank = "research", 1
+    else:
+        looks, rank = "just started", 0
+    marked = m.get("stage")
+    mrank = STAGES.index(marked) if marked in STAGES else None
+    stage_note = None
+    if mrank is None:
+        stage_note = f"no stage set, looks: {looks}"
+        gap(stage_note, f'python3 studio_mcp/cli.py stage "{rel}" {STAGES[rank]}', "WARN")
+    elif rank > mrank:
+        stage_note = f"marked {marked}, looks: {looks}"
+        gap(stage_note, f'python3 studio_mcp/cli.py stage "{rel}" {STAGES[rank]}', "WARN")
+    elif mrank >= 7 and rank < 7:
+        stage_note = f"marked {marked}, but there is no finished video file"
+        gap(stage_note, f'python3 studio_mcp/cli.py final "{rel}"' if render_sh else None, "WARN")
+
+    # what is missing for the work it has
+    if not scenes and src is None and mrank is not None and mrank >= STAGES.index("build"):
+        gap(f"marked {marked}, but it has no scenes and no finished video: the Studio has nothing to show",
+            f'python3 studio_mcp/cli.py checkout "{rel}"  (write edit/scenes.json, then commit)')
+    if scenes and not (entry and comp):
+        gap("edit/scenes.json has no remotion entry/comp, so its scenes cannot be rendered",
+            f'python3 studio_mcp/cli.py checkout "{rel}"  (add remotion.entry and remotion.comp, then commit)')
+    if (fv or loose) and not (entry and comp):
+        gap("no composition is set, so a final render is not possible here (the finished file above is the video)", None, "NOTE")
+    has_clips = (e / "clips").is_dir() and any((e / "clips").glob("*.mp4"))
+    rr0, _ = _read_soft(e / "renders.json")
+    busy = isinstance(rr0, dict) and any(isinstance(s, dict) and s.get("state") in ("queued", "rendering", "waiting")
+                                         for s in rr0.values())
+    if scenes and entry and comp and not (e / "preview.mp4").is_file() and not has_clips and not busy:
+        gap("the scenes were never rendered (the Studio shows no picture)",
+            f'python3 studio_mcp/cli.py render "{rel}" ' + " ".join(str(s["id"]) for s in scenes[:12]))
+    if scenes and rem and not rem.get("audio"):
+        gap("scenes.json has no remotion.audio: no separate Voice / Music / Effects tracks in the Studio",
+            f'python3 studio_mcp/cli.py checkout "{rel}"  (list the sound files under remotion.audio, then commit)', "WARN")
+    if latest is not None and "video" in vers[latest] and "publish" not in vers[latest]:
+        gap(f"v{latest:02d} has no upload-ready _publish copy", f'python3 tools/video.py finish "{rel}"', "WARN")
+    older = [n for n in vers if n != latest]
+    if older:
+        gap("older versions v" + ", v".join(f"{n:02d}" for n in older) + " are still at the top of the folder",
+            f'python3 tools/video.py tidy "{rel}"', "WARN")
+    for f in loose:
+        gap(f"'{f.name}' is a hand-named video file (the Studio plays it; it is not a numbered version)",
+            f'python3 tools/video.py file "{rel}" "{f.name}"  (optional: files it as the next version)', "WARN")
+    fr, _ = _read_soft(e / "full_render.json")
+    if isinstance(fr, dict) and fr.get("state") == "failed":
+        gap(f"the last {fr.get('kind') or 'final'} render failed: {str(fr.get('error') or 'no reason saved')[:160]}",
+            f'python3 studio_mcp/cli.py status "{rel}"')
+    rr, _ = _read_soft(e / "renders.json")
+    if isinstance(rr, dict):
+        failed = sorted(k for k, s in rr.items() if isinstance(s, dict) and s.get("state") == "failed")
+        if failed:
+            gap("scene renders failed: " + ", ".join(failed[:8]), f'python3 studio_mcp/cli.py render "{rel}" ' + " ".join(failed[:12]))
+
+    return {
+        "video": rel, "title": m.get("title") or v.path.name, "channel": m.get("channel"),
+        "render_sh": render_sh, "scenes": len(scenes), "timeline": timeline,
+        "finished_files": len(fv) + len(loose), "latest_version": latest,
+        "can_final_render": can_final, "studio": studio,
+        "studio_file": src.relative_to(videos_root()).as_posix() if src is not None and videos_root() in src.parents else None,
+        **({"studio_why": how} if src is None and not scenes else {}),
+        "entry": entry, "comp": comp,
+        "stage": marked, "looks": looks, "stage_note": stage_note,
+        "ok": not any(g["level"] == "FAIL" for g in gaps), "gaps": gaps,
+    }
+
+
+_TEMPLATE_LINE = 'VIDEO="Channel/NNN_your-slug"; ENTRY="src/x_entry.ts"; COMP="CompId"'
+
+
+def write_render_sh(v: VideoFolder, entry: str, comp: str) -> Path | None:
+    """Make the video's render.sh from tools/render_template.sh (audit B1: no tool used to write it, so a final render
+    of a video whose render.sh was never hand-written failed at the very end). Never replaces an existing render.sh.
+    Returns the new file, or None when one already exists."""
+    dest = v.path / "render.sh"
+    if dest.exists():
+        return None
+    for name, val in (("entry", entry), ("comp", comp)):
+        if not val or any(c in str(val) for c in '"$`\\\n'):
+            raise ValueError(f"render.sh needs a plain {name} (got {val!r})")
+    tpl = (PROJECT_ROOT / "tools" / "render_template.sh").read_text(encoding="utf-8")
+    if _TEMPLATE_LINE not in tpl:
+        raise RuntimeError("tools/render_template.sh no longer has its VIDEO/ENTRY/COMP line; cannot fill it in")
+    body = tpl.replace(_TEMPLATE_LINE, f'VIDEO="{v.rel}"; ENTRY="{entry}"; COMP="{comp}"')
+    lines = body.splitlines()
+    note = f"# Made from tools/render_template.sh on {time.strftime('%Y-%m-%d')} (edit freely; the app never replaces it)."
+    if len(lines) > 1 and lines[1].startswith("# TEMPLATE"):
+        lines[1] = note
+    elif lines and lines[0].startswith("#!"):
+        lines.insert(1, note)
+    with open(dest, "x", encoding="utf-8", newline="\n") as fh:     # "x": fails instead of replacing a file made meanwhile
+        fh.write("\n".join(lines) + "\n")
+    try:
+        os.chmod(dest, 0o755)
+    except OSError:
+        pass
+    return dest
+
+
+def reality_table(rows: list[dict]) -> str:
+    """The audit's table (markdown) for `check --all`: one row per video, then each gap with its fix."""
+    yn = lambda b: "yes" if b else "–"  # noqa: E731
+    lines = ["| Video | render.sh | scenes | timeline | finished files | final render? | Studio | stage (marked → looks) |",
+             "|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        lines.append(f"| {r['video']} | {yn(r['render_sh'])} | {r['scenes'] or '–'} | {r['timeline']} | {r['finished_files']} | "
+                     f"{'yes' if r['can_final_render'] else 'no'} | {r['studio']} | {r['stage'] or '?'} → {r['looks']} |")
+    lines.append("")
+    for r in rows:
+        for g in r["gaps"]:
+            lines.append(f"- {g['level']} {r['video']}: {g['what']}" + (f"\n    fix: {g['fix']}" if g.get("fix") else ""))
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------- reading the library (for the app)

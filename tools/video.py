@@ -241,9 +241,18 @@ def memory_issues() -> list[tuple[str, str]]:
 
 
 def cmd_check(a) -> None:
-    issues = lib.check_library(a.video) + ([] if a.video else memory_issues())
+    # folder rules (check_library) + what each video really has and can do (lib.reality, audit 6 Dec 2026: "check said
+    # OK (with warnings) for videos that could not be rendered or edited"). The publish / old-versions rules are in both;
+    # they are printed once, from the table, with the command that fixes them.
+    issues = [i for i in lib.check_library(a.video) + ([] if a.video else memory_issues())
+              if "upload-ready _publish" not in i[1] and "still at the top (run tidy)" not in i[1]]
     for level, msg in issues:
         print(f"{level}: {msg}")
+    vids = [_get(a.video)] if a.video else [v for v in lib.iter_videos() if not any(p.startswith("_") for p in Path(v.rel).parts)]
+    rows = [lib.reality(v) for v in vids]
+    print()
+    print(lib.reality_table(rows))
+    issues += [(g["level"], f"{r['video']}: {g['what']}") for r in rows for g in r["gaps"] if g["level"] in ("FAIL", "WARN")]
     fails = [i for i in issues if i[0] == "FAIL"]
     print("RESULT: " + ("PROBLEMS FOUND" if fails else ("OK (with warnings)" if issues else "OK")))
     sys.exit(1 if fails else 0)
