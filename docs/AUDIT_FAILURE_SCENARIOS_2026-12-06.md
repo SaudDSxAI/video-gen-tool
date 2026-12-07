@@ -171,3 +171,42 @@ Rules from the last pass still hold: do not move or rename compositions, `videos
 the studio_mcp command names or the job-queue formats; do not change the voice settings; keep
 `./start.sh` and ports 8010/3010; small commits, pushed per part; run real tests; write
 `docs/CHANGES_<date>.md` at the end.
+
+---
+
+## H. One app, one job queue — the workflow Saud confirmed (7 Dec 2026)
+
+**The goal, in Saud's words:** the app is the single place that can reach his Mac. Everything needed to
+make a video goes **through the app**, nothing beside it.
+
+- **Voice** → through the app
+- **Images** → through the app
+- **3D shapes / scenes** (Remotion + three.js) → through the app
+- **Rendering** (3D parts and the full video) → through the app
+- **No second system.** One job queue handles every kind of job.
+
+**H1. There are TWO job systems today, and that is the bug.**
+- The app's own queue, `backend/claude_jobs/inbox/<name>.json`, understands only a fixed set of job
+  types (speech, transcribe, image, …). It cannot "run this script".
+- So when the bird feeder needed 3D renders, a **separate** tool was built outside the app:
+  `~/Desktop/Projects/blender_helper/` — a bash loop watching its own `queue/*.job` files, each a line
+  like `sh .../3d/render_p3_stills.sh`. It is not in the app, not in the repo, runs whether the app is
+  up or not, and Claude only finds it by luck. (Despite the name, Blender is **not installed**; every
+  job it has run is a shell script rendering Remotion/three.js — the name is just old.)
+- This is the same pattern as F1/F2: Mac work that never goes through the app or into git.
+
+**H2. What to build:** add a **"run script" (shell) job type** to the app's own `claude_jobs` queue —
+one more handler beside speech/transcribe/image — so Claude can ask the Mac to run a render or build
+script through the app. Then:
+- route the 3D / parts renders (what `blender_helper` does now) through this job type;
+- retire `blender_helper/` once nothing uses it (do not delete Saud's files; leave the folder, just
+  stop depending on it, and note it in `docs/CLEANUP.md`);
+- `doctor` and `check --all` report this queue too (waiting / running / failed), so there is nothing
+  running on the Mac that the app cannot see.
+
+**Result Saud wants:** open a new Claude chat → "make a video about X" → voice, images, 3D, rendering
+and the full render all happen **through the app's one queue** → he watches and edits in the app →
+export. No helper to start by hand, no second queue, nothing outside the app.
+
+**Build order:** do this as **item 7**, after the six above. It is the structural finish: once every
+job type lives in the app's queue, the app really is the one door to the Mac.
