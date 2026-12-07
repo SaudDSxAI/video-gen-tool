@@ -918,7 +918,7 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
         <p className="pointer-events-none absolute left-1/2 max-w-[40vw] -translate-x-1/2 truncate text-[13.5px] text-text-muted">{data.title}</p>
         <div className="flex items-center gap-2">
           {status && <span title={status} className={cn("max-w-[30vw] truncate text-[12px]", statusBad ? "text-danger" : note ? "text-accent" : "text-text-faint")}>{status}</span>}
-          <ProjectStatus stage={data.project?.stage ?? null} approvals={data.project?.approvals ?? null} history={data.render_history ?? []} />
+          <ProjectStatus stage={data.project?.stage ?? null} looks={data.project?.looks} note={data.project?.stage_note} approvals={data.project?.approvals ?? null} history={data.render_history ?? []} />
           {data.audio_refreshing && <span className="flex items-center gap-1 text-[12px] text-text-muted" title="The voice, music or sound files changed. The app is copying the new ones into the Studio.">
             <Loader2 className="h-3 w-3 animate-spin" /> Updating audio…</span>}
           {final?.state === "done" && !exporting && (finalNote

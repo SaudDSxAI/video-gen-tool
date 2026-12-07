@@ -62,16 +62,19 @@ function Thumb({ v, className }: { v: FolderVideo; className?: string }) {
 }
 
 /** Nine small steps, filled up to the video's stage. */
-function StageMeter({ stage }: { stage?: string | null }) {
+function StageMeter({ stage, looks, note }: { stage?: string | null; looks?: string | null; note?: string | null }) {
   const at = stage ? STAGE_ORDER.indexOf(stage) : -1;
   return (
-    <div className="flex items-center gap-2" title={stage ? `Stage: ${STAGE_NAMES[stage] ?? stage}` : "No stage yet"}>
+    <div className="flex items-center gap-2"
+      title={(stage ? `Stage: ${STAGE_NAMES[stage] ?? stage}` : "No stage yet") + (looks ? ` · the files show: ${looks}` : "")}>
       <div className="flex gap-[3px]" aria-hidden>
         {STAGE_ORDER.map((s, i) => (
           <span key={s} className={cn("h-[5px] w-[9px] rounded-full", i <= at ? (stage === "done" ? "bg-success" : "bg-text") : "bg-border-strong")} />
         ))}
       </div>
       <span className="text-[12.5px] text-text-muted">{stage ? STAGE_NAMES[stage] ?? stage : "Not started"}</span>
+      {/* audit B2: the label is set by hand; when the files say more (or less), show what they really show */}
+      {note && looks && <span className="truncate text-[12px] text-warning">· files show: {looks}</span>}
     </div>
   );
 }
@@ -114,7 +117,7 @@ function VideoRow({ v }: { v: FolderVideo }) {
           <p className="truncate text-[14.5px] font-medium text-text">{v.title}</p>
           <p className="truncate font-mono text-[11.5px] text-text-faint">{v.channel ?? "No channel"}{n ? ` · ${n}` : ""}{touchedAt(v) ? ` · ${ago(touchedAt(v))}` : ""}</p>
         </div>
-        <StageMeter stage={v.stage} />
+        <StageMeter stage={v.stage} looks={v.looks} note={v.stage_note} />
         <WorkLine v={v} />
       </div>
       <ArrowRight className="h-4 w-4 shrink-0 text-text-faint opacity-0 transition-opacity group-hover:opacity-100" />

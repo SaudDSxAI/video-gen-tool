@@ -17,8 +17,8 @@ const what = (r: RenderEntry) =>
     : isTask(r) ? TASKS[r.kind!.slice(5)] ?? `App step: ${r.kind!.slice(5)}`
     : `Scenes ${(r.scenes ?? []).join(", ")}`;
 
-export function ProjectStatus({ stage, approvals, history }: {
-  stage: string | null; approvals: Record<string, { at: string }> | null; history: RenderEntry[];
+export function ProjectStatus({ stage, looks, note, approvals, history }: {
+  stage: string | null; looks?: string | null; note?: string | null; approvals: Record<string, { at: string }> | null; history: RenderEntry[];
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -35,9 +35,12 @@ export function ProjectStatus({ stage, approvals, history }: {
   const ok = Object.keys(approvals ?? {});
   return (
     <div ref={box} className="relative flex items-center gap-2">
-      {stage && (
-        <span className="rounded-[5px] border border-border px-2 py-0.5 text-[12px] text-text-muted" title={ok.length ? `Approved: ${ok.join(", ")}` : "Nothing approved yet"}>
-          Stage: <span className="text-text">{STAGE_NAMES[stage] ?? stage}</span>
+      {(stage || note) && (
+        <span className="rounded-[5px] border border-border px-2 py-0.5 text-[12px] text-text-muted"
+          title={(ok.length ? `Approved: ${ok.join(", ")}` : "Nothing approved yet") + (note ? `\n${note} (the stage label is set by hand)` : "")}>
+          Stage: <span className="text-text">{stage ? STAGE_NAMES[stage] ?? stage : "not set"}</span>
+          {/* audit B2: what the files really show, when it differs from the label */}
+          {note && looks && <span className="text-warning"> · files show: {looks}</span>}
         </span>
       )}
       <button onClick={() => setOpen((v) => !v)} title="Render history"

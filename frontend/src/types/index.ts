@@ -297,6 +297,10 @@ export interface FolderVideo {
   description?: string | null;
   /** project stage from video.json (topic … done) */
   stage?: string | null;
+  /** what the files on disk show ("scenes rendered", "ready to upload" …), audit B2 */
+  looks?: string | null;
+  /** set when the stage label and the files disagree: "marked build, looks: ready to upload" */
+  stage_note?: string | null;
   /** what the app is doing with it: final render / export status and scene renders */
   work?: FolderWork | null;
 }

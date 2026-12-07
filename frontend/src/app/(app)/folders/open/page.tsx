@@ -73,10 +73,13 @@ function VideoCard({ v }: { v: FolderVideo }) {
         ) : (
           <div className="flex h-full items-center justify-center"><Film className="h-6 w-6 text-text-faint" /></div>
         )}
-        {v.stage && (
-          <span className={cn("absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium backdrop-blur",
+        {(v.stage || v.stage_note) && (
+          <span title={v.stage_note ? `${v.stage_note} (the stage label is set by hand; this is what the files show)` : undefined}
+            className={cn("absolute left-1.5 top-1.5 max-w-[92%] truncate rounded-full px-2 py-0.5 text-[11px] font-medium backdrop-blur",
             v.stage === "done" ? "bg-success/85 text-white" : "bg-black/55 text-white")}>
-            {STAGE_NAMES[v.stage] ?? v.stage}
+            {v.stage ? STAGE_NAMES[v.stage] ?? v.stage : "No stage"}
+            {/* audit B2: "Building · files: ready to upload" */}
+            {v.stage_note && v.looks && <span className="text-[#ffcf70]"> · files: {v.looks}</span>}
           </span>
         )}
         {v.work?.final?.state === "rendering" && (

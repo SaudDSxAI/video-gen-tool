@@ -49,6 +49,8 @@ class Reality(unittest.TestCase):
         self.assertEqual(r["studio"], "plays v02_bird-feeder.mp4")           # the Studio has something to play
         self.assertEqual((r["stage"], r["looks"]), ("build", "finished video"))
         self.assertEqual(r["stage_note"], "marked build, looks: finished video")
+        d = L.describe(v)                                                   # the app's lists show it too (B2)
+        self.assertEqual((d["stage"], d["looks"], d["stage_note"]), ("build", "finished video", "marked build, looks: finished video"))
         fixes = {g["what"]: g["fix"] for g in r["gaps"]}
         self.assertIn('python3 studio_mcp/cli.py stage "LearnDigit/001_bird-feeder" final', fixes.values())
         self.assertIn('python3 tools/video.py finish "LearnDigit/001_bird-feeder"', fixes.values())

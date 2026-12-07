@@ -1291,6 +1291,55 @@ def mp4_faststart(f: Path) -> bool | None:
     return None
 
 
+def stage_from_disk(v: VideoFolder, m: dict | None = None, cfg: dict | None = None, *, fv=None, loose=None, vers=None) -> dict:
+    """Audit B2: what the files show (looks) next to the hand-set stage label, and a short note when they disagree
+    ("marked build, looks: ready to upload"). Cheap (no ffprobe): the video lists show it for every video."""
+    d, e = v.path, v.path / "edit"
+    if m is None:
+        m, _ = _read_soft(d / MANIFEST)
+        m = m if isinstance(m, dict) else {}
+    if cfg is None:
+        cfg, _ = _read_soft(e / "scenes.json")
+        cfg = cfg if isinstance(cfg, dict) else {}
+    fv = finished_versions(v) if fv is None else fv
+    loose = loose_videos(v) if loose is None else loose
+    vers = v.versions() if vers is None else vers
+    latest = max(vers) if vers else None
+    scenes = [s for s in cfg.get("scenes") or [] if isinstance(s, dict) and s.get("id")]
+    public = ((m.get("remotion") or {}).get("public") or (cfg.get("remotion") or {}).get("public") or "").strip("/") or None
+    pub = studio_root() / "public" / public if public else None
+    research = d / "research.md"
+    try:
+        research_rows = sum(1 for ln in research.read_text(encoding="utf-8", errors="replace").splitlines()
+                            if ln.startswith("|")) - 2 if research.exists() else 0
+    except OSError:
+        research_rows = 0
+    if fv or loose:
+        looks, rank = ("ready to upload" if latest is not None and "publish" in vers.get(latest, {}) else "finished video"), 7
+    elif (e / "preview.mp4").is_file() or (e / "render_full.mp4").is_file():
+        looks, rank = "scenes rendered", 6
+    elif scenes:
+        looks, rank = "scenes written", 5
+    elif pub is not None and (pub / "voice.wav").is_file():
+        looks, rank = "voice made", 4
+    elif (d / "script").is_dir() and any((d / "script").glob("v*.md")):
+        looks, rank = "script written", 2
+    elif research_rows > 0:
+        looks, rank = "research", 1
+    else:
+        looks, rank = "just started", 0
+    marked = m.get("stage")
+    mrank = STAGES.index(marked) if marked in STAGES else None
+    note, kind = None, None
+    if mrank is None:
+        note, kind = f"no stage set, looks: {looks}", "unset"
+    elif rank > mrank:
+        note, kind = f"marked {marked}, looks: {looks}", "behind"
+    elif mrank >= 7 and rank < 7:
+        note, kind = f"marked {marked}, but there is no finished video file", "no_file"
+    return {"stage": marked, "looks": looks, "rank": rank, "stage_note": note, "kind": kind}
+
+
 def reality(v: VideoFolder) -> dict:
     """What this video really has on disk, what it can do, and what is missing -- each gap with the ONE command that
     fixes it. Reads only; never changes a file. Used by `cli.py check --all`, `tools/video.py check` and the app."""
@@ -1357,39 +1406,13 @@ def reality(v: VideoFolder) -> dict:
         studio = "no"
 
     # stage from disk (B2): what the files show, next to the hand-set label
-    pub = studio_root() / "public" / public if public else None
-    research = d / "research.md"
-    try:
-        research_rows = sum(1 for ln in research.read_text(encoding="utf-8", errors="replace").splitlines()
-                            if ln.startswith("|")) - 2 if research.exists() else 0
-    except OSError:
-        research_rows = 0
-    if fv or loose:
-        looks, rank = ("ready to upload" if latest is not None and "publish" in vers.get(latest, {}) else "finished video"), 7
-    elif (e / "preview.mp4").is_file() or (e / "render_full.mp4").is_file():
-        looks, rank = "scenes rendered", 6
-    elif scenes:
-        looks, rank = "scenes written", 5
-    elif pub is not None and (pub / "voice.wav").is_file():
-        looks, rank = "voice made", 4
-    elif (d / "script").is_dir() and any((d / "script").glob("v*.md")):
-        looks, rank = "script written", 2
-    elif research_rows > 0:
-        looks, rank = "research", 1
-    else:
-        looks, rank = "just started", 0
-    marked = m.get("stage")
+    sd = stage_from_disk(v, m, cfg, fv=fv, loose=loose, vers=vers)
+    looks, rank, marked, stage_note = sd["looks"], sd["rank"], sd["stage"], sd["stage_note"]
     mrank = STAGES.index(marked) if marked in STAGES else None
-    stage_note = None
-    if mrank is None:
-        stage_note = f"no stage set, looks: {looks}"
-        gap(stage_note, f'python3 studio_mcp/cli.py stage "{rel}" {STAGES[rank]}', "WARN")
-    elif rank > mrank:
-        stage_note = f"marked {marked}, looks: {looks}"
-        gap(stage_note, f'python3 studio_mcp/cli.py stage "{rel}" {STAGES[rank]}', "WARN")
-    elif mrank >= 7 and rank < 7:
-        stage_note = f"marked {marked}, but there is no finished video file"
-        gap(stage_note, f'python3 studio_mcp/cli.py final "{rel}"' if render_sh else None, "WARN")
+    if stage_note:
+        fix = (f'python3 studio_mcp/cli.py final "{rel}"' if render_sh else None) if sd["kind"] == "no_file" \
+            else f'python3 studio_mcp/cli.py stage "{rel}" {STAGES[rank]}'
+        gap(stage_note, fix, "WARN")
 
     # what is missing for the work it has
     if not scenes and src is None and mrank is not None and mrank >= STAGES.index("build"):
@@ -1587,6 +1610,11 @@ def describe(v: VideoFolder, with_files: bool = False) -> dict:
         "stage": m.get("stage"),
         "work": _work_state(v.path),
     }
+    try:   # audit B2: the label next to what the files show ("marked build, looks: ready to upload")
+        sd = stage_from_disk(v, m)
+        out["looks"], out["stage_note"] = sd["looks"], sd["stage_note"]
+    except Exception:  # noqa: BLE001 -- display only: the list must still show the video
+        out["looks"], out["stage_note"] = None, None
     if out["script"] is None:
         for cand in sorted((v.path / ASSETS).glob("script*")) if (v.path / ASSETS).exists() else []:
             if cand.is_file():

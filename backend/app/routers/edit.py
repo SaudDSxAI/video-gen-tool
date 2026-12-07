@@ -223,6 +223,15 @@ def _auto_resync(d: Path, cfg: dict, rel: str) -> bool:
     return True
 
 
+def _stage_seen(d: Path, manifest: dict, cfg: dict) -> dict:
+    """Audit B2: what the files show next to the hand-set stage ("marked build, looks: ready to upload")."""
+    try:
+        sd = lib.stage_from_disk(lib.VideoFolder(d), manifest, cfg)
+        return {"looks": sd["looks"], "stage_note": sd["stage_note"]}
+    except Exception:  # noqa: BLE001 -- display only: never break the Studio page over it
+        return {"looks": None, "stage_note": None}
+
+
 @router.get("")
 async def edit_state(path: str, user: User = Depends(get_current_user)):
     """Everything the Studio page shows for one video."""
@@ -331,7 +340,7 @@ async def edit_state(path: str, user: User = Depends(get_current_user)):
             "frames": {**(_read(e / "frames.json", {}) or {}), "url": f"{rel}/edit/frames.jpg",
                        "v": int((e / "frames.jpg").stat().st_mtime)} if (e / "frames.jpg").exists() else None,
             "progress": _read(e / "progress.json", {"steps": []}) or {"steps": []},
-            "project": {k: manifest.get(k) for k in ("stage", "approvals", "settings")},
+            "project": {**{k: manifest.get(k) for k in ("stage", "approvals", "settings")}, **_stage_seen(d, manifest, cfg)},
             "render_history": _render_history(e, rel),
             "commands": _commands(rel), "listening": _listener(),
             "imports": imports,
