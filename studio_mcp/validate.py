@@ -117,6 +117,25 @@ def _wav_seconds(p: Path) -> float | None:
         return None
 
 
+DISK_STOP_GB, DISK_WARN_GB = 3.0, 8.0
+
+
+def disk_problem(stop_gb: float = DISK_STOP_GB, warn_gb: float = DISK_WARN_GB) -> tuple[str | None, str | None]:
+    """Audit G3: (error, warning) about free disk space where the videos are. A render writes thousands of frames plus
+    the video; running out half way gave a confusing error minutes in. Error under stop_gb, warning under warn_gb."""
+    import shutil
+    try:
+        free = shutil.disk_usage(STUDIO.parent).free / 1e9
+    except OSError:
+        return None, None
+    if free < stop_gb:
+        return (f"only {free:.1f} GB free on this disk: a render needs at least {stop_gb:g} GB (frames + the video). "
+                "Free some space (empty the Trash, move old renders), then render again."), None
+    if free < warn_gb:
+        return None, f"only {free:.1f} GB free on this disk: a long render may run out of space."
+    return None, None
+
+
 def check_plan(plan: dict, fps: float, scenes: list[dict], keys_used: set[str], voice_wav: Path | None) -> tuple[list[str], list[str]]:
     """Pure check of one plan.json against the scenes and the keys the composition reads (tested)."""
     errors, warnings = [], []
@@ -202,6 +221,11 @@ def check(video: str, final: bool = False, scene_ids: list[str] | None = None) -
     rem = cfg.get("remotion") or {}
     scenes = cfg.get("scenes") or []
     fps = float(rem.get("fps") or 30)
+    de, dw = disk_problem()
+    if de:
+        errors.append(de)
+    if dw:
+        warnings.append(dw)
     if final:
         if not (d / "render.sh").exists():
             errors.append("this video has no render.sh, so the final render cannot run. Make it with "

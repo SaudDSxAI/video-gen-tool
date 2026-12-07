@@ -67,6 +67,19 @@ class ImportGraph(unittest.TestCase):
         self.assertIn((self.tmp / "lib" / "util.ts").resolve(), g["files"])
 
 
+class DiskSpace(unittest.TestCase):
+    """Audit G3: a render is refused BEFORE it starts when the disk is (nearly) full."""
+
+    def test_thresholds(self):
+        err, warn = V.disk_problem(stop_gb=10 ** 9, warn_gb=10 ** 9)          # more than any disk has
+        self.assertIn("GB free on this disk", err)
+        self.assertIsNone(warn)
+        err, warn = V.disk_problem(stop_gb=0, warn_gb=10 ** 9)
+        self.assertIsNone(err)
+        self.assertIn("may run out of space", warn)
+        self.assertEqual(V.disk_problem(stop_gb=0, warn_gb=0), (None, None))
+
+
 class ProblemsRecorded(unittest.TestCase):
     """G1: a warning logged by a background loop ends up in the file the Home page and doctor read."""
 

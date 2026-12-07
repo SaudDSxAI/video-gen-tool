@@ -477,14 +477,37 @@ def build(video: str, script: str | None = None, slug: str | None = None, wait: 
     folder = submit_job(video, name, {"type": "speech", "lines": [{"id": l["id"], "text": l["text"]} for l in lines]})
     st = wait_job(video, name, wait)
     base = {"video": video, "public": slug, "sentences": len(lines), "speech_job": name, "warnings": warnings}
+    def not_made() -> list[dict]:
+        return [l for l in lines if not (job_dir(video, name) / f"{l['id']}.wav").exists()]
     if st.get("state") == "failed":
-        return {"ok": False, **base, "error": f"voice job failed: {st.get('error')}"}
+        # audit C1: say WHICH sentence stopped it; nothing is assembled from a voice with a gap
+        miss = not_made()
+        where = (f" at sentence {miss[0]['id']} (\"{miss[0]['text'][:70]}\"); {len(miss)} of {len(lines)} sentences "
+                 "have no audio, nothing was assembled") if miss else ""
+        return {"ok": False, **base, "missing_sentences": [l["id"] for l in miss],
+                "error": f"voice job failed{where}: {st.get('error')}",
+                "run_again": f'python3 studio_mcp/cli.py voice "{video}" --public {slug}  (finished sentences are kept, not paid twice)'}
     if st.get("state") != "done":
         return {"ok": False, **base, "waiting": True,
                 "error": "the voice job is not finished yet" + ("" if st else " (not started: is the app running? cli.py doctor)"),
                 "run_again": f'python3 studio_mcp/cli.py voice "{video}" --public {slug}'}
-    rep = assemble(video, slug, lines, job_dir(video, name), cfg)
+    miss = not_made()
+    if miss:                                                 # "done" but a sentence file is missing: never a voice with a gap
+        return {"ok": False, **base, "missing_sentences": [l["id"] for l in miss],
+                "error": f"the voice job says done, but sentence {miss[0]['id']} (\"{miss[0]['text'][:70]}\") has no audio "
+                         f"({len(miss)} of {len(lines)} missing); nothing was assembled. Run the voice step again."}
+    try:
+        rep = assemble(video, slug, lines, job_dir(video, name), cfg)
+    except (FileNotFoundError, RuntimeError) as ex:          # silent sentence, unreadable file: a plain answer, not a crash
+        return {"ok": False, **base, "error": f"the voice could not be assembled: {ex}. Nothing was changed."}
     res = {"ok": True, **base, **rep, "settings": cfg}
+    # audit C4: too long for the channel? said now, not after the render
+    ch = (read(STUDIO / "claude_memory" / "channels.json", {}) or {}).get(m.get("channel") or "", {}) or {}
+    limit = ch.get("max_seconds")
+    if isinstance(limit, (int, float)) and rep["seconds"] > limit:
+        res["too_long"] = (f"the voice is {rep['seconds']:.0f} s, but {m.get('channel')} videos are at most {limit:g} s "
+                           f"(channels.json max_seconds): shorten the script before building scenes")
+        res["warnings"] = list(warnings) + [res["too_long"]]
     if words:
         wav = STUDIO / "public" / slug / "voice.wav"
         wkey = (read(STUDIO / "public" / slug / "plan.json", {}) or {}).get("voice", {}).get("sha1", "x")

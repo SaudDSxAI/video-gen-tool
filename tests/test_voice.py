@@ -168,6 +168,74 @@ class Assembly(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             V.assemble("General/001_x", "demo", self.lines, self.wavs, {**V.DEFAULTS})
 
+    def test_missing_sentence_is_refused_and_nothing_written(self):
+        (self.wavs / "p01s02.wav").unlink()
+        with self.assertRaises(FileNotFoundError) as cm:
+            V.assemble("General/001_x", "demo", self.lines, self.wavs, {**V.DEFAULTS})
+        self.assertIn("p01s02", str(cm.exception))
+        self.assertFalse((self.studio / "public" / "demo" / "voice.wav").exists())
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
+class VoiceStep(unittest.TestCase):
+    """Audit C1 / C4: the whole step (V.build) with the app's job runner replaced by a folder of sentence files."""
+
+    def setUp(self):
+        import project
+        self.tmp = Path(tempfile.mkdtemp())
+        self.video = self.tmp / "General" / "001_x"
+        (self.video / "script").mkdir(parents=True)
+        (self.video / "video.json").write_text(json.dumps({"channel": "General", "remotion": {"public": "demo"}}), encoding="utf-8")
+        (self.video / "script" / "approved.md").write_text("One sentence here. Two sentence here.\n\nThree sentence here.\n", encoding="utf-8")
+        self.jobs = self.tmp / "job"
+        self.jobs.mkdir()
+        self.studio = self.tmp / "studio"
+        (self.studio / "claude_memory").mkdir(parents=True)
+        (self.studio / "claude_memory" / "channels.json").write_text(json.dumps({"General": {"max_seconds": 2}}), encoding="utf-8")
+        self.state = {"state": "done"}
+        self._saved = {k: getattr(V, k) for k in ("video_dir", "submit_job", "wait_job", "job_dir", "STUDIO")}
+        self._resync = project.resync
+        V.video_dir = lambda v: self.video
+        V.submit_job = lambda v, n, j: self.jobs
+        V.wait_job = lambda v, n, s: self.state
+        V.job_dir = lambda v, n: self.jobs
+        V.STUDIO = self.studio
+        project.resync = lambda v, *a, **k: {"ok": True}
+
+    def tearDown(self):
+        import project
+        for k, v in self._saved.items():
+            setattr(V, k, v)
+        project.resync = self._resync
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _wavs(self, ids):
+        for i in ids:
+            write_wav(self.jobs / f"{i}.wav", silence(0.3) + tone(1.0) + silence(0.3))
+
+    def test_failed_half_way_names_the_sentence(self):
+        self._wavs(["p01s01"])
+        self.state = {"state": "failed", "error": "ElevenLabs answered 500"}
+        r = V.build("General/001_x", words=False)
+        self.assertFalse(r["ok"])
+        self.assertIn("p01s02", r["error"])
+        self.assertEqual(r["missing_sentences"], ["p01s02", "p02s01"])
+        self.assertFalse((self.studio / "public" / "demo" / "voice.wav").exists())
+
+    def test_done_but_a_sentence_missing_is_refused(self):
+        self._wavs(["p01s01", "p02s01"])
+        r = V.build("General/001_x", words=False)
+        self.assertFalse(r["ok"])
+        self.assertIn("p01s02", r["error"])
+        self.assertFalse((self.studio / "public" / "demo" / "voice.wav").exists())
+
+    def test_too_long_for_the_channel_is_said_at_voice_time(self):
+        self._wavs(["p01s01", "p01s02", "p02s01"])
+        r = V.build("General/001_x", words=False)
+        self.assertTrue(r["ok"], r)
+        self.assertIn("at most 2 s", r["too_long"])
+        self.assertIn(r["too_long"], r["warnings"])
+
 
 if __name__ == "__main__":
     unittest.main()

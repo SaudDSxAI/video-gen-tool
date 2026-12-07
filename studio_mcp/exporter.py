@@ -376,6 +376,10 @@ def export(video: str) -> bool:
     st = e / "full_render.json"
     t0 = time.time()
     try:
+        from validate import disk_problem
+        no_room, _ = disk_problem()                   # audit G3: say it before the render, not as a crash minutes in
+        if no_room:
+            raise RuntimeError(no_room)
         tl = read(e / "timeline.json", {}) or {}
         if tl.get("v") != 2:
             raise RuntimeError("open this video's Studio page once (it upgrades the timeline), then export again")

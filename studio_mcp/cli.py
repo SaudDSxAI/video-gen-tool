@@ -156,7 +156,105 @@ def doctor(_args=None):
     except UnreadableFile as ex:
         out.setdefault("problems", []).append(f"channels.json cannot be read: {ex}")
         out["ok"] = False
+    try:
+        out["work"] = work_report()
+    except Exception as ex:  # noqa: BLE001 -- the machine report above still stands
+        out["work"] = {"error": f"{type(ex).__name__}: {ex}"}
     return out
+
+
+def _leftover_renders() -> list[str]:
+    """Audit D5: Remotion / headless Chrome processes still running while the app renders nothing (a killed render
+    whose children lived on). macOS / Linux only."""
+    import os
+    import subprocess
+    if os.name != "posix":
+        return []
+    try:
+        ps = subprocess.run(["ps", "-axo", "pid=,etime=,command="], capture_output=True, text=True, timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    hits = []
+    for line in ps.splitlines():
+        low = line.lower()
+        if ("remotion" in low and ("render" in low or "compositor" in low)) or "chrome-headless-shell" in low:
+            parts = line.split(None, 2)
+            if len(parts) == 3 and "ps -axo" not in low:
+                hits.append(f"pid {parts[0]} (running {parts[1]}): {parts[2][:90]}")
+    return hits
+
+
+def work_report() -> dict:
+    """Audit G4: doctor reports the WORK, not only the machine -- videos in a broken state, anything stuck in a queue,
+    renders that failed and were not looked at, background failures, leftover render processes. Reads only."""
+    now = time.time()
+    problems: list[str] = []
+    rq = QUEUE / "render_requests"
+    for f in sorted(rq.glob("*.json")) if rq.exists() else []:
+        age = now - f.stat().st_mtime
+        if age > 600:
+            problems.append(f"render request {f.name} has waited {int(age // 60)} min without starting (is the app running?)")
+    running = sorted(rq.glob("*.running")) if rq.exists() else []
+    for f in running:
+        age = now - f.stat().st_mtime
+        if age > 3 * 3600:
+            problems.append(f"render {f.stem} has been running for {age / 3600:.1f} h: probably stuck "
+                            "(stop it in the Studio, or restart the app)")
+    inbox = QUEUE.parent / "backend" / "claude_jobs" / "inbox"
+    for f in sorted(inbox.glob("*.json")) if inbox.exists() else []:
+        age = now - f.stat().st_mtime
+        if age > 900:
+            problems.append(f"job {f.stem} (voice / pictures / words) has waited {int(age // 60)} min without starting")
+    if not running:
+        for p in _leftover_renders():
+            problems.append(f"a render process is still running although nothing is rendering (D5): {p}")
+    failed = []
+    lib = _lib()
+    for v in lib.iter_videos():
+        if any(part.startswith("_") for part in Path(v.rel).parts):
+            continue
+        fr = peek(v.path / "edit" / "full_render.json", {}) or {}
+        if isinstance(fr, dict) and fr.get("state") == "failed" and now - (fr.get("at") or 0) < 14 * 86400:
+            failed.append(f"{v.rel}: the last {fr.get('kind') or 'final'} render failed: {str(fr.get('error') or '?')[:140]}")
+        rr = peek(v.path / "edit" / "renders.json", {}) or {}
+        bad = sorted(k for k, s in rr.items() if isinstance(s, dict) and s.get("state") == "failed") if isinstance(rr, dict) else []
+        if bad:
+            failed.append(f"{v.rel}: scene renders failed: {', '.join(bad[:8])}")
+    try:
+        bg = json.loads((QUEUE / "_app_problems.json").read_text(encoding="utf-8"))
+        bg = [b for b in bg if isinstance(b, dict) and now - (b.get("last") or 0) < 12 * 3600]
+    except (OSError, ValueError):
+        bg = []
+    background = [f"{b.get('where')}: {b.get('text')}" + (f" ({b['count']} times)" if (b.get("count") or 1) > 1 else "")
+                  for b in sorted(bg, key=lambda x: x.get("last") or 0, reverse=True)[:8]]
+    chk = check_all()
+    broken = [f"{r['video']}: " + "; ".join(g["what"] for g in r["gaps"] if g["level"] == "FAIL")[:300]
+              for r in chk["rows"] if not r["ok"]]
+    return {"ok": not (problems or failed or broken or background), "videos": chk["videos"],
+            "broken_videos": broken, "failed_renders": failed, "stuck": problems, "background_failures": background,
+            "compositions_not_in_git": compositions_not_in_git(),
+            "next": "python3 studio_mcp/cli.py check --all  (the fix command for every gap)" if broken else None}
+
+
+def compositions_not_in_git() -> list[str]:
+    """Audit F1: composition files changed or new under studio/src that are not committed -- the other computer (and
+    the other Claude) can never see them. Empty when git is not available."""
+    import shutil
+    import subprocess
+    from common import PROJECT
+    git = shutil.which("git")
+    if not git:
+        return []
+    try:
+        r = subprocess.run([git, "status", "--porcelain", "--untracked-files=all", "--", "studio/src"], cwd=PROJECT,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    out = []
+    for ln in r.stdout.splitlines():
+        code, path = ln[:2], ln[3:].strip().strip('"')
+        out.append(("new, not in git: " if "?" in code else "changed, not committed: ") + path)
+    return out[:40]
 
 
 def _doctor():
@@ -373,7 +471,38 @@ def check_all() -> dict:
             r["ok"] = r["ok"] and chk["ok"]
         rows.append(r)
     bad = [r["video"] for r in rows if not r["ok"]]
-    return {"ok": not bad, "videos": len(rows), "broken": bad, "table": lib.reality_table(rows), "rows": rows}
+    return {"ok": not bad, "videos": len(rows), "broken": bad, "table": lib.reality_table(rows), "rows": rows,
+            "studio_src": studio_src_notes(lib)}
+
+
+def studio_src_notes(lib) -> dict:
+    """Audit D4: entry files in studio/src that no video uses, and backup / scratch copies lying next to the real
+    compositions (they compile and can be picked by mistake). A note only: nothing is moved or deleted. Convention:
+    put scratch and backup files in studio/src/_scratch/."""
+    import re
+    from common import STUDIO
+    src = STUDIO / "src"
+    used: set[str] = set()
+    for v in lib.iter_videos():
+        for f in (v.path / "edit" / "scenes.json", v.path / "video.json"):
+            data = peek(f, {})
+            rem = data.get("remotion") if isinstance(data, dict) else None
+            if isinstance(rem, dict) and rem.get("entry"):
+                used.add(str(rem["entry"]).replace("\\", "/"))
+        try:
+            m = re.search(r'ENTRY="([^"]+)"', (v.path / "render.sh").read_text(encoding="utf-8"))
+            if m:
+                used.add(m.group(1))
+        except OSError:
+            pass
+    entries = sorted(p.relative_to(STUDIO).as_posix() for p in src.glob("*_entry.ts*")) if src.exists() else []
+    unused = [e for e in entries if e not in used]
+    backups = sorted(p.relative_to(STUDIO).as_posix() for p in src.rglob("*.ts*")
+                     if "_scratch" not in p.parts and "node_modules" not in p.parts
+                     and re.search(r"(?i)(backup|_old\b|_old_|\bcopy\b| copy|_bak|\.orig)", p.stem))
+    return {"entries": len(entries), "entries_no_video_uses": unused, "backup_like_files": backups,
+            "note": "Only a note (a video on another machine may use an entry). Keep scratch / backup files in "
+                    "studio/src/_scratch/ so they can never be picked by mistake."}
 
 
 def _check(args):
