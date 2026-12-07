@@ -163,6 +163,16 @@ def _claude_files(d: Path, cfg: dict, manifest: dict) -> list[dict]:
         for mt, f, m in sorted(found, key=lambda x: -x[0])[:200]:
             relp = f"{prefix}/{f.relative_to(root).as_posix()}"
             out.append({how: relp, "name": f.name, "media": m, "group": prefix, "at": int(mt)})
+    try:   # the finished video itself (top of the folder) so Saud can drag it onto the timeline too
+        from app.services import video_library as lib
+        bf, _how = lib.studio_base(lib.VideoFolder(d), register=False)
+        if bf is not None and bf.is_file() and bf.parent == d:
+            relp = bf.relative_to(d).as_posix()
+            if not any(x.get("src") == relp for x in out):
+                out.insert(0, {"src": relp, "name": bf.name, "media": tlv2.media_of(bf.name) or "video",
+                               "group": "video", "at": int(bf.stat().st_mtime)})
+    except Exception:  # noqa: BLE001 - display only; never break the list
+        pass
     _CLAUDE_CACHE[key] = (time.time(), out)
     return out
 

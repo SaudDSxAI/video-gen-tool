@@ -198,9 +198,10 @@ function Editor({ data, path, refetch, offline }: { data: EditState; path: strin
   // ---------------- player ----------------
   const rel = data.path;
   const renderUrl = useMemo(() => {
-    const p = data.preview ?? data.full_render;
+    // no scenes -> no preview.mp4; play the registered finished file (self-registration, audit A1)
+    const p = data.preview ?? data.full_render ?? data.base?.file;
     return p ? `${folderFileUrl(p)}?v=${Math.round(data.preview_mtime ?? 0)}` : "";
-  }, [data.preview, data.full_render, data.preview_mtime]);
+  }, [data.preview, data.full_render, data.base, data.preview_mtime]);
   // Non-RENDER sources (e.g. edit/stems/*) are plain files that can be overwritten in place by an audio/video fix
   // made outside the app (another conversation, a script). Without a version on the URL, an already-loaded
   // <video>/<audio> element -- and sometimes the browser's own HTTP cache -- keeps the old content indefinitely.
